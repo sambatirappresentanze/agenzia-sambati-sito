@@ -486,3 +486,20 @@ button:hover,
   letter-spacing: 1.5px !important;
   color: #71868b !important;
 }
+
+/* Riquadro del logo AS */
+
+.brand-mark {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  background: #164e5b !important;
+  color: #ffffff !important;
+  border-radius: 9px !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0 !important;
+}
