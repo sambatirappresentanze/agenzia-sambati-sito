@@ -817,3 +817,9 @@ button:hover,
 .ecosystem-sector.sector-top {
   top: -2% !important;
 }
+
+/* CORREZIONE POSIZIONE RIQUADRO EDILIZIA */
+
+.ecosystem-sector.sector-top {
+  top: 3% !important;
+}
