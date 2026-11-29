@@ -455,3 +455,34 @@ button:hover,
     grid-row: auto !important;
   }
 }
+
+/* Disposizione verticale del marchio */
+
+.brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.brand-text {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+}
+
+.brand-text strong {
+  display: block !important;
+  line-height: 1.2 !important;
+}
+
+.brand-text small {
+  display: block !important;
+  line-height: 1.3 !important;
+}
+
+.brand-text .brand-tagline {
+  font-size: 10px !important;
+  letter-spacing: 1.5px !important;
+  color: #71868b !important;
+}
