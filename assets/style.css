@@ -527,3 +527,248 @@ button:hover,
   font-size: 11px !important;
   letter-spacing: 1.4px !important;
 }
+
+/* =========================================
+   ECOSISTEMA AGENZIA SAMBATI
+   GRAFICA TECNOLOGICA PREMIUM
+========================================= */
+
+.hero-visual.ecosystem-premium {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 490px !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  background:
+    radial-gradient(ellipse at center, rgba(22, 78, 91, .16), transparent 68%);
+}
+
+.ecosystem-glow {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  background: rgba(22, 184, 174, .13);
+  filter: blur(65px);
+  z-index: -1;
+}
+
+.ecosystem-orbit {
+  position: absolute;
+  border: 1px solid rgba(22, 184, 174, .25);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orbit-outer {
+  width: 370px;
+  height: 370px;
+}
+
+.orbit-inner {
+  width: 270px;
+  height: 270px;
+  border-style: dashed;
+  border-color: rgba(22, 78, 91, .25);
+}
+
+.ecosystem-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.eco-line {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #16b8ae, transparent);
+  transform-origin: center;
+  opacity: .8;
+}
+
+.line-top {
+  width: 150px;
+  top: 31%;
+  left: 50%;
+  transform: translateX(-50%) rotate(90deg);
+}
+
+.line-left {
+  width: 145px;
+  top: 57%;
+  left: 22%;
+  transform: rotate(28deg);
+}
+
+.line-right {
+  width: 145px;
+  top: 57%;
+  right: 22%;
+  transform: rotate(-28deg);
+}
+
+.ecosystem-center {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 190px;
+  height: 190px;
+  border: 1px solid rgba(22, 184, 174, .55);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #123f4a, #092b35);
+  box-shadow: 0 0 35px rgba(22, 184, 174, .22),
+              inset 0 0 25px rgba(255,255,255,.04);
+  color: #fff;
+  text-align: center;
+  z-index: 3;
+}
+
+.ecosystem-monogram {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #42d5ca;
+  margin-bottom: 7px;
+}
+
+.ecosystem-center strong {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.ecosystem-center small {
+  margin-top: 7px;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: #9dc9ca;
+}
+
+.ecosystem-sector {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 165px;
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid rgba(22, 184, 174, .35);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(232,246,245,.94));
+  box-shadow: 0 12px 30px rgba(10, 48, 57, .12);
+  text-align: center;
+  z-index: 4;
+}
+
+.sector-icon {
+  font-size: 24px;
+  line-height: 1.2;
+  color: #168d91;
+  margin-bottom: 5px;
+}
+
+.ecosystem-sector strong {
+  font-size: 11px;
+  letter-spacing: .8px;
+  color: #164e5b;
+}
+
+.ecosystem-sector small {
+  font-size: 9px;
+  color: #71868b;
+  margin-top: 4px;
+}
+
+.sector-top {
+  top: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.sector-left {
+  bottom: 20%;
+  left: 0;
+}
+
+.sector-right {
+  bottom: 20%;
+  right: 0;
+}
+
+.ecosystem-caption {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.ecosystem-caption span {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #168d91;
+  font-weight: 700;
+}
+
+.ecosystem-caption strong {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #164e5b;
+}
+
+/* Adattamento smartphone */
+
+@media (max-width: 800px) {
+  .hero-visual.ecosystem-premium {
+    min-height: 440px !important;
+    max-width: 440px;
+    margin: 20px auto;
+  }
+
+  .orbit-outer {
+    width: 310px;
+    height: 310px;
+  }
+
+  .orbit-inner {
+    width: 235px;
+    height: 235px;
+  }
+
+  .ecosystem-center {
+    width: 150px;
+    height: 150px;
+  }
+
+  .ecosystem-sector {
+    width: 135px;
+    min-height: 82px;
+    padding: 9px;
+  }
+
+  .sector-left {
+    left: 0;
+    bottom: 19%;
+  }
+
+  .sector-right {
+    right: 0;
+    bottom: 19%;
+  }
+
+  .ecosystem-caption strong {
+    font-size: 11px;
+  }
+}
