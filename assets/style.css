@@ -823,3 +823,9 @@ button:hover,
 .ecosystem-sector.sector-top {
   top: 3% !important;
 }
+
+/* ABBASSAMENTO CERCHIO CENTRALE AS */
+
+.ecosystem-center {
+  top: 49% !important;
+}
