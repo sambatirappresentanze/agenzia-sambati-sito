@@ -829,3 +829,36 @@ button:hover,
 .ecosystem-center {
   top: 49% !important;
 }
+
+/* TESTO INFERIORE ECOSISTEMA - VERSIONE PREMIUM */
+
+.ecosystem-caption {
+  bottom: 0 !important;
+  z-index: 5 !important;
+}
+
+.ecosystem-caption span {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  letter-spacing: 2px !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 8px rgba(0,0,0,.35) !important;
+}
+
+.ecosystem-caption strong {
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  letter-spacing: .3px !important;
+  text-shadow: 0 2px 8px rgba(0,0,0,.35) !important;
+}
+
+@media (max-width: 800px) {
+  .ecosystem-caption span {
+    font-size: 11px !important;
+  }
+
+  .ecosystem-caption strong {
+    font-size: 15px !important;
+  }
+}
