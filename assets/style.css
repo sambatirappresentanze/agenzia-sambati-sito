@@ -862,3 +862,79 @@ button:hover,
     font-size: 15px !important;
   }
 }
+
+/* OTTIMIZZAZIONE ECOSISTEMA SU SMARTPHONE */
+
+@media (max-width: 600px) {
+
+  .hero-visual.ecosystem-premium {
+    min-height: 570px !important;
+    overflow: visible !important;
+    max-width: 360px !important;
+    margin: 20px auto !important;
+  }
+
+  .ecosystem-center {
+    width: 125px !important;
+    height: 125px !important;
+    top: 43% !important;
+  }
+
+  .ecosystem-monogram {
+    font-size: 30px !important;
+  }
+
+  .ecosystem-center strong {
+    font-size: 10px !important;
+  }
+
+  .ecosystem-center small {
+    font-size: 7px !important;
+  }
+
+  .ecosystem-sector {
+    width: 145px !important;
+    min-height: 88px !important;
+    padding: 9px !important;
+  }
+
+  .ecosystem-sector strong {
+    font-size: 11px !important;
+  }
+
+  .ecosystem-sector small {
+    font-size: 9px !important;
+  }
+
+  .sector-top {
+    top: 0 !important;
+  }
+
+  .sector-left {
+    left: 0 !important;
+    bottom: 17% !important;
+  }
+
+  .sector-right {
+    right: 0 !important;
+    bottom: 17% !important;
+  }
+
+  .orbit-outer {
+    width: 280px !important;
+    height: 280px !important;
+  }
+
+  .orbit-inner {
+    width: 210px !important;
+    height: 210px !important;
+  }
+
+  .ecosystem-caption {
+    bottom: 0 !important;
+  }
+
+  .ecosystem-caption strong {
+    font-size: 12px !important;
+  }
+}
