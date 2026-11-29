@@ -393,3 +393,65 @@ button:hover,
     transform: scale(.85);
   }
 }
+
+/* CORREZIONE STRUTTURA HERO AGENZIA SAMBATI */
+
+.hero {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  grid-template-rows: 1fr auto !important;
+  align-items: center !important;
+  column-gap: 55px !important;
+  position: relative !important;
+}
+
+.hero .hero-grid {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+.hero .hero-content {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  text-align: left !important;
+}
+
+.hero .hero-visual {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.hero .hero-bottom {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin-top: 35px !important;
+}
+
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto !important;
+  }
+
+  .hero .hero-content,
+  .hero .hero-visual,
+  .hero .hero-bottom {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+}
