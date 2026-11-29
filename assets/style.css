@@ -772,3 +772,42 @@ button:hover,
     font-size: 11px;
   }
 }
+
+/* INGRANDIMENTO TESTI RIQUADRI ECOSISTEMA */
+
+.ecosystem-sector {
+  width: 185px !important;
+  min-height: 110px !important;
+  padding: 15px !important;
+}
+
+.sector-icon {
+  font-size: 30px !important;
+  margin-bottom: 7px !important;
+}
+
+.ecosystem-sector strong {
+  font-size: 14px !important;
+  letter-spacing: .5px !important;
+  font-weight: 800 !important;
+}
+
+.ecosystem-sector small {
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+
+@media (max-width: 800px) {
+  .ecosystem-sector {
+    width: 155px !important;
+    min-height: 100px !important;
+  }
+
+  .ecosystem-sector strong {
+    font-size: 12px !important;
+  }
+
+  .ecosystem-sector small {
+    font-size: 10px !important;
+  }
+}
