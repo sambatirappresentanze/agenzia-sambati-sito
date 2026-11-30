@@ -1375,3 +1375,40 @@ button:hover,
     letter-spacing: 2px !important;
   }
 }
+
+/* INGRANDIMENTO TESTI SCHEDE SETTORI */
+
+.sector-card h3 {
+  font-size: 29px !important;
+}
+
+.sector-card-subtitle {
+  font-size: 16px !important;
+}
+
+.sector-card-description {
+  font-size: 17px !important;
+  line-height: 1.85 !important;
+}
+
+.sector-card-footer span {
+  font-size: 13px !important;
+}
+
+@media (max-width: 600px) {
+  .sector-card h3 {
+    font-size: 26px !important;
+  }
+
+  .sector-card-subtitle {
+    font-size: 15px !important;
+  }
+
+  .sector-card-description {
+    font-size: 16px !important;
+  }
+
+  .sector-card-footer span {
+    font-size: 12px !important;
+  }
+}
