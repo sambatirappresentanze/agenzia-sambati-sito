@@ -1865,3 +1865,16 @@ button:hover,
   justify-content: center;
   gap: 14px;
 }
+
+/* TESTO PULSANTE AZIENDE PIÙ EVIDENTE */
+
+.mandanti-page-link .button {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.mandanti-page-link .button span {
+  font-size: 22px;
+  font-weight: 800;
+}
