@@ -1434,3 +1434,10 @@ button:hover,
 .ecosystem-center {
   top: calc(50% + 10px) !important;
 }
+
+/* REGOLAZIONE EDILIZIA SOLO SU SMARTPHONE */
+@media (max-width: 600px) {
+  .sector-top {
+    top: 10px !important;
+  }
+}
