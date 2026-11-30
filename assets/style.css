@@ -1412,3 +1412,20 @@ button:hover,
     font-size: 12px !important;
   }
 }
+
+/* CENTRATURA FRASE NEL RIQUADRO VERDE */
+
+.sectors-bottom-message p {
+  max-width: 650px !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+  font-size: 17px !important;
+  line-height: 1.8 !important;
+}
+
+@media (max-width: 600px) {
+  .sectors-bottom-message p {
+    font-size: 15px !important;
+    line-height: 1.7 !important;
+  }
+}
