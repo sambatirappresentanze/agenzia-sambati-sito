@@ -1429,3 +1429,8 @@ button:hover,
     line-height: 1.7 !important;
   }
 }
+
+/* SPOSTAMENTO LEGGERO CERCHIO AS */
+.ecosystem-center {
+  transform: translateY(12px) !important;
+}
