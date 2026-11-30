@@ -1965,3 +1965,60 @@ button:hover,
     box-sizing: border-box;
   }
 }
+/* =====================================
+   PAGINA AZIENDE MANDANTI
+   TRE COLONNE CON LOGHI VERTICALI
+===================================== */
+
+.mandanti-page-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.mandanti-page-grid .mandanti-page-category {
+  margin-bottom: 0;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.mandanti-page-grid .mandanti-brand-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px;
+  padding: 18px;
+  margin-top: 25px;
+  background: #f3f7f7;
+  border-radius: 10px;
+}
+
+.mandanti-page-grid .brand-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: 20px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid rgba(22, 78, 91, 0.12);
+  border-radius: 12px;
+}
+
+.mandanti-page-grid .brand-item img {
+  display: block;
+  max-width: 100%;
+  max-height: 100px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* VISUALIZZAZIONE SU TABLET E SMARTPHONE */
+
+@media (max-width: 850px) {
+  .mandanti-page-grid {
+    grid-template-columns: 1fr;
+  }
+}
