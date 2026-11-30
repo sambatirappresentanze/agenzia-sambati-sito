@@ -1878,3 +1878,19 @@ button:hover,
   font-size: 22px;
   font-weight: 800;
 }
+
+/* PULSANTE AZIENDE - VERSIONE IN EVIDENZA */
+
+.mandanti-page-link .button {
+  font-size: 23px;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+  letter-spacing: 1px;
+}
+
+.mandanti-page-link .button span {
+  font-size: 25px;
+  font-weight: 900;
+}
