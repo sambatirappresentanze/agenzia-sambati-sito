@@ -1455,3 +1455,9 @@ button:hover,
     top: 35px !important;
   }
 }
+/* CERCHIO AS: ALZAMENTO SOLO SMARTPHONE */
+@media (max-width: 600px) {
+  .ecosystem-center {
+    top: calc(50% - 10px) !important;
+  }
+}
