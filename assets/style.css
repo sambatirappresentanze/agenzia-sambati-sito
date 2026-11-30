@@ -1704,3 +1704,20 @@ button:hover,
     font-size: 18px;
   }
 }
+
+/* CENTRATURA COMPLETA RIQUADRO ECOSISTEMA */
+
+.ecosystem-description {
+  text-align: center;
+}
+
+.ecosystem-description p {
+  text-align: center;
+  max-width: 1050px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ecosystem-description-footer {
+  text-align: center;
+}
