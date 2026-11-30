@@ -1448,3 +1448,10 @@ button:hover,
     top: 20px !important;
   }
 }
+
+/* EDILIZIA: REGOLAZIONE FINALE SMARTPHONE */
+@media (max-width: 600px) {
+  .sector-top {
+    top: 35px !important;
+  }
+}
