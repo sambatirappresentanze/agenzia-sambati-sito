@@ -1087,3 +1087,36 @@ button:hover,
     font-size: 14px;
   }
 }
+
+/* INGRANDIMENTO TESTI - 4 RIQUADRI VANTAGGI */
+
+.advantage-card h3 {
+  font-size: 21px !important;
+  line-height: 1.4 !important;
+}
+
+.advantage-card p {
+  font-size: 16px !important;
+  line-height: 1.8 !important;
+}
+
+.advantage-number {
+  font-size: 34px !important;
+}
+
+/* OTTIMIZZAZIONE SMARTPHONE */
+
+@media (max-width: 600px) {
+  .advantage-card h3 {
+    font-size: 20px !important;
+  }
+
+  .advantage-card p {
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+  }
+
+  .advantage-number {
+    font-size: 29px !important;
+  }
+}
