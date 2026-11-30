@@ -1360,3 +1360,18 @@ button:hover,
     font-size: 14px;
   }
 }
+
+/* INGRANDIMENTO TITOLO IL NOSTRO ECOSISTEMA */
+
+.sectors-heading .eyebrow {
+  font-size: 16px !important;
+  letter-spacing: 3px !important;
+  font-weight: 800 !important;
+}
+
+@media (max-width: 600px) {
+  .sectors-heading .eyebrow {
+    font-size: 14px !important;
+    letter-spacing: 2px !important;
+  }
+}
