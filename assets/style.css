@@ -1721,3 +1721,131 @@ button:hover,
 .ecosystem-description-footer {
   text-align: center;
 }
+
+/* =====================================
+   PAGINA AZIENDE MANDANTI
+   ===================================== */
+
+.mandanti-page-hero {
+  padding: 110px 7% 85px;
+  background: #edf5f5;
+  text-align: center;
+}
+
+.mandanti-page-hero .eyebrow {
+  color: #168d91;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.mandanti-page-hero h1 {
+  max-width: 950px;
+  margin: 25px auto;
+  color: #164e5b;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.15;
+}
+
+.mandanti-page-hero h1 em {
+  color: #168d91;
+}
+
+.mandanti-page-hero > p:last-child {
+  max-width: 760px;
+  margin: 0 auto;
+  color: #61777c;
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.mandanti-page-content {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 85px 30px;
+}
+
+.mandanti-page-intro {
+  text-align: center;
+  margin-bottom: 65px;
+}
+
+.mandanti-page-intro h2 {
+  color: #164e5b;
+  font-size: 36px;
+  margin-bottom: 15px;
+}
+
+.mandanti-page-intro p {
+  max-width: 750px;
+  margin: 0 auto;
+  color: #61777c;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.mandanti-page-category {
+  margin-bottom: 45px;
+  padding: 35px;
+  background: #fff;
+  border: 1px solid rgba(22,78,91,.12);
+  border-left: 4px solid #168d91;
+  border-radius: 14px;
+  box-shadow: 0 12px 35px rgba(13,48,58,.06);
+}
+
+.mandanti-page-category h2 {
+  color: #164e5b;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.mandanti-page-category > p {
+  color: #61777c;
+  line-height: 1.7;
+}
+
+.mandanti-brand-list {
+  margin-top: 25px;
+  padding: 25px;
+  background: #f3f7f7;
+  border-radius: 10px;
+  color: #61777c;
+  text-align: center;
+}
+
+.site-footer {
+  padding: 35px 20px;
+  background: #164e5b;
+  color: #fff;
+  text-align: center;
+}
+
+.site-footer a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.site-footer p {
+  margin-top: 15px;
+  font-size: 13px;
+  opacity: .8;
+}
+
+@media (max-width: 600px) {
+  .mandanti-page-hero {
+    padding: 75px 22px 60px;
+  }
+
+  .mandanti-page-content {
+    padding: 55px 20px;
+  }
+
+  .mandanti-page-intro h2 {
+    font-size: 29px;
+  }
+
+  .mandanti-page-category {
+    padding: 25px 20px;
+  }
+}
