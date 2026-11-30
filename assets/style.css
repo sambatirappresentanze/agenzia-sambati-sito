@@ -1461,3 +1461,9 @@ button:hover,
     top: calc(50% - 10px) !important;
   }
 }
+/* CERCHIO AS: ULTERIORE ALZAMENTO SMARTPHONE */
+@media (max-width: 600px) {
+  .ecosystem-center {
+    top: calc(50% - 20px) !important;
+  }
+}
