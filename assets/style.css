@@ -938,3 +938,152 @@ button:hover,
     font-size: 12px !important;
   }
 }
+
+/* =====================================
+   SEZIONE VANTAGGI AGENZIA SAMBATI
+===================================== */
+
+.advantages-section {
+  position: relative;
+  padding: 100px 7%;
+  background: linear-gradient(145deg, #0d303a, #164e5b);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.advantages-heading {
+  max-width: 720px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.advantages-heading .eyebrow {
+  color: #42d5ca;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  margin-bottom: 18px;
+}
+
+.advantages-heading h2 {
+  color: #ffffff;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.15;
+  margin-bottom: 22px;
+}
+
+.advantages-heading h2 em {
+  color: #42d5ca;
+  font-style: normal;
+}
+
+.advantages-heading > p:last-child {
+  color: #c3d6d8;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.advantages-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.advantage-card {
+  position: relative;
+  padding: 32px 25px;
+  min-height: 230px;
+  border: 1px solid rgba(66, 213, 202, .25);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .055);
+  transition: transform .3s ease, background .3s ease;
+}
+
+.advantage-card:hover {
+  transform: translateY(-7px);
+  background: rgba(255, 255, 255, .10);
+}
+
+.advantage-number {
+  display: block;
+  color: #42d5ca;
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 24px;
+}
+
+.advantage-card h3 {
+  color: #ffffff;
+  font-size: 18px;
+  margin-bottom: 14px;
+  line-height: 1.35;
+}
+
+.advantage-card p {
+  color: #c3d6d8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.advantages-note {
+  max-width: 1000px;
+  margin: 55px auto 0;
+  padding: 25px 30px;
+  border-left: 3px solid #42d5ca;
+  background: rgba(255, 255, 255, .07);
+  color: #d7e7e8;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.advantages-note strong {
+  display: block;
+  color: #42d5ca;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+/* TABLET E SMARTPHONE */
+
+@media (max-width: 900px) {
+  .advantages-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .advantages-section {
+    padding: 70px 20px;
+  }
+
+  .advantages-heading {
+    margin-bottom: 35px;
+  }
+
+  .advantages-heading > p:last-child {
+    font-size: 14px;
+  }
+
+  .advantages-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .advantage-card {
+    min-height: auto;
+    padding: 25px;
+  }
+
+  .advantage-number {
+    font-size: 25px;
+    margin-bottom: 15px;
+  }
+
+  .advantages-note {
+    margin-top: 35px;
+    padding: 20px;
+    font-size: 14px;
+  }
+}
