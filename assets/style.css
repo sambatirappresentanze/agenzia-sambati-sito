@@ -1120,3 +1120,243 @@ button:hover,
     font-size: 29px !important;
   }
 }
+
+/* =========================================
+   SEZIONE SETTORI - ECOSISTEMA SAMBATI
+   DESIGN TECNOLOGICO PREMIUM
+========================================= */
+
+.sectors-section {
+  position: relative;
+  padding: 100px 7%;
+  background: #f3f7f7;
+  color: #164e5b;
+  overflow: hidden;
+}
+
+.sectors-heading {
+  max-width: 760px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.sectors-heading .eyebrow {
+  color: #168d91;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  margin-bottom: 18px;
+}
+
+.sectors-heading h2 {
+  color: #164e5b;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.15;
+  margin-bottom: 22px;
+}
+
+.sectors-heading h2 em {
+  color: #168d91;
+  font-style: normal;
+}
+
+.sectors-heading > p:last-child {
+  color: #60777c;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.sector-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 28px;
+  min-height: 365px;
+  border: 1px solid rgba(22, 78, 91, .12);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(13, 48, 58, .06);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.sector-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 45px rgba(13, 48, 58, .12);
+}
+
+.sector-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.sector-card-number {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #168d91;
+}
+
+.sector-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  background: #e8f5f4;
+  color: #164e5b;
+  font-size: 30px;
+}
+
+.sector-card h3 {
+  color: #164e5b;
+  font-size: 25px;
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+
+.sector-card-subtitle {
+  color: #168d91;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.sector-card-description {
+  color: #61777c;
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 25px;
+}
+
+.sector-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.sector-card-footer span {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #eef5f5;
+  color: #164e5b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sector-building {
+  border-top: 3px solid #164e5b;
+}
+
+.sector-plants {
+  border-top: 3px solid #168d91;
+}
+
+.sector-energy {
+  border-top: 3px solid #42b9a9;
+}
+
+.sectors-bottom-message {
+  max-width: 1000px;
+  margin: 55px auto 0;
+  padding: 28px 32px;
+  text-align: center;
+  border: 1px solid rgba(22, 141, 145, .15);
+  border-radius: 14px;
+  background: #e8f3f3;
+}
+
+.sectors-bottom-message strong {
+  display: block;
+  color: #164e5b;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.sectors-bottom-message p {
+  color: #60777c;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+  .sectors-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sector-energy {
+    grid-column: 1 / -1;
+  }
+}
+
+/* SMARTPHONE */
+
+@media (max-width: 600px) {
+  .sectors-section {
+    padding: 70px 20px;
+  }
+
+  .sectors-heading {
+    margin-bottom: 35px;
+  }
+
+  .sectors-heading > p:last-child {
+    font-size: 14px;
+  }
+
+  .sectors-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .sector-energy {
+    grid-column: auto;
+  }
+
+  .sector-card {
+    min-height: auto;
+    padding: 26px 23px;
+  }
+
+  .sector-card-top {
+    margin-bottom: 22px;
+  }
+
+  .sector-card h3 {
+    font-size: 23px;
+  }
+
+  .sector-card-description {
+    font-size: 15px;
+  }
+
+  .sector-card-footer span {
+    font-size: 11px;
+  }
+
+  .sectors-bottom-message {
+    margin-top: 35px;
+    padding: 23px 20px;
+  }
+
+  .sectors-bottom-message strong {
+    font-size: 17px;
+  }
+
+  .sectors-bottom-message p {
+    font-size: 14px;
+  }
+}
