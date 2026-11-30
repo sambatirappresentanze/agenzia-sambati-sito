@@ -1894,3 +1894,21 @@ button:hover,
   font-size: 25px;
   font-weight: 900;
 }
+/* LOGHI AZIENDE MANDANTI */
+
+.mandanti-brand-list .brand-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  padding: 20px;
+}
+
+.mandanti-brand-list .brand-item img {
+  display: block;
+  max-width: 180px;
+  max-height: 75px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
