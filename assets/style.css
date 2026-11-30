@@ -1949,3 +1949,19 @@ button:hover,
     gap: 15px;
   }
 }
+/* FORZA I TRE LOGHI EDILIZIA IN ORIZZONTALE SU PC */
+
+@media screen and (min-width: 601px) {
+  .mandanti-page-category.edilizia-category .edilizia-brand-list {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 25px !important;
+  }
+
+  .mandanti-page-category.edilizia-category .edilizia-brand-list .brand-item {
+    width: 100% !important;
+    min-height: 180px !important;
+    box-sizing: border-box;
+  }
+}
