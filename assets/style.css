@@ -1912,3 +1912,40 @@ button:hover,
   height: auto;
   object-fit: contain;
 }
+/* LOGHI EDILIZIA - DISPOSIZIONE ORIZZONTALE */
+
+.edilizia-brand-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  padding: 30px;
+  align-items: center;
+}
+
+.edilizia-brand-list .brand-item {
+  min-height: 160px;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid rgba(22, 78, 91, 0.12);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edilizia-brand-list .brand-item img {
+  max-width: 100%;
+  max-height: 105px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* VISUALIZZAZIONE SMARTPHONE */
+
+@media (max-width: 600px) {
+  .edilizia-brand-list {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+}
