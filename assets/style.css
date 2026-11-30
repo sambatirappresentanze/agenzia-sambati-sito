@@ -1645,3 +1645,62 @@ button:hover,
     font-size: 14px;
   }
 }
+
+/* =====================================
+   RIQUADRO UNICO - IL NOSTRO ECOSISTEMA
+   ===================================== */
+
+.ecosystem-description {
+  max-width: 1250px;
+  margin: 45px auto 0;
+  padding: 48px 55px;
+  background: #ffffff;
+  border: 1px solid rgba(22, 78, 91, 0.12);
+  border-top: 4px solid #168d91;
+  border-radius: 18px;
+  box-shadow: 0 15px 40px rgba(13, 48, 58, 0.07);
+}
+
+.ecosystem-description p {
+  color: #61777c;
+  font-size: 16px;
+  line-height: 1.9;
+  margin-bottom: 20px;
+}
+
+.ecosystem-description-footer {
+  margin-top: 32px;
+  padding-top: 25px;
+  border-top: 1px solid rgba(22, 78, 91, 0.13);
+  text-align: center;
+}
+
+.ecosystem-description-footer strong {
+  display: block;
+  color: #168d91;
+  font-size: 21px;
+  line-height: 1.5;
+  font-weight: 800;
+}
+
+/* SMARTPHONE */
+@media (max-width: 600px) {
+  .ecosystem-description {
+    margin-top: 28px;
+    padding: 28px 22px;
+  }
+
+  .ecosystem-description p {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .ecosystem-description-footer {
+    margin-top: 24px;
+    padding-top: 20px;
+  }
+
+  .ecosystem-description-footer strong {
+    font-size: 18px;
+  }
+}
