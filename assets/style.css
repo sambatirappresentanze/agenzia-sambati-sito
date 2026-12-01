@@ -2307,3 +2307,14 @@ button:hover,
 .contacts-final-message em {
   color: #59c5d4;
 }
+
+/* KICKER SEZIONE CONTATTI */
+
+.contacts-kicker {
+  display: inline-block;
+  color: #59c5d4;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
