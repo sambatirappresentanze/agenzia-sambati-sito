@@ -2076,28 +2076,33 @@ button:hover,
   margin-top: 25px;
 }
 
+
 /* RIQUADRO FINALE SEZIONE MANDANTI */
 
 .mandanti-bottom-message {
   background: #0B4F5C;
   color: #ffffff;
-  padding: 32px 38px;
+  padding: 38px 48px;
   border-radius: 12px;
-}
-
-.mandanti-bottom-message strong,
-.mandanti-bottom-message p {
-  color: #ffffff;
+  width: 100%;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
 }
 
 .mandanti-bottom-message strong {
   display: block;
-  font-size: 23px;
-  margin-bottom: 12px;
+  color: #ffffff;
+  font-size: 26px;
+  margin-bottom: 14px;
 }
 
 .mandanti-bottom-message p {
-  font-size: 15px;
+  color: #ffffff;
+  font-size: 17px;
   line-height: 1.8;
   margin: 0;
+  white-space: nowrap;
 }
+
