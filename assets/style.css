@@ -2357,7 +2357,13 @@ button:hover,
   text-align: center;
   box-sizing: border-box;
 }
-
+.aziende-intro-box p {
+  color: #ffffff;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 0;
+}
 .aziende-intro-box h2 {
   color: #ffffff;
   font-size: clamp(28px, 3vw, 38px);
