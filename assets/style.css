@@ -2318,3 +2318,20 @@ button:hover,
   letter-spacing: 3.5px;
   margin-bottom: 12px;
 }
+/* EFFETTO INGRANDIMENTO LOGHI MANDANTI */
+
+.mandanti-page-grid .brand-item a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.mandanti-page-grid .brand-item img {
+  transition: transform 0.3s ease;
+}
+
+.mandanti-page-grid .brand-item a:hover img {
+  transform: scale(1.08);
+}
