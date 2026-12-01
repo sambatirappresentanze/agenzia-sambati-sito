@@ -2106,3 +2106,28 @@ button:hover,
   white-space: nowrap;
 }
 
+/* RIQUADRO MANDANTI - VERSIONE SMARTPHONE */
+
+@media (max-width: 650px) {
+  .mandanti-bottom-message {
+    width: 100%;
+    max-width: 100%;
+    padding: 26px 22px;
+    margin: 0;
+    box-sizing: border-box;
+  }
+
+  .mandanti-bottom-message strong {
+    font-size: 21px;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+
+  .mandanti-bottom-message p {
+    font-size: 15px;
+    line-height: 1.7;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
