@@ -2131,3 +2131,168 @@ button:hover,
   }
 }
 
+/* =====================================
+   CONTATTI - AGENZIA SAMBATI
+===================================== */
+
+.contacts-section {
+  background: #10283d;
+  padding: 100px 10vw;
+  color: #ffffff;
+}
+
+.contacts-container {
+  max-width: 1250px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 65px;
+  align-items: start;
+}
+
+.contacts-intro {
+  padding-top: 20px;
+}
+
+.contacts-kicker {
+  color: #59c5d4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.contacts-intro h2 {
+  color: #ffffff;
+  font-size: clamp(36px, 4vw, 52px);
+  line-height: 1.15;
+  margin: 25px 0;
+}
+
+.contacts-intro > p {
+  color: #dce8ec;
+  font-size: 16px;
+  line-height: 1.9;
+  max-width: 470px;
+}
+
+.contacts-signature {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 55px;
+  padding-top: 25px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+.contacts-signature strong {
+  color: #59c5d4;
+  letter-spacing: 2px;
+  font-size: 15px;
+}
+
+.contacts-signature span {
+  color: #dce8ec;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.contacts-form-wrapper {
+  background: #ffffff;
+  color: #172b3b;
+  padding: 38px;
+  border-radius: 14px;
+}
+
+.contacts-form-wrapper h3 {
+  font-size: 25px;
+  margin: 0 0 12px;
+}
+
+.contacts-form-wrapper > p {
+  color: #667783;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.contacts-form {
+  display: grid;
+  gap: 19px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact-field label {
+  color: #172b3b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.contact-field input,
+.contact-field select,
+.contact-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #dce5e9;
+  border-radius: 7px;
+  background: #f7f9fa;
+  color: #172b3b;
+  font: inherit;
+  font-size: 14px;
+}
+
+.contact-field textarea {
+  resize: vertical;
+}
+
+.contacts-submit {
+  border: 0;
+  border-radius: 7px;
+  padding: 17px;
+  background: #0b4f5c;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.contacts-submit:hover {
+  background: #126879;
+}
+
+.contact-feedback {
+  color: #667783;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* VERSIONE SMARTPHONE */
+
+@media (max-width: 850px) {
+  .contacts-section {
+    padding: 65px 7vw;
+  }
+
+  .contacts-container {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .contacts-intro {
+    padding-top: 0;
+  }
+
+  .contacts-signature {
+    margin-top: 30px;
+  }
+
+  .contacts-form-wrapper {
+    padding: 25px 20px;
+  }
+}
+
