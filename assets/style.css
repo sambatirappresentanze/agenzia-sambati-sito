@@ -2346,3 +2346,37 @@ button:hover,
 .mandanti-page-grid .brand-item a:hover img {
   transform: scale(1.08);
 }
+/* RIQUADRO INTRODUTTIVO AZIENDE */
+
+.aziende-intro-box {
+  background: #0B4F5C;
+  color: #ffffff;
+  padding: 38px 42px;
+  border-radius: 12px;
+  margin: 35px 0 45px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.aziende-intro-box h2 {
+  color: #ffffff;
+  font-size: clamp(28px, 3vw, 38px);
+  margin: 0 0 15px;
+}
+
+.aziende-intro-box p {
+  color: #ffffff;
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .aziende-intro-box {
+    padding: 28px 22px;
+  }
+
+  .aziende-intro-box p {
+    font-size: 15px;
+  }
+}
