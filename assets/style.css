@@ -2050,3 +2050,28 @@ button:hover,
   font-size: 16px;
   line-height: 1.9;
 }
+
+/* PANNELLO INTRODUTTIVO SERVIZI - VERSIONE AMPLIATA */
+
+#servizi .services-intro {
+  background: var(--navy);
+  color: var(--white);
+  padding: 42px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 760px;
+  min-height: 100%;
+}
+
+#servizi .services-intro .section-kicker,
+#servizi .services-intro h2,
+#servizi .services-intro h2 em,
+#servizi .services-intro p {
+  color: var(--white);
+}
+
+#servizi .services-intro p {
+  font-size: 16px;
+  line-height: 1.9;
+  margin-top: 25px;
+}
