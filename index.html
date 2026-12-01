@@ -353,4 +353,81 @@
 
 <footer class="footer"><a class="brand brand-footer" href="#home"><span class="brand-mark">AS</span><span><strong>AGENZIA SAMBATI</strong><small>CONNESSIONI. COMPETENZE. SOLUZIONI.</small></span></a><span>© <span id="year"></span> Agenzia Sambati. Tutti i diritti riservati.</span><a href="#home">Torna all'inizio ↑</a></footer>
 <script src="assets/script.js"></script>
+  
+<!-- SEZIONE CONTATTI -->
+<section class="contacts-section" id="contatti">
+  <div class="contacts-container">
+
+    <div class="contacts-intro">
+      <span class="contacts-kicker">06 — PARLIAMONE</span>
+      <h2>Costruiamo insieme<br>nuove opportunità.</h2>
+      <p>
+        Hai un progetto, una richiesta tecnica o desideri ricevere
+        maggiori informazioni sulle nostre aziende mandanti?
+        Contattaci.
+      </p>
+      <div class="contacts-signature">
+        <strong>AGENZIA SAMBATI</strong>
+        <span>Rappresentanze · Edilizia · Impiantistica · Fonti rinnovabili</span>
+      </div>
+    </div>
+
+    <div class="contacts-form-wrapper">
+      <h3>In cosa possiamo aiutarti?</h3>
+      <p>Compila il modulo: ti ricontatteremo per approfondire la tua richiesta.</p>
+
+      <form class="contacts-form" id="contactForm">
+
+        <div class="contact-field">
+          <label for="contactName">Nome e cognome *</label>
+          <input type="text" id="contactName" name="nome" required>
+        </div>
+
+        <div class="contact-field">
+          <label for="contactCompany">Azienda</label>
+          <input type="text" id="contactCompany" name="azienda">
+        </div>
+
+        <div class="contact-field">
+          <label for="contactEmail">Email *</label>
+          <input type="email" id="contactEmail" name="email" required>
+        </div>
+
+        <div class="contact-field">
+          <label for="contactPhone">Telefono</label>
+          <input type="tel" id="contactPhone" name="telefono">
+        </div>
+
+        <div class="contact-field">
+          <label for="contactType">Tipologia di contatto *</label>
+          <select id="contactType" name="tipologia" required>
+            <option value="">Seleziona la tua categoria</option>
+            <option>Costruttore</option>
+            <option>Progettista / Studio tecnico</option>
+            <option>Impresa Edile</option>
+            <option>Installatore</option>
+            <option>Rivenditore Edile</option>
+            <option>Rivenditore Termoidraulico</option>
+          </select>
+        </div>
+
+        <div class="contact-field">
+          <label for="contactMessage">Messaggio *</label>
+          <textarea id="contactMessage" name="messaggio" rows="5" required></textarea>
+        </div>
+
+        <button type="submit" class="contacts-submit">
+          INVIA RICHIESTA
+        </button>
+
+        <p class="contact-feedback" id="contactFeedback">
+          * Campi obbligatori
+        </p>
+
+      </form>
+    </div>
+
+  </div>
+</section>
+
 </body></html>
