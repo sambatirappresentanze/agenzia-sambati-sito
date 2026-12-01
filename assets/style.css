@@ -55,9 +55,20 @@ nav {
 }
 
 nav a {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--navy);
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #0B4F5C;
+  padding: 12px 18px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+nav a:hover {
+  background: #126879;
+  transform: translateY(-2px);
 }
 
 nav a:hover {
