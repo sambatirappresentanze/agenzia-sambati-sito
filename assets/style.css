@@ -2295,4 +2295,15 @@ button:hover,
     padding: 25px 20px;
   }
 }
+/* MESSAGGIO FINALE CONTATTI */
 
+.contacts-final-message {
+  color: #ffffff;
+  font-size: clamp(30px, 3.5vw, 44px);
+  line-height: 1.2;
+  margin: 28px 0 0;
+}
+
+.contacts-final-message em {
+  color: #59c5d4;
+}
