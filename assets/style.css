@@ -2386,3 +2386,17 @@ button:hover,
     font-size: 15px;
   }
 }
+/* CENTRATURA TESTO RIQUADRO AZIENDE */
+
+.aziende-intro-box {
+  text-align: center !important;
+}
+
+.aziende-intro-box p {
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  color: #ffffff !important;
+}
