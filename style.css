@@ -40,3 +40,22 @@
     grid-row: auto !important;
   }
 }
+
+/* PANNELLO INTRODUTTIVO SERVIZI */
+
+#servizi .section-heading > div:first-child {
+  background: var(--navy);
+  padding: 32px;
+  border-radius: 12px;
+  color: #fff;
+}
+
+#servizi .section-heading > div:first-child .section-kicker,
+#servizi .section-heading > div:first-child h2,
+#servizi .section-heading > div:first-child h2 em {
+  color: #fff;
+}
+
+#servizi .section-heading > div:first-child .section-kicker {
+  margin-bottom: 20px;
+}
