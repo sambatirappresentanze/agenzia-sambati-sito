@@ -1,0 +1,539 @@
+
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B4F5C">
+  <title>Dashboard | Agenzia Sambati</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #173746;
+      background: #f2f6f7;
+    }
+
+    header {
+      background: #0B4F5C;
+      color: white;
+      padding: 20px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: white;
+      color: #0B4F5C;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 21px;
+    }
+
+    header strong { display: block; letter-spacing: 1px; }
+    header small { color: #c8e4e4; }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 17px;
+      font-weight: 700;
+    }
+
+    .logout {
+      background: white;
+      color: #0B4F5C;
+    }
+
+    main {
+      width: min(1180px, 92%);
+      margin: 35px auto;
+    }
+
+    h1 { color: #0B4F5C; margin-bottom: 8px; }
+
+    .subtitle { color: #71858b; line-height: 1.5; }
+
+    .login-card, .panel, .stat {
+      background: white;
+      border: 1px solid #e0e9eb;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(11,79,92,.05);
+    }
+
+    .login-card {
+      max-width: 430px;
+      margin: 55px auto;
+      padding: 30px;
+    }
+
+    .login-card h2 { color: #0B4F5C; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 17px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d5e1e3;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .primary {
+      background: #0B4F5C;
+      color: white;
+    }
+
+    .login-card .primary { width: 100%; margin-top: 22px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin: 28px 0;
+    }
+
+    .stat { padding: 22px; }
+    .stat span { color: #71858b; font-size: 14px; }
+    .stat strong {
+      display: block;
+      font-size: 30px;
+      color: #0B4F5C;
+      margin-top: 10px;
+    }
+
+    .panel { padding: 24px; margin-top: 24px; }
+
+    .panel h2 { color: #0B4F5C; margin-top: 0; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 750px;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e8eeee;
+      font-size: 14px;
+    }
+
+    th { color: #71858b; font-size: 12px; }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: #fff3d8;
+      color: #91620b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status.approvata {
+      background: #e0f5e9;
+      color: #187341;
+    }
+
+    .status.rifiutata {
+      background: #fde7e7;
+      color: #a52c2c;
+    }
+
+    .actions { display: flex; gap: 7px; }
+
+    .approve { background: #16834b; color: white; }
+    .reject { background: #b94343; color: white; }
+
+    .message {
+      padding: 13px;
+      border-radius: 9px;
+      margin-top: 15px;
+      background: #edf5f5;
+      color: #0B4F5C;
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    .refresh {
+      background: #e7f2f3;
+      color: #0B4F5C;
+    }
+
+    .empty { color: #71858b; padding: 20px 0; }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #819399;
+      font-size: 12px;
+    }
+
+    @media(max-width:600px) {
+      main { margin: 24px auto; }
+      .panel { padding: 17px; }
+      header { padding: 17px 4%; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">AS</div>
+    <div>
+      <strong>AGENZIA SAMBATI</strong>
+      <small>SAMBATI ECOSYSTEM IA · ADMINISTRATION</small>
+    </div>
+  </div>
+  <button class="logout hidden" id="logoutButton">ESCI</button>
+</header>
+
+<main>
+
+  <section id="loginSection" class="login-card">
+    <h2>Accesso amministratore</h2>
+    <p class="subtitle">Area riservata all'amministrazione Agenzia Sambati.</p>
+
+    <form id="loginForm">
+      <label for="email">Indirizzo email</label>
+      <input id="email" type="email" required autocomplete="username">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+
+      <button class="primary" type="submit">ACCEDI</button>
+    </form>
+
+    <div id="loginMessage" class="message hidden"></div>
+  </section>
+
+  <section id="dashboardSection" class="hidden">
+    <h1>Dashboard amministratore</h1>
+    <p class="subtitle">Centro di controllo dell'ecosistema Agenzia Sambati.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span>Richieste totali</span>
+        <strong id="totalCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>In attesa</span>
+        <strong id="pendingCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>Approvate</span>
+        <strong id="approvedCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>Rifiutate</span>
+        <strong id="rejectedCount">0</strong>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2>Richieste di registrazione</h2>
+        <button class="refresh" id="refreshButton">AGGIORNA ELENCO</button>
+      </div>
+
+      <p class="subtitle">
+        Qui vengono visualizzate le richieste ricevute dai potenziali clienti.
+      </p>
+
+      <div id="requestMessage" class="message hidden"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Azienda</th>
+              <th>Referente</th>
+              <th>Email</th>
+              <th>Telefono</th>
+              <th>Località</th>
+              <th>Stato</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="requestsTable">
+            <tr><td colspan="7">Caricamento...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Altri moduli dell'ecosistema</h2>
+      <p class="subtitle">
+        Questa dashboard sarà ampliata progressivamente con le seguenti sezioni.
+      </p>
+      <div class="stats">
+        <div class="stat"><span>Clienti</span><strong>In sviluppo</strong></div>
+        <div class="stat"><span>Mandanti</span><strong>In sviluppo</strong></div>
+        <div class="stat"><span>Preventivi</span><strong>In sviluppo</strong></div>
+        <div class="stat"><span>Archivio tecnico</span><strong>In sviluppo</strong></div>
+        <div class="stat"><span>Assistente IA</span><strong>In sviluppo</strong></div>
+        <div class="stat"><span>Comunicazioni</span><strong>In sviluppo</strong></div>
+      </div>
+    </section>
+  </section>
+
+  <div id="globalMessage" class="message hidden"></div>
+
+</main>
+
+<footer>
+  © Agenzia Sambati — Rappresentanze · Soluzioni · Competenze
+</footer>
+
+<script type="module">
+  import { supabase } from './assets/supabase.js';
+
+  const loginSection = document.getElementById('loginSection');
+  const dashboardSection = document.getElementById('dashboardSection');
+  const loginForm = document.getElementById('loginForm');
+  const loginMessage = document.getElementById('loginMessage');
+  const requestMessage = document.getElementById('requestMessage');
+  const globalMessage = document.getElementById('globalMessage');
+  const logoutButton = document.getElementById('logoutButton');
+  const requestsTable = document.getElementById('requestsTable');
+
+  function showMessage(element, message) {
+    element.textContent = message;
+    element.classList.remove('hidden');
+  }
+
+  function hideMessage(element) {
+    element.textContent = '';
+    element.classList.add('hidden');
+  }
+
+  function showLogin() {
+    loginSection.classList.remove('hidden');
+    dashboardSection.classList.add('hidden');
+    logoutButton.classList.add('hidden');
+  }
+
+  function showDashboard() {
+    loginSection.classList.add('hidden');
+    dashboardSection.classList.remove('hidden');
+    logoutButton.classList.remove('hidden');
+  }
+
+  async function checkAdmin() {
+    const { data: sessionData, error: sessionError } =
+      await supabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!sessionData.session) {
+      showLogin();
+      return false;
+    }
+
+    const { data: isAdmin, error } = await supabase.rpc('is_admin');
+
+    if (error) throw error;
+
+    if (isAdmin !== true) {
+      await supabase.auth.signOut();
+      showLogin();
+      showMessage(loginMessage, 'Accesso negato: questo account non è amministratore.');
+      return false;
+    }
+
+    showDashboard();
+    return true;
+  }
+
+  async function loadRequests() {
+    hideMessage(requestMessage);
+    requestsTable.innerHTML =
+      '<tr><td colspan="7">Caricamento richieste...</td></tr>';
+
+    const { data, error } = await supabase
+      .from('richieste_registrazione')
+      .select('id, created_at, ragione_sociale, referente, email, telefono, citta, provincia, stato_approvazione')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    const requests = data || [];
+
+    document.getElementById('totalCount').textContent = requests.length;
+    document.getElementById('pendingCount').textContent =
+      requests.filter(r => r.stato_approvazione === 'in_attesa').length;
+    document.getElementById('approvedCount').textContent =
+      requests.filter(r => r.stato_approvazione === 'approvata').length;
+    document.getElementById('rejectedCount').textContent =
+      requests.filter(r => r.stato_approvazione === 'rifiutata').length;
+
+    if (requests.length === 0) {
+      requestsTable.innerHTML =
+        '<tr><td colspan="7" class="empty">Nessuna richiesta presente.</td></tr>';
+      return;
+    }
+
+    requestsTable.innerHTML = '';
+
+    requests.forEach(request => {
+      const row = document.createElement('tr');
+
+      const values = [
+        request.ragione_sociale,
+        request.referente,
+        request.email,
+        request.telefono,
+        `${request.citta || ''} (${request.provincia || ''})`
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement('td');
+        cell.textContent = value || '—';
+        row.appendChild(cell);
+      });
+
+      const statusCell = document.createElement('td');
+      const status = document.createElement('span');
+      status.className = 'status ' + (request.stato_approvazione || '');
+      status.textContent = request.stato_approvazione || 'Non definito';
+      statusCell.appendChild(status);
+      row.appendChild(statusCell);
+
+      const actionsCell = document.createElement('td');
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      if (request.stato_approvazione === 'in_attesa') {
+        const approveButton = document.createElement('button');
+        approveButton.className = 'approve';
+        approveButton.textContent = 'Approva';
+        approveButton.addEventListener('click', () =>
+          updateRequest(request.id, 'approvata')
+        );
+
+        const rejectButton = document.createElement('button');
+        rejectButton.className = 'reject';
+        rejectButton.textContent = 'Rifiuta';
+        rejectButton.addEventListener('click', () =>
+          updateRequest(request.id, 'rifiutata')
+        );
+
+        actions.append(approveButton, rejectButton);
+      } else {
+        actions.textContent = '—';
+      }
+
+      actionsCell.appendChild(actions);
+      row.appendChild(actionsCell);
+      requestsTable.appendChild(row);
+    });
+  }
+
+  async function updateRequest(id, newStatus) {
+    const action = newStatus === 'approvata' ? 'approvare' : 'rifiutare';
+
+    if (!confirm(`Vuoi davvero ${action} questa richiesta?`)) return;
+
+    try {
+      const { error } = await supabase
+        .from('richieste_registrazione')
+        .update({ stato_approvazione: newStatus })
+        .eq('id', id);
+
+      if (error) throw error;
+
+      showMessage(requestMessage, 'Richiesta aggiornata correttamente.');
+      await loadRequests();
+    } catch (error) {
+      console.error(error);
+      showMessage(requestMessage, 'Non è stato possibile aggiornare la richiesta.');
+    }
+  }
+
+  loginForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    hideMessage(loginMessage);
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    const submitButton = loginForm.querySelector('button');
+    submitButton.disabled = true;
+    submitButton.textContent = 'ACCESSO IN CORSO...';
+
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      const authorized = await checkAdmin();
+
+      if (authorized) {
+        await loadRequests();
+      }
+    } catch (error) {
+      console.error(error);
+      showMessage(loginMessage, 'Accesso non riuscito. Verifica email e password oppure i permessi amministrativi.');
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'ACCEDI';
+    }
+  });
+
+  logoutButton.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    showLogin();
+  });
+
+  document.getElementById('refreshButton').addEventListener('click', async () => {
+    try {
+      await loadRequests();
+    } catch (error) {
+      console.error(error);
+      showMessage(requestMessage, 'Errore durante il caricamento delle richieste.');
+    }
+  });
+
+  try {
+    const authorized = await checkAdmin();
+    if (authorized) await loadRequests();
+  } catch (error) {
+    console.error(error);
+    showLogin();
+    showMessage(loginMessage, 'Errore di collegamento. Verifica la configurazione Supabase.');
+  }
+</script>
+
+</body>
+</html>
