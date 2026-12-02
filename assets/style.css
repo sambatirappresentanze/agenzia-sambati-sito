@@ -519,10 +519,10 @@ button:hover,
 /* Ingrandimento intestazione Agenzia Sambati */
 
 .brand-mark {
-  width: 54px !important;
-  height: 54px !important;
-  min-width: 54px !important;
-  font-size: 22px !important;
+  width: 65px !important;
+  height: 65px !important;
+  min-width: 65px !important;
+  font-size: 26px !important;
 }
 
 .brand-text strong {
