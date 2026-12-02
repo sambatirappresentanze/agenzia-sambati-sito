@@ -2408,19 +2408,21 @@ button:hover,
 /* RIQUADRO PREMIUM - COME TI AFFIANCHIAMO */
 
 .service-list {
+  width: 100%;
+  box-sizing: border-box;
   border: 1.5px solid #16b8ae;
   border-radius: 20px;
-  padding: 18px 26px;
+  padding: 18px 28px;
   background: #ffffff;
   box-shadow: 0 12px 30px rgba(18, 59, 73, 0.07);
 }
 
 .service-list > div {
   display: grid;
-  grid-template-columns: 42px 1fr 24px;
-  column-gap: 16px;
+  grid-template-columns: 38px minmax(0, 1fr) 24px;
+  gap: 18px;
   align-items: start;
-  padding: 24px 8px;
+  padding: 25px 4px;
   border-bottom: 1px solid rgba(22, 184, 174, 0.22);
 }
 
@@ -2435,16 +2437,18 @@ button:hover,
 }
 
 .service-list h3 {
-  margin: 0 0 9px;
+  margin: 0 0 10px;
   color: #0B4F5C;
   font-size: 18px;
+  line-height: 1.4;
 }
 
 .service-list p {
   margin: 0;
   color: #52666b;
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: break-word;
 }
 
 .service-list b {
@@ -2459,8 +2463,17 @@ button:hover,
   }
 
   .service-list > div {
-    grid-template-columns: 32px 1fr 18px;
-    column-gap: 10px;
+    grid-template-columns: 30px minmax(0, 1fr) 18px;
+    gap: 10px;
     padding: 20px 2px;
+  }
+
+  .service-list h3 {
+    font-size: 16px;
+  }
+
+  .service-list p {
+    font-size: 14px;
+    line-height: 1.65;
   }
 }
