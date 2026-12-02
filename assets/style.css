@@ -823,10 +823,12 @@ button:hover,
   }
 }
 
-/* ABBASSAMENTO CERCHIO CENTRALE AS */
+/* ABBASSAMENTO CERCHIO CENTRALE AS - DESKTOP */
 
-.ecosystem-center {
-  top: 49% !important;
+@media (min-width: 801px) {
+  .ecosystem-center {
+    top: 55% !important;
+  }
 }
 
 /* TESTO INFERIORE ECOSISTEMA - VERSIONE PREMIUM */
