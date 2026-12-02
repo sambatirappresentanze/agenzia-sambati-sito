@@ -456,27 +456,52 @@
       requestsTable.appendChild(row);
     });
   }
+ 
+async function updateRequest(id, newStatus) {
+  const action = newStatus === 'approvata' ? 'approvare' : 'rifiutare';
 
-  async function updateRequest(id, newStatus) {
-    const action = newStatus === 'approvata' ? 'approvare' : 'rifiutare';
+  if (!confirm(`Vuoi davvero ${action} questa richiesta?`)) return;
 
-    if (!confirm(`Vuoi davvero ${action} questa richiesta?`)) return;
+  try {
+    if (newStatus === 'approvata') {
+      const { data, error } = await supabase.functions.invoke(
+        'approva-cliente',
+        {
+          body: { requestId: id }
+        }
+      );
 
-    try {
+      if (error) throw error;
+      if (!data?.success) {
+        throw new Error(data?.error || 'Approvazione non completata.');
+      }
+
+      showMessage(
+        requestMessage,
+        'Cliente approvato. Invito email inviato correttamente.'
+      );
+
+    } else {
       const { error } = await supabase
         .from('richieste_registrazione')
-        .update({ stato_approvazione: newStatus })
+        .update({ stato_approvazione: 'rifiutata' })
         .eq('id', id);
 
       if (error) throw error;
 
-      showMessage(requestMessage, 'Richiesta aggiornata correttamente.');
-      await loadRequests();
-    } catch (error) {
-      console.error(error);
-      showMessage(requestMessage, 'Non è stato possibile aggiornare la richiesta.');
+      showMessage(requestMessage, 'Richiesta rifiutata correttamente.');
     }
+
+    await loadRequests();
+
+  } catch (error) {
+    console.error(error);
+    showMessage(
+      requestMessage,
+      error.message || 'Non è stato possibile completare l’operazione.'
+    );
   }
+}
 
   loginForm.addEventListener('submit', async event => {
     event.preventDefault();
