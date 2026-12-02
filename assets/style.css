@@ -55,24 +55,23 @@ nav {
 }
 
 nav a {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
-  background: #0B4F5C;
-  padding: 12px 18px;
-  border-radius: 6px;
+  color: #0B4F5C;
+  background: transparent;
+  border: 1px solid #16B8AE;
+  padding: 11px 17px;
+  border-radius: 8px;
   text-decoration: none;
   transition: all 0.3s ease;
   display: inline-block;
 }
 
 nav a:hover {
-  background: #126879;
+  color: #0B4F5C;
+  background: rgba(22, 184, 174, 0.10);
+  border-color: #0B4F5C;
   transform: translateY(-2px);
-}
-
-nav a:hover {
-  color: var(--turquoise);
 }
 
 section {
