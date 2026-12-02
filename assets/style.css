@@ -2397,3 +2397,11 @@ button:hover,
   margin-right: auto !important;
   color: #ffffff !important;
 }
+
+/* POSIZIONE CERCHIO AS - SOLO DESKTOP */
+
+@media (min-width: 801px) {
+  .hero-visual.ecosystem-premium .ecosystem-center {
+    top: 57% !important;
+  }
+}
