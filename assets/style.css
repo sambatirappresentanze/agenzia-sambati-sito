@@ -823,18 +823,6 @@ button:hover,
   }
 }
 
-/* SPOSTAMENTO RIQUADRO EDILIZIA */
-
-.ecosystem-sector.sector-top {
-  top: -15% !important;
-}
-
-/* CORREZIONE POSIZIONE RIQUADRO EDILIZIA */
-
-.ecosystem-sector.sector-top {
-  top: 3% !important;
-}
-
 /* ABBASSAMENTO CERCHIO CENTRALE AS */
 
 .ecosystem-center {
@@ -918,9 +906,16 @@ button:hover,
   }
 
   .sector-top {
-    top: 0 !important;
-  }
+  top: -5% !important;
+}
 
+  /* POSIZIONE RIQUADRO EDILIZIA DESKTOP */
+
+@media (min-width: 801px) {
+  .ecosystem-sector.sector-top {
+    top: -5% !important;
+  }
+}
   .sector-left {
     left: 0 !important;
     bottom: 17% !important;
