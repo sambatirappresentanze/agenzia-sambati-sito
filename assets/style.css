@@ -865,7 +865,6 @@ button:hover,
 /* OTTIMIZZAZIONE ECOSISTEMA SU SMARTPHONE */
 
 @media (max-width: 600px) {
-
   .hero-visual.ecosystem-premium {
     min-height: 570px !important;
     overflow: visible !important;
@@ -906,16 +905,9 @@ button:hover,
   }
 
   .sector-top {
-  top: -5% !important;
-}
-
-  /* POSIZIONE RIQUADRO EDILIZIA DESKTOP */
-
-@media (min-width: 801px) {
-  .ecosystem-sector.sector-top {
-    top: -15% !important;
+    top: -5% !important;
   }
-}
+
   .sector-left {
     left: 0 !important;
     bottom: 17% !important;
@@ -942,6 +934,14 @@ button:hover,
 
   .ecosystem-caption strong {
     font-size: 12px !important;
+  }
+}
+
+/* POSIZIONE RIQUADRO EDILIZIA DESKTOP */
+
+@media (min-width: 801px) {
+  .ecosystem-sector.sector-top {
+    top: -15% !important;
   }
 }
 
