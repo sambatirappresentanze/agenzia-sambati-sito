@@ -1,0 +1,284 @@
+
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B4F5C">
+  <title>Richiedi registrazione | Agenzia Sambati</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: #173746;
+      background: linear-gradient(135deg, #edf5f5, #f8fbfc);
+    }
+
+    header {
+      background: #0B4F5C;
+      color: white;
+      padding: 22px 6%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: white;
+      color: #0B4F5C;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    header strong { display: block; letter-spacing: 1px; }
+    header small { color: #c8e4e4; letter-spacing: 1px; }
+
+    main {
+      width: min(680px, calc(100% - 32px));
+      margin: 45px auto;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .intro h1 {
+      color: #0B4F5C;
+      font-size: 30px;
+      margin: 0 0 10px;
+    }
+
+    .intro p {
+      color: #62777d;
+      line-height: 1.6;
+    }
+
+    .form-card {
+      background: white;
+      padding: 34px;
+      border-radius: 20px;
+      border: 1px solid #dce9e9;
+      box-shadow: 0 18px 50px rgba(11, 79, 92, .09);
+    }
+
+    .form-card h2 {
+      color: #0B4F5C;
+      font-size: 21px;
+      margin: 0 0 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 18px;
+    }
+
+    .field { margin-bottom: 17px; }
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #d5e1e3;
+      border-radius: 9px;
+      font-size: 15px;
+      background: white;
+      color: #173746;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #16b8ae;
+      border-color: #16b8ae;
+    }
+
+    .notice {
+      background: #edf7f6;
+      border-left: 3px solid #16b8ae;
+      padding: 15px;
+      color: #46636a;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 8px 0 22px;
+    }
+
+    .privacy {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #62777d;
+      margin-bottom: 22px;
+    }
+
+    .privacy input {
+      width: auto;
+      margin-top: 3px;
+    }
+
+    .submit-button {
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 30px;
+      color: white;
+      background: #0B4F5C;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      cursor: pointer;
+    }
+
+    .submit-button:hover { background: #126879; }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 22px;
+      color: #128f91;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: #7b9095;
+      font-size: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+      .form-card { padding: 25px 20px; }
+      .intro h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand-mark">AS</div>
+  <div>
+    <strong>AGENZIA SAMBATI</strong>
+    <small>SAMBATI ECOSYSTEM IA</small>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Richiedi il tuo accesso.</h1>
+    <p>Entra in contatto con l'ecosistema professionale Agenzia Sambati.</p>
+  </div>
+
+  <section class="form-card">
+    <h2>Richiesta di registrazione</h2>
+
+    <form>
+      <div class="form-grid">
+
+        <div class="field full">
+          <label for="company">Ragione sociale / Nome e cognome *</label>
+          <input id="company" name="company" type="text" required>
+        </div>
+
+        <div class="field">
+          <label for="vat">Partita IVA</label>
+          <input id="vat" name="vat" type="text">
+        </div>
+
+        <div class="field">
+          <label for="taxcode">Codice fiscale</label>
+          <input id="taxcode" name="taxcode" type="text">
+        </div>
+
+        <div class="field">
+          <label for="contact">Nome e cognome referente *</label>
+          <input id="contact" name="contact" type="text" required>
+        </div>
+
+        <div class="field">
+          <label for="activity">Tipologia di attività *</label>
+          <select id="activity" name="activity" required>
+            <option value="">Seleziona un'attività</option>
+            <option>Progettista / studio tecnico</option>
+            <option>Impresa edile</option>
+            <option>Installatore</option>
+            <option>Rivenditore</option>
+            <option>Costruttore</option>
+            <option>ESCo</option>
+            <option>General Contractor</option>
+            <option>Privato</option>
+            <option>Altro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="email">Email *</label>
+          <input id="email" name="email" type="email" required>
+        </div>
+
+        <div class="field">
+          <label for="phone">Telefono *</label>
+          <input id="phone" name="phone" type="tel" required>
+        </div>
+
+        <div class="field">
+          <label for="city">Città *</label>
+          <input id="city" name="city" type="text" required>
+        </div>
+
+        <div class="field">
+          <label for="province">Provincia *</label>
+          <input id="province" name="province" type="text" required>
+        </div>
+
+      </div>
+
+      <div class="notice">
+        La richiesta sarà sottoposta alla valutazione dell'Agenzia Sambati.
+        L'accesso all'area riservata sarà consentito soltanto dopo
+        l'approvazione dell'account.
+      </div>
+
+      <label class="privacy">
+        <input type="checkbox" required>
+        <span>Dichiaro di aver letto l'informativa privacy e acconsento al trattamento dei dati per la gestione della richiesta di registrazione. *</span>
+      </label>
+
+      <button class="submit-button" type="button">
+        INVIA RICHIESTA DI REGISTRAZIONE
+      </button>
+    </form>
+
+    <a class="back-link" href="area-riservata.html">
+      Torna all'Area Riservata
+    </a>
+  </section>
+</main>
+
+<footer>
+  © Agenzia Sambati — Rappresentanze · Soluzioni · Competenze
+</footer>
+
+</body>
+</html>
