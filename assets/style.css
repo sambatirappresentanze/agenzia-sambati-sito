@@ -2405,3 +2405,62 @@ button:hover,
     top: 57% !important;
   }
 }
+/* RIQUADRO PREMIUM - COME TI AFFIANCHIAMO */
+
+.service-list {
+  border: 1.5px solid #16b8ae;
+  border-radius: 20px;
+  padding: 18px 26px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(18, 59, 73, 0.07);
+}
+
+.service-list > div {
+  display: grid;
+  grid-template-columns: 42px 1fr 24px;
+  column-gap: 16px;
+  align-items: start;
+  padding: 24px 8px;
+  border-bottom: 1px solid rgba(22, 184, 174, 0.22);
+}
+
+.service-list > div:last-child {
+  border-bottom: none;
+}
+
+.service-list > div > span {
+  color: #16a99f;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.service-list h3 {
+  margin: 0 0 9px;
+  color: #0B4F5C;
+  font-size: 18px;
+}
+
+.service-list p {
+  margin: 0;
+  color: #52666b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.service-list b {
+  color: #16b8ae;
+  font-size: 20px;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .service-list {
+    padding: 10px 14px;
+  }
+
+  .service-list > div {
+    grid-template-columns: 32px 1fr 18px;
+    column-gap: 10px;
+    padding: 20px 2px;
+  }
+}
