@@ -193,7 +193,7 @@
   <section class="form-card">
     <h2>Richiesta di registrazione</h2>
 
-    <form>
+    <form id="registrationForm">
       <div class="form-grid">
 
         <div class="field full">
@@ -265,7 +265,7 @@
         <span>Dichiaro di aver letto l'informativa privacy e acconsento al trattamento dei dati per la gestione della richiesta di registrazione. *</span>
       </label>
 
-      <button class="submit-button" type="button">
+      <button class="submit-button" type="submit">
         INVIA RICHIESTA DI REGISTRAZIONE
       </button>
     </form>
@@ -279,6 +279,51 @@
 <footer>
   © Agenzia Sambati — Rappresentanze · Soluzioni · Competenze
 </footer>
+<script type="module">
+  import { supabase } from './assets/supabase.js';
 
+  const form = document.getElementById('registrationForm');
+  const button = form.querySelector('.submit-button');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    button.disabled = true;
+    button.textContent = 'INVIO IN CORSO...';
+
+      const richiesta = {
+      ragione_sociale: document.getElementById('company').value.trim(),
+      partita_iva: document.getElementById('vat').value.trim(),
+      codice_fiscale: document.getElementById('taxcode').value.trim(),
+      referente: document.getElementById('contact').value.trim(),
+      tipologia_attivita: document.getElementById('activity').value,
+      email: document.getElementById('email').value.trim(),
+      telefono: document.getElementById('phone').value.trim(),
+      citta: document.getElementById('city').value.trim(),
+      provincia: document.getElementById('province').value.trim(),
+      stato_approvazione: 'in_attesa'
+    };
+
+    try {
+      const { error } = await supabase
+        .from('richieste_registrazione')
+        .insert([richiesta]);
+
+      if (error) throw error;
+
+      alert('Richiesta inviata correttamente! L’Agenzia Sambati valuterà la tua registrazione.');
+      form.reset();
+
+    } catch (error) {
+      console.error('Errore durante la registrazione:', error);
+      alert('Non è stato possibile inviare la richiesta. Riprova più tardi.');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'INVIA RICHIESTA DI REGISTRAZIONE';
+    }
+  });
+</script>
 </body>
 </html>
