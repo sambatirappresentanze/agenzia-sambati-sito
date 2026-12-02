@@ -2437,3 +2437,17 @@ button:hover,
   font-size: 17px;
   line-height: 1;
 }
+/* SPAZIATURE FOOTER */
+
+.brand-footer {
+  gap: 18px;
+}
+
+.brand-footer small {
+  display: block;
+  margin-top: 12px;
+}
+
+.footer {
+  row-gap: 22px;
+}
