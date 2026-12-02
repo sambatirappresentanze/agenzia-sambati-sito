@@ -2405,74 +2405,102 @@ button:hover,
     top: 57% !important;
   }
 }
-/* RIQUADRO PREMIUM - COME TI AFFIANCHIAMO */
+/* SEZIONE 04 - COME TI AFFIANCHIAMO */
 
-.service-list {
+.services.section {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.5fr);
+  column-gap: 55px;
+  align-items: start;
+}
+
+.services.section > .section-heading {
+  display: block;
   width: 100%;
+  margin: 0;
+}
+
+.services-intro {
+  width: 100%;
+}
+
+.services.section > .service-list {
+  width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   border: 1.5px solid #16b8ae;
   border-radius: 20px;
-  padding: 18px 28px;
-  background: #ffffff;
+  padding: 18px 26px;
+  background: #fff;
   box-shadow: 0 12px 30px rgba(18, 59, 73, 0.07);
 }
 
-.service-list > div {
+.services.section > .service-list > div {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 24px;
-  gap: 18px;
+  grid-template-columns: 35px minmax(0, 1fr) 22px;
+  gap: 14px;
   align-items: start;
-  padding: 25px 4px;
+  padding: 24px 4px;
   border-bottom: 1px solid rgba(22, 184, 174, 0.22);
 }
 
-.service-list > div:last-child {
+.services.section > .service-list > div:last-child {
   border-bottom: none;
 }
 
-.service-list > div > span {
+.services.section > .service-list span {
   color: #16a99f;
   font-size: 19px;
   font-weight: 800;
 }
 
-.service-list h3 {
-  margin: 0 0 10px;
+.services.section > .service-list h3 {
+  margin: 0 0 9px;
   color: #0B4F5C;
   font-size: 18px;
   line-height: 1.4;
 }
 
-.service-list p {
+.services.section > .service-list p {
   margin: 0;
   color: #52666b;
-  font-size: 15px;
-  line-height: 1.75;
-  overflow-wrap: break-word;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
-.service-list b {
+.services.section > .service-list b {
   color: #16b8ae;
   font-size: 20px;
   text-align: right;
 }
 
+.services.section > .services-closing {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 800px) {
+  .services.section {
+    grid-template-columns: 1fr;
+    row-gap: 30px;
+  }
+}
+
 @media (max-width: 600px) {
-  .service-list {
+  .services.section > .service-list {
     padding: 10px 14px;
   }
 
-  .service-list > div {
+  .services.section > .service-list > div {
     grid-template-columns: 30px minmax(0, 1fr) 18px;
     gap: 10px;
     padding: 20px 2px;
   }
 
-  .service-list h3 {
+  .services.section > .service-list h3 {
     font-size: 16px;
   }
 
-  .service-list p {
+  .services.section > .service-list p {
     font-size: 14px;
     line-height: 1.65;
   }
