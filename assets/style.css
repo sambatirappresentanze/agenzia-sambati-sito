@@ -652,10 +652,9 @@ button:hover,
 }
 
 .ecosystem-center strong {
-  font-size: 13px;
-  letter-spacing: 1px;
+  font-size: 17px;
+  letter-spacing: 1.3px;
 }
-
 .ecosystem-center small {
   margin-top: 7px;
   font-size: 8px;
