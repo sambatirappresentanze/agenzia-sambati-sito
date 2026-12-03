@@ -220,28 +220,37 @@
   gap: 12px;
 }
 
-    .company-card {
-      min-height: 155px;
-      padding: 21px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: linear-gradient(145deg, #12364b, #0d273b);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
+   .company-card {
+  min-height: 155px;
+  padding: 21px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg, #12364b, #0d273b);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transform-origin: center;
+}
 
-    .company-card h3 {
-      margin: 0 0 9px;
-      font-size: 17px;
-    }
+.company-card:hover {
+  transform: scale(1.04);
+  border-color: #20d5d0;
+  box-shadow: 0 0 18px rgba(32, 213, 208, 0.25);
+}
 
-    .company-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
+.company-card h3 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.company-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
 
     .company-tag {
       display: inline-block;
