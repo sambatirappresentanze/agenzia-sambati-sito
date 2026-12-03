@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b2b">
+  <title>Aziende mandanti | Sambati Rappresentanze IA</title>
+
+  <style>
+    :root {
+      --bg: #071b2b;
+      --sidebar: #0a2436;
+      --panel: #102d42;
+      --cyan: #20d5d0;
+      --cyan-light: #7af2e8;
+      --white: #f3f8fb;
+      --muted: #a7bac7;
+      --border: rgba(255,255,255,.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 30px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--cyan);
+      color: #06202d;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      display: block;
+      color: var(--cyan-light);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    .menu-label {
+      color: #7893a5;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      padding: 28px 12px 12px;
+    }
+
+    .menu { display: grid; gap: 5px; }
+
+    .menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #c3d2dc;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+      background: rgba(32,213,208,.12);
+      color: var(--cyan-light);
+    }
+
+    .menu-icon {
+      width: 22px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .logout {
+      margin-top: auto;
+      padding: 13px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: #ffb6b6;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .main { flex: 1; min-width: 0; }
+
+    .topbar {
+      min-height: 82px;
+      padding: 18px 34px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .topbar-title { font-size: 14px; font-weight: 700; }
+    .topbar-sub { color: var(--muted); font-size: 11px; margin-top: 5px; }
+
+    .user-chip {
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 10px 15px;
+      color: var(--cyan-light);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .content {
+      padding: 38px 34px 30px;
+      max-width: 1500px;
+      margin: auto;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(30px, 4vw, 43px);
+      line-height: 1.13;
+      margin: 15px 0 12px;
+      letter-spacing: -1px;
+    }
+
+    h1 span { color: var(--cyan-light); }
+
+    .intro {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      max-width: 760px;
+      margin: 0;
+    }
+
+    .sector {
+      margin-top: 42px;
+      scroll-margin-top: 25px;
+    }
+
+    .sector-heading {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .sector-number {
+      color: var(--cyan);
+      font-size: 12px;
+      letter-spacing: 1px;
+      font-weight: 800;
+    }
+
+    .sector-heading h2 {
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .sector-description {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin: 0 0 20px;
+    }
+
+    .companies {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .company-card {
+      min-height: 155px;
+      padding: 21px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #12364b, #0d273b);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .company-card h3 {
+      margin: 0 0 9px;
+      font-size: 17px;
+    }
+
+    .company-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .company-tag {
+      display: inline-block;
+      margin-top: 17px;
+      color: var(--cyan-light);
+      font-size: 10px;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .future-card {
+      border: 1px dashed rgba(32,213,208,.3);
+      border-radius: 13px;
+      background: rgba(255,255,255,.015);
+      color: #8ca4b3;
+      font-size: 12px;
+      min-height: 155px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .note {
+      margin-top: 40px;
+      padding: 22px;
+      border: 1px solid rgba(32,213,208,.18);
+      border-radius: 13px;
+      background: rgba(32,213,208,.045);
+    }
+
+    .note h3 { margin: 0 0 8px; font-size: 15px; }
+    .note p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    footer {
+      color: #7893a5;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 30px 10px;
+    }
+
+    @media (max-width: 1050px) {
+      .sidebar { width: 235px; }
+      .companies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 700px) {
+      .layout { display: block; }
+      .sidebar {
+        width: 100%;
+        padding: 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand { padding: 0 5px 14px; }
+      .menu-label { padding-top: 17px; }
+      .menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .menu a { font-size: 11px; padding: 10px 7px; gap: 7px; }
+      .menu-icon { width: 17px; }
+      .logout { margin-top: 14px; }
+      .topbar { padding: 15px 18px; min-height: 65px; }
+      .content { padding: 28px 18px; }
+      .companies { grid-template-columns: 1fr; }
+      .sector { margin-top: 34px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AS</div>
+        <div class="brand-name">
+          SAMBATI RAPPRESENTANZE IA
+          <span class="brand-sub">SOLUZIONI · COMPETENZE</span>
+        </div>
+      </div>
+
+      <div class="menu-label">AREA CLIENTE</div>
+
+      <nav class="menu">
+        <a href="dashboard-cliente.html"><span class="menu-icon">⌂</span>Dashboard</a>
+        <a class="active" href="settori-mandanti.html"><span class="menu-icon">▦</span>Aziende mandanti</a>
+        <a href="dashboard-cliente.html#cataloghi"><span class="menu-icon">▤</span>Cataloghi e listini</a>
+        <a href="dashboard-cliente.html#ricerca"><span class="menu-icon">⌕</span>Ricerca prodotti</a>
+        <a href="dashboard-cliente.html#assistente"><span class="menu-icon">✧</span>Assistente Tecnico IA</a>
+        <a href="dashboard-cliente.html#preventivatore"><span class="menu-icon">▧</span>Preventivatore IA</a>
+        <a href="dashboard-cliente.html#progettazione"><span class="menu-icon">⌘</span>Progettazione IA</a>
+        <a href="dashboard-cliente.html#preventivi"><span class="menu-icon">▣</span>I miei preventivi</a>
+        <a href="dashboard-cliente.html#chat"><span class="menu-icon">◌</span>Chat con l'agenzia</a>
+        <a href="dashboard-cliente.html#notifiche"><span class="menu-icon">♧</span>Notifiche</a>
+        <a href="dashboard-cliente.html#profilo"><span class="menu-icon">♙</span>Il mio profilo</a>
+        <a href="dashboard-cliente.html#archivio"><span class="menu-icon">▥</span>Archivio documenti</a>
+      </nav>
+
+      <button class="logout" id="logoutButton">↪ Esci dall'area riservata</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="topbar-title">Aziende mandanti</div>
+          <div class="topbar-sub">Le aziende rappresentate dall'Agenzia Sambati</div>
+        </div>
+        <div class="user-chip" id="userEmail">Area cliente</div>
+      </header>
+
+      <div class="content">
+        <div class="eyebrow">La nostra rappresentanza</div>
+        <h1>Le aziende.<br><span>Tre settori di competenza.</span></h1>
+        <p class="intro">
+          Le aziende produttrici rappresentate dall'Agenzia Sambati,
+          organizzate per settore di competenza. Seleziona un'area
+          per individuare i marchi e le relative soluzioni.
+        </p>
+
+        <section class="sector" id="edilizia">
+          <div class="sector-heading">
+            <span class="sector-number">01</span>
+            <h2>Edilizia</h2>
+          </div>
+          <p class="sector-description">
+            Materiali, sistemi costruttivi e soluzioni per l'edilizia.
+          </p>
+          <div class="companies">
+            <article class="company-card">
+              <div><h3>Xella</h3><p>Sistemi costruttivi e soluzioni per l'edilizia.</p></div>
+              <span class="company-tag">Edilizia</span>
+            </article>
+            <article class="company-card">
+              <div><h3>Scrigno</h3><p>Sistemi per porte e soluzioni per gli spazi interni.</p></div>
+              <span class="company-tag">Edilizia</span>
+            </article>
+            <article class="company-card">
+              <div><h3>Isolex</h3><p>Soluzioni e sistemi per il settore edile.</p></div>
+              <span class="company-tag">Edilizia</span>
+            </article>
+            <div class="future-card">Spazio per altre aziende del settore</div>
+          </div>
+        </section>
+
+        <section class="sector" id="impiantistica">
+          <div class="sector-heading">
+            <span class="sector-number">02</span>
+            <h2>Impiantistica</h2>
+          </div>
+          <p class="sector-description">
+            Climatizzazione, termotecnica, ventilazione meccanica controllata
+            e comfort degli ambienti.
+          </p>
+          <div class="companies">
+            <article class="company-card">
+              <div><h3>Maxa</h3><p>Soluzioni per climatizzazione e sistemi a pompa di calore.</p></div>
+              <span class="company-tag">Impiantistica</span>
+            </article>
+            <article class="company-card">
+              <div><h3>Zehnder</h3><p>Soluzioni per ventilazione e comfort indoor.</p></div>
+              <span class="company-tag">Impiantistica</span>
+            </article>
+            <div class="future-card">Spazio per altre aziende del settore</div>
+          </div>
+        </section>
+
+        <section class="sector" id="rinnovabili">
+          <div class="sector-heading">
+            <span class="sector-number">03</span>
+            <h2>Fonti rinnovabili</h2>
+          </div>
+          <p class="sector-description">
+            Fotovoltaico, accumulo energetico e solare termico.
+          </p>
+          <div class="companies">
+            <article class="company-card">
+              <div><h3>Sunerg</h3><p>Soluzioni per il solare termico e il fotovoltaico.</p></div>
+              <span class="company-tag">Fonti rinnovabili</span>
+            </article>
+            <article class="company-card">
+              <div><h3>Western Co</h3><p>Tecnologie per energia solare e sistemi di accumulo.</p></div>
+              <span class="company-tag">Fonti rinnovabili</span>
+            </article>
+            <div class="future-card">Spazio per altre aziende del settore</div>
+          </div>
+        </section>
+
+        <section class="note">
+          <h3>Un ecosistema in evoluzione</h3>
+          <p>
+            Questa sezione raccoglie le aziende rappresentate dall'Agenzia
+            Sambati. In una fase successiva, ogni marchio avrà una propria
+            scheda con presentazione, prodotti, cataloghi, listini e
+            documentazione tecnica.
+          </p>
+        </section>
+
+        <footer>
+          EDILIZIA · IMPIANTISTICA · FONTI RINNOVABILI
+          <br><br>
+          © Agenzia Sambati — Sambati Rappresentanze IA
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { supabase } from './assets/supabase.js';
+
+    const userEmail = document.getElementById('userEmail');
+    const logoutButton = document.getElementById('logoutButton');
+
+    async function protectPage() {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        window.location.replace('area-riservata.html');
+        return;
+      }
+
+      const user = sessionData.session.user;
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profili_utenti')
+        .select('ruolo')
+        .eq('id', user.id)
+        .single();
+
+      if (profileError || !profile || profile.ruolo !== 'cliente') {
+        await supabase.auth.signOut();
+        window.location.replace('area-riservata.html');
+        return;
+      }
+
+      userEmail.textContent = user.email || 'Area cliente';
+    }
+
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      logoutButton.textContent = 'Uscita in corso...';
+
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        logoutButton.disabled = false;
+        logoutButton.textContent = "↪ Esci dall'area riservata";
+        alert('Non è stato possibile completare la disconnessione.');
+        return;
+      }
+
+      window.location.replace('area-riservata.html');
+    });
+
+    protectPage();
+  </script>
+</body>
+</html>
