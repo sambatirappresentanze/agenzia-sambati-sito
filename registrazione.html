@@ -280,7 +280,7 @@
   © Agenzia Sambati — Rappresentanze · Soluzioni · Competenze
 </footer>
 <script type="module">
-  import { supabase } from './assets/supabase.js';
+  import { supabasePublic } from './assets/supabase.js';
 
   const form = document.getElementById('registrationForm');
   const button = form.querySelector('.submit-button');
@@ -307,9 +307,9 @@
     };
 
     try {
-      const { error } = await supabase
-        .from('richieste_registrazione')
-        .insert([richiesta]);
+      const { error } = await supabasePublic
+  .from('richieste_registrazione')
+  .insert([richiesta]);
 
       if (error) throw error;
 
