@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b2b">
+  <title>Dashboard | Sambati Rappresentanze IA</title>
+
+  <style>
+    :root {
+      --bg: #071b2b;
+      --sidebar: #0a2436;
+      --panel: #102d42;
+      --panel-light: #153950;
+      --cyan: #20d5d0;
+      --cyan-light: #7af2e8;
+      --white: #f3f8fb;
+      --muted: #a7bac7;
+      --border: rgba(255,255,255,.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 30px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--cyan);
+      color: #06202d;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      line-height: 1.35;
+      font-weight: 800;
+      letter-spacing: .3px;
+    }
+
+    .brand-sub {
+      display: block;
+      color: var(--cyan-light);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    .menu-label {
+      color: #7893a5;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      padding: 28px 12px 12px;
+    }
+
+    .menu { display: grid; gap: 5px; }
+
+    .menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #c3d2dc;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+      background: rgba(32,213,208,.12);
+      color: var(--cyan-light);
+    }
+
+    .menu-icon {
+      width: 22px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .logout {
+      margin-top: auto;
+      padding: 13px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: #ffb6b6;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .main { flex: 1; min-width: 0; }
+
+    .topbar {
+      min-height: 82px;
+      padding: 18px 34px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .topbar-title { font-size: 14px; font-weight: 700; }
+    .topbar-sub { color: var(--muted); font-size: 11px; margin-top: 5px; }
+
+    .user-chip {
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 10px 15px;
+      color: var(--cyan-light);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .content { padding: 38px 34px 30px; max-width: 1500px; margin: auto; }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.13;
+      margin: 15px 0 12px;
+      letter-spacing: -1.2px;
+    }
+
+    h1 span { color: var(--cyan-light); }
+
+    .intro {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      max-width: 720px;
+      margin: 0;
+    }
+
+    .section-heading {
+      margin: 42px 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 15px;
+    }
+
+    .section-heading h2 { margin: 0; font-size: 21px; }
+    .section-heading p { color: var(--muted); font-size: 12px; margin: 7px 0 0; }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .ai-card {
+      min-height: 245px;
+      padding: 25px;
+      border: 1px solid rgba(32,213,208,.2);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #12364b, #0d273b);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ai-card::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(32,213,208,.06);
+      right: -65px;
+      top: -65px;
+    }
+
+    .ai-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(32,213,208,.13);
+      color: var(--cyan-light);
+      font-size: 23px;
+      margin-bottom: 22px;
+    }
+
+    .ai-card h3 { font-size: 18px; margin: 0 0 10px; }
+    .ai-card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+      margin: 0 0 22px;
+    }
+
+    .coming {
+      margin-top: auto;
+      align-self: flex-start;
+      color: var(--cyan-light);
+      border: 1px solid rgba(32,213,208,.25);
+      border-radius: 20px;
+      padding: 7px 11px;
+      font-size: 10px;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+    }
+
+    .info-panel {
+      margin-top: 28px;
+      padding: 23px 25px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .info-panel h3 { font-size: 15px; margin: 0 0 8px; }
+    .info-panel p { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 0; }
+
+    footer {
+      color: #7893a5;
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      text-align: center;
+      padding: 28px 10px;
+    }
+
+    .mobile-brand { display: none; }
+
+    @media (max-width: 1050px) {
+      .sidebar { width: 235px; }
+      .ai-grid { grid-template-columns: 1fr; }
+      .ai-card { min-height: 205px; }
+    }
+
+    @media (max-width: 700px) {
+      .layout { display: block; }
+      .sidebar {
+        width: 100%;
+        padding: 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand { padding: 0 5px 14px; }
+      .menu-label { padding-top: 17px; }
+      .menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .menu a { font-size: 11px; padding: 10px 7px; gap: 7px; }
+      .menu-icon { width: 17px; }
+      .logout { margin-top: 14px; }
+      .topbar { padding: 15px 18px; min-height: 65px; }
+      .content { padding: 28px 18px; }
+      .section-heading { margin-top: 32px; }
+      .ai-card { padding: 21px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AS</div>
+        <div class="brand-name">
+          SAMBATI RAPPRESENTANZE IA
+          <span class="brand-sub">SOLUZIONI · COMPETENZE</span>
+        </div>
+      </div>
+
+      <div class="menu-label">AREA CLIENTE</div>
+
+      <nav class="menu">
+        <a class="active" href="dashboard-cliente.html"><span class="menu-icon">⌂</span>Dashboard</a>
+        <a href="#aziende"><span class="menu-icon">▦</span>Aziende mandanti</a>
+        <a href="#cataloghi"><span class="menu-icon">▤</span>Cataloghi e listini</a>
+        <a href="#ricerca"><span class="menu-icon">⌕</span>Ricerca prodotti</a>
+        <a href="#assistente"><span class="menu-icon">✧</span>Assistente Tecnico IA</a>
+        <a href="#preventivatore"><span class="menu-icon">▧</span>Preventivatore IA</a>
+        <a href="#progettazione"><span class="menu-icon">⌘</span>Progettazione IA</a>
+        <a href="#preventivi"><span class="menu-icon">▣</span>I miei preventivi</a>
+        <a href="#chat"><span class="menu-icon">◌</span>Chat con l'agenzia</a>
+        <a href="#notifiche"><span class="menu-icon">♧</span>Notifiche</a>
+        <a href="#profilo"><span class="menu-icon">♙</span>Il mio profilo</a>
+        <a href="#archivio"><span class="menu-icon">▥</span>Archivio documenti</a>
+      </nav>
+
+      <button class="logout" id="logoutButton">↪ Esci dall'area riservata</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="topbar-title">Sambati Rappresentanze IA</div>
+          <div class="topbar-sub">Il tuo spazio digitale riservato</div>
+        </div>
+        <div class="user-chip" id="userEmail">Area cliente</div>
+      </header>
+
+      <div class="content">
+        <div class="eyebrow">La tua area riservata</div>
+
+        <h1>Benvenuto in<br><span>Sambati Rappresentanze IA</span></h1>
+
+        <p class="intro">
+          Un unico punto di accesso a prodotti, documentazione, competenze
+          tecniche e servizi delle aziende rappresentate dall'Agenzia Sambati.
+        </p>
+
+        <section>
+          <div class="section-heading">
+            <div>
+              <h2>Il tuo ecosistema di strumenti IA</h2>
+              <p>Tre strumenti pensati per supportare il tuo lavoro.</p>
+            </div>
+          </div>
+
+          <div class="ai-grid">
+            <article class="ai-card" id="assistente">
+              <div class="ai-icon">✧</div>
+              <h3>Assistente Tecnico IA</h3>
+              <p>
+                Un supporto per consultare informazioni tecniche,
+                documentazione e soluzioni delle aziende rappresentate.
+              </p>
+              <span class="coming">In fase di sviluppo</span>
+            </article>
+
+            <article class="ai-card" id="preventivatore">
+              <div class="ai-icon">▧</div>
+              <h3>Preventivatore IA</h3>
+              <p>
+                Prepara preventivi partendo da zero, da una planimetria
+                oppure da un capitolato o computo metrico.
+              </p>
+              <span class="coming">In fase di sviluppo</span>
+            </article>
+
+            <article class="ai-card" id="progettazione">
+              <div class="ai-icon">⌘</div>
+              <h3>Progettazione IA</h3>
+              <p>
+                Analisi preliminare dei progetti, confronto tra soluzioni
+                e supporto nella scelta dei prodotti.
+              </p>
+              <span class="coming">In fase di sviluppo</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="info-panel">
+          <h3>Benvenuto nel tuo spazio di lavoro</h3>
+          <p>
+            Da questa area potrai accedere ai cataloghi, consultare i prodotti,
+            gestire i tuoi preventivi e dialogare con l'Agenzia Sambati.
+            Le funzionalità saranno rese disponibili progressivamente.
+          </p>
+        </section>
+
+        <footer>
+          EDILIZIA &nbsp; · &nbsp; IMPIANTISTICA &nbsp; · &nbsp; FONTI RINNOVABILI
+          <br><br>
+          © Agenzia Sambati — Sambati Rappresentanze IA
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { supabase } from './assets/supabase.js';
+
+    const userEmail = document.getElementById('userEmail');
+    const logoutButton = document.getElementById('logoutButton');
+
+    async function protectDashboard() {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        window.location.replace('area-riservata.html');
+        return;
+      }
+
+      const user = sessionData.session.user;
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profili_utenti')
+        .select('ruolo')
+        .eq('id', user.id)
+        .single();
+
+      if (profileError || !profile || profile.ruolo !== 'cliente') {
+        await supabase.auth.signOut();
+        window.location.replace('area-riservata.html');
+        return;
+      }
+
+      userEmail.textContent = user.email || 'Area cliente';
+    }
+
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      logoutButton.textContent = 'Uscita in corso...';
+
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        logoutButton.disabled = false;
+        logoutButton.textContent = "↪ Esci dall'area riservata";
+        alert('Non è stato possibile completare la disconnessione.');
+        return;
+      }
+
+      window.location.replace('area-riservata.html');
+    });
+
+    protectDashboard();
+  </script>
+</body>
+</html>
