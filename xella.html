@@ -1,135 +1,436 @@
 
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Xella | Agenzia Sambati</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <meta name="theme-color" content="#071b2b">
+  <title>Xella | Sambati Rappresentanze IA</title>
+
   <style>
-    .xella-content {
-      max-width: 1100px;
-      margin: 0 auto;
+    :root {
+      --bg: #071b2b;
+      --sidebar: #0a2436;
+      --panel: #102d42;
+      --cyan: #20d5d0;
+      --cyan-light: #7af2e8;
+      --white: #f3f8fb;
+      --muted: #a7bac7;
+      --border: rgba(255,255,255,.09);
     }
-    .xella-hero {
-      padding: 38px;
-      border: 1px solid rgba(75, 211, 220, .25);
-      border-radius: 20px;
-      background: linear-gradient(135deg, #102d43, #0b1b2c);
-      margin-bottom: 28px;
+
+    * {
+      box-sizing: border-box;
     }
-    .xella-hero h1 {
-      font-size: clamp(30px, 5vw, 46px);
-      margin: 10px 0;
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, sans-serif;
     }
-    .xella-kicker {
-      color: #55d5dc;
-      letter-spacing: 2px;
-      font-size: 12px;
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 270px;
+      min-width: 270px;
+      background: var(--sidebar);
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 42px;
+      padding: 0 8px;
+      font-size: 13px;
       font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--cyan);
+      color: #071b2b;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-name {
+      line-height: 1.5;
+    }
+
+    .brand-sub {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+    }
+
+    .menu-label {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin: 0 10px 14px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 10px;
+      border-radius: 9px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+      background: rgba(32,213,208,.12);
+      color: var(--cyan-light);
+    }
+
+    .menu-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .logout {
+      margin-top: auto;
+      padding: 13px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar {
+      min-height: 88px;
+      padding: 20px 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      gap: 20px;
+    }
+
+    .topbar-title {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .topbar-sub {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .user-chip {
+      color: var(--cyan-light);
+      font-size: 12px;
+    }
+
+    .content {
+      max-width: 1150px;
+      margin: auto;
+      padding: 38px;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
       text-transform: uppercase;
     }
-    .xella-section {
-      padding: 26px;
-      margin-bottom: 20px;
-      border: 1px solid rgba(120, 180, 200, .18);
-      border-radius: 16px;
-      background: rgba(15, 35, 52, .75);
+
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.15;
+      margin: 16px 0;
     }
-    .xella-section h2 {
-      margin-top: 0;
-      color: #65d9df;
+
+    h1 span {
+      color: var(--cyan);
     }
-    .xella-placeholder {
-      padding: 16px;
-      border: 1px dashed rgba(101, 217, 223, .35);
-      border-radius: 12px;
-      color: #bdcbd5;
-      background: rgba(255,255,255,.025);
+
+    .intro {
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 760px;
+      margin-bottom: 32px;
     }
-    .xella-back {
+
+    .back-link {
       display: inline-block;
-      margin-bottom: 22px;
-      color: #65d9df;
+      margin-bottom: 28px;
+      color: var(--cyan-light);
       text-decoration: none;
+      font-size: 13px;
+    }
+
+    .company-hero {
+      background: linear-gradient(135deg, #102d42, #0b2235);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      margin-bottom: 25px;
+    }
+
+    .company-hero p {
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 700px;
+    }
+
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .document-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 24px;
+      min-height: 160px;
+    }
+
+    .document-section h2 {
+      color: var(--cyan-light);
+      font-size: 17px;
+      margin: 0 0 12px;
+    }
+
+    .document-section p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .document-note {
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px dashed rgba(32,213,208,.3);
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 850px) {
+      .sidebar {
+        width: 235px;
+        min-width: 235px;
+      }
+
+      .content {
+        padding: 25px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 20px;
+      }
+
+      .brand {
+        margin-bottom: 25px;
+      }
+
+      .menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .menu a {
+        font-size: 11px;
+        padding: 10px 7px;
+      }
+
+      .logout {
+        margin-top: 20px;
+      }
+
+      .topbar {
+        padding: 18px 22px;
+      }
+
+      .content {
+        padding: 22px;
+      }
+
+      .sections-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
+
 <body>
+  <div class="layout">
 
-<div class="layout">
-
-  <aside class="sidebar">
-    <div class="brand">
-      <strong>SAMBATI RAPPRESENTANZE IA</strong>
-    </div>
-
-    <div class="menu-label">AREA CLIENTE</div>
-
-    <nav class="menu">
-      <a href="dashboard-cliente.html"><span class="menu-icon">⌂</span>Dashboard</a>
-      <a class="active" href="settori-mandanti.html"><span class="menu-icon">▦</span>Aziende mandanti · Cataloghi e listini</a>
-      <a href="dashboard-cliente.html#ricerca"><span class="menu-icon">⌕</span>Ricerca prodotti</a>
-      <a href="dashboard-cliente.html#assistente"><span class="menu-icon">✧</span>Assistente Tecnico IA</a>
-      <a href="dashboard-cliente.html#preventivatore"><span class="menu-icon">▧</span>Preventivatore IA</a>
-      <a href="dashboard-cliente.html#progettazione"><span class="menu-icon">⌘</span>Progettazione IA</a>
-      <a href="dashboard-cliente.html#preventivi"><span class="menu-icon">▣</span>I miei preventivi</a>
-      <a href="dashboard-cliente.html#chat"><span class="menu-icon">◌</span>Chat con l'agenzia</a>
-      <a href="dashboard-cliente.html#notifiche"><span class="menu-icon">♧</span>Notifiche</a>
-      <a href="dashboard-cliente.html#profilo"><span class="menu-icon">♙</span>Il mio profilo</a>
-      <a href="dashboard-cliente.html#archivio"><span class="menu-icon">▥</span>Archivio documenti</a>
-    </nav>
-  </aside>
-
-  <main class="main-content">
-    <div class="xella-content">
-
-      <a class="xella-back" href="settori-mandanti.html">← Torna alle aziende mandanti</a>
-
-      <section class="xella-hero">
-        <div class="xella-kicker">Azienda mandante · Edilizia</div>
-        <h1>Xella</h1>
-        <p>Sistemi costruttivi e soluzioni per l'edilizia.</p>
-      </section>
-
-      <section class="xella-section">
-        <h2>Presentazione</h2>
-        <div class="xella-placeholder">
-          Contenuti di presentazione dell'azienda da inserire.
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AS</div>
+        <div class="brand-name">
+          SAMBATI RAPPRESENTANZE IA
+          <span class="brand-sub">SOLUZIONI · COMPETENZE</span>
         </div>
-      </section>
+      </div>
 
-      <section class="xella-section">
-        <h2>Prodotti e soluzioni</h2>
-        <div class="xella-placeholder">
-          Qui saranno organizzate le famiglie di prodotti e le relative soluzioni.
+      <div class="menu-label">AREA CLIENTE</div>
+
+      <nav class="menu">
+        <a href="dashboard-cliente.html"><span class="menu-icon">⌂</span>Dashboard</a>
+        <a class="active" href="settori-mandanti.html"><span class="menu-icon">▦</span>Aziende mandanti · Cataloghi e listini</a>
+        <a href="dashboard-cliente.html#ricerca"><span class="menu-icon">⌕</span>Ricerca prodotti</a>
+        <a href="dashboard-cliente.html#assistente"><span class="menu-icon">✧</span>Assistente Tecnico IA</a>
+        <a href="dashboard-cliente.html#preventivatore"><span class="menu-icon">▧</span>Preventivatore IA</a>
+        <a href="dashboard-cliente.html#progettazione"><span class="menu-icon">⌘</span>Progettazione IA</a>
+        <a href="dashboard-cliente.html#preventivi"><span class="menu-icon">▣</span>I miei preventivi</a>
+        <a href="dashboard-cliente.html#chat"><span class="menu-icon">◌</span>Chat con l'agenzia</a>
+        <a href="dashboard-cliente.html#notifiche"><span class="menu-icon">♧</span>Notifiche</a>
+        <a href="dashboard-cliente.html#profilo"><span class="menu-icon">♙</span>Il mio profilo</a>
+        <a href="dashboard-cliente.html#archivio"><span class="menu-icon">▥</span>Archivio documenti</a>
+      </nav>
+
+      <button class="logout" id="logoutButton">↪ Esci dall'area riservata</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="topbar-title">Xella</div>
+          <div class="topbar-sub">Azienda mandante · Settore edilizia</div>
         </div>
-      </section>
+        <div class="user-chip" id="userEmail">Area cliente</div>
+      </header>
 
-      <section class="xella-section">
-        <h2>Cataloghi</h2>
-        <div class="xella-placeholder">
-          I cataloghi ufficiali saranno consultabili da questa sezione.
+      <div class="content">
+        <a class="back-link" href="settori-mandanti.html">← Torna alle aziende mandanti</a>
+
+        <div class="eyebrow">Aziende mandanti · Edilizia</div>
+        <h1>Le soluzioni <span>Xella.</span></h1>
+        <p class="intro">
+          Sistemi costruttivi e soluzioni per l'edilizia.
+          In questa area saranno raccolte le informazioni aziendali,
+          i prodotti e la documentazione tecnica destinata ai clienti.
+        </p>
+
+        <section class="company-hero">
+          <div class="eyebrow">Xella</div>
+          <h2>Presentazione aziendale</h2>
+          <p>
+            Spazio dedicato alla presentazione ufficiale dell'azienda,
+            alle sue competenze e alle soluzioni per il settore edilizio.
+          </p>
+        </section>
+
+        <div class="sections-grid">
+
+          <section class="document-section">
+            <h2>Prodotti e soluzioni</h2>
+            <p>Famiglie di prodotto, sistemi costruttivi e relative applicazioni.</p>
+            <div class="document-note">Contenuti da inserire.</div>
+          </section>
+
+          <section class="document-section">
+            <h2>Cataloghi</h2>
+            <p>Cataloghi ufficiali e documentazione commerciale dell'azienda.</p>
+            <div class="document-note">Documenti da caricare.</div>
+          </section>
+
+          <section class="document-section">
+            <h2>Listini ufficiali</h2>
+            <p>Consultazione dei listini ufficiali disponibili per i clienti autorizzati.</p>
+            <div class="document-note">Listini da inserire.</div>
+          </section>
+
+          <section class="document-section">
+            <h2>Documentazione tecnica</h2>
+            <p>Schede tecniche, manuali, certificazioni e istruzioni.</p>
+            <div class="document-note">Documenti tecnici da caricare.</div>
+          </section>
+
         </div>
-      </section>
+      </div>
+    </main>
+  </div>
 
-      <section class="xella-section">
-        <h2>Listini ufficiali</h2>
-        <div class="xella-placeholder">
-          Qui saranno disponibili i listini ufficiali destinati ai clienti autorizzati.
-        </div>
-      </section>
+  <script type="module">
+    import { supabase } from './assets/supabase.js';
 
-      <section class="xella-section">
-        <h2>Documentazione tecnica</h2>
-        <div class="xella-placeholder">
-          Schede tecniche, manuali, certificazioni e istruzioni saranno raccolti qui.
-        </div>
-      </section>
+    const userEmail = document.getElementById('userEmail');
+    const logoutButton = document.getElementById('logoutButton');
 
-    </div>
-  </main>
-</div>
+    async function protectPage() {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
 
+      if (sessionError || !sessionData.session) {
+        window.location.replace('area-riservata.html');
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profili_utenti')
+        .select('ruolo')
+        .eq('id', sessionData.session.user.id)
+        .single();
+
+      if (profileError || !profile || profile.ruolo !== 'cliente') {
+        window.location.replace('area-riservata.html');
+        return;
+      }
+
+      if (userEmail) {
+        userEmail.textContent = sessionData.session.user.email;
+      }
+    }
+
+    logoutButton.addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      window.location.replace('area-riservata.html');
+    });
+
+    protectPage();
+  </script>
 </body>
 </html>
