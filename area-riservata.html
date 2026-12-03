@@ -165,15 +165,16 @@
   <section class="login-card">
     <h2>Accedi alla tua area riservata</h2>
 
-    <form>
+    <form id="loginForm">
       <label for="email">Indirizzo email</label>
       <input id="email" type="email" placeholder="nome@azienda.it" autocomplete="username">
 
       <label for="password">Password</label>
       <input id="password" type="password" placeholder="Inserisci la password" autocomplete="current-password">
 
-      <button class="login-button" type="button">ACCEDI</button>
+      <button class="login-button" type="submit" id="loginButton">ACCEDI</button>
     </form>
+    <p id="loginMessage" role="status" aria-live="polite"></p>
 
     <div class="links">
       <a href="#" onclick="alert('Il recupero password sarà attivato con il sistema di autenticazione.'); return false;">Hai dimenticato la password?</a>
@@ -188,6 +189,54 @@
 <footer>
   © Agenzia Sambati — Rappresentanze · Soluzioni · Competenze
 </footer>
+<script type="module">
+  import { supabase } from './assets/supabase.js';
 
+  const form = document.getElementById('loginForm');
+  const message = document.getElementById('loginMessage');
+  const button = document.getElementById('loginButton');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    message.textContent = '';
+    button.disabled = true;
+    button.textContent = 'ACCESSO IN CORSO...';
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profili_utenti')
+        .select('ruolo')
+        .eq('id', data.user.id)
+        .single();
+
+      if (profileError) throw profileError;
+
+      if (profile.ruolo !== 'cliente') {
+        await supabase.auth.signOut();
+        throw new Error('Questo accesso è riservato agli account cliente.');
+      }
+
+      window.location.href = 'dashboard-cliente.html';
+
+    } catch (error) {
+      message.textContent = error.message || 'Errore durante l’accesso.';
+      message.style.color = '#c0392b';
+      button.disabled = false;
+      button.textContent = 'ACCEDI';
+    }
+  });
+</script>
+  
 </body>
 </html>
