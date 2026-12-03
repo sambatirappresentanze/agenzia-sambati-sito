@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documenti Maxa | Sambati Rappresentanze IA</title>
+
+  <style>
+    :root {
+      --bg: #071b2b;
+      --sidebar: #0a2436;
+      --panel: #102d42;
+      --cyan: #20d5d0;
+      --cyan-light: #7af2e8;
+      --white: #f3f8fb;
+      --muted: #a7bac7;
+      --border: rgba(255,255,255,.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--white);
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      padding: 25px 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 5px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      background: var(--cyan);
+      color: #071b2b;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.5;
+    }
+
+    .brand-sub {
+      display: block;
+      color: var(--cyan-light);
+      font-size: 9px;
+      letter-spacing: 1.5px;
+    }
+
+    .menu-label {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin: 25px 8px 12px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .menu a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 12px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: .2s;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+      background: rgba(32,213,208,.12);
+      color: var(--cyan-light);
+    }
+
+    .menu-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .logout {
+      margin-top: auto;
+      padding: 13px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .main { flex: 1; min-width: 0; }
+
+    .topbar {
+      min-height: 76px;
+      padding: 20px 38px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-info {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .content {
+      max-width: 1150px;
+      margin: auto;
+      padding: 48px 40px;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: var(--cyan-light);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 35px;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 11px;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 46px);
+      margin: 0 0 15px;
+    }
+
+    h1 span { color: var(--cyan); }
+
+    .intro {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+      max-width: 760px;
+    }
+
+    .section-title {
+      margin-top: 45px;
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+
+    .documents-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .document-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 23px;
+      min-height: 125px;
+      background: linear-gradient(145deg, #12364b, #0d273b);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      text-decoration: none;
+      color: var(--white);
+      transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+    }
+
+    .document-card:hover {
+      transform: scale(1.02);
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(32,213,208,.20);
+    }
+
+    .pdf-icon {
+      width: 48px;
+      height: 55px;
+      border-radius: 8px;
+      background: rgba(32,213,208,.12);
+      color: var(--cyan-light);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .document-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .document-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .document-arrow {
+      margin-left: auto;
+      color: var(--cyan);
+      font-size: 22px;
+    }
+
+    .coming-soon {
+      margin-top: 30px;
+      padding: 20px;
+      border: 1px solid rgba(32,213,208,.25);
+      border-radius: 12px;
+      background: rgba(32,213,208,.06);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .coming-soon strong { color: var(--cyan-light); }
+
+    @media (max-width: 850px) {
+      .sidebar { width: 235px; }
+      .content { padding: 35px 24px; }
+    }
+
+    @media (max-width: 700px) {
+      .layout { display: block; }
+      .sidebar { width: 100%; padding: 18px; }
+      .menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .menu a { font-size: 11px; padding: 10px 7px; }
+      .logout { margin-top: 14px; }
+      .topbar { padding: 15px 18px; min-height: 65px; }
+      .content { padding: 28px 18px; }
+      .documents-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AS</div>
+        <div class="brand-name">
+          SAMBATI RAPPRESENTANZE IA
+          <span class="brand-sub">SOLUZIONI · COMPETENZE</span>
+        </div>
+      </div>
+
+      <div class="menu-label">AREA CLIENTE</div>
+
+      <nav class="menu">
+        <a href="dashboard-cliente.html"><span class="menu-icon">⌂</span>Dashboard</a>
+        <a class="active" href="settori-mandanti.html"><span class="menu-icon">▦</span>Aziende mandanti · Cataloghi e listini</a>
+        <a href="dashboard-cliente.html#ricerca"><span class="menu-icon">⌕</span>Ricerca prodotti</a>
+        <a href="dashboard-cliente.html#assistente"><span class="menu-icon">✧</span>Assistente Tecnico IA</a>
+        <a href="dashboard-cliente.html#preventivatore"><span class="menu-icon">▧</span>Preventivatore IA</a>
+        <a href="dashboard-cliente.html#progettazione"><span class="menu-icon">⌘</span>Progettazione IA</a>
+        <a href="dashboard-cliente.html#preventivi"><span class="menu-icon">▣</span>I miei preventivi</a>
+        <a href="dashboard-cliente.html#chat"><span class="menu-icon">◌</span>Chat con l'agenzia</a>
+        <a href="dashboard-cliente.html#notifiche"><span class="menu-icon">♧</span>Notifiche</a>
+        <a href="dashboard-cliente.html#profilo"><span class="menu-icon">♙</span>Il mio profilo</a>
+        <a href="dashboard-cliente.html#archivio"><span class="menu-icon">▥</span>Archivio documenti</a>
+      </nav>
+
+      <button class="logout" id="logoutButton">↪ Esci dall'area riservata</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="user-info" id="userEmail">Area cliente</div>
+      </header>
+
+      <div class="content">
+
+        <a href="maxa.html" class="back-link">← Torna alla pagina Maxa</a>
+
+        <div class="eyebrow">Archivio documentale · Maxa</div>
+
+        <h1>DOCUMENTI <span>MAXA.</span></h1>
+
+        <p class="intro">
+          In questa sezione sono raccolti i documenti commerciali e tecnici
+          dell'azienda Maxa, a disposizione dei clienti registrati.
+        </p>
+
+        <h2 class="section-title">Cataloghi e listini</h2>
+
+        <div class="documents-grid">
+
+          <a class="document-card"
+             href="MAXA_Catalogo-Generale_IT_4.2026.pdf"
+             target="_blank"
+             rel="noopener">
+            <div class="pdf-icon">PDF</div>
+            <div>
+              <h3>Catalogo generale Maxa</h3>
+              <p>Apri e consulta il catalogo in formato PDF.</p>
+            </div>
+            <span class="document-arrow">›</span>
+          </a>
+
+        </div>
+
+        <h2 class="section-title">Documentazione tecnica</h2>
+
+        <div class="coming-soon">
+          <strong>Archivio in aggiornamento.</strong><br>
+          Qui potremo aggiungere schede tecniche, manuali,
+          istruzioni di installazione e altri documenti Maxa.
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { supabase } from './assets/supabase.js';
+
+    const userEmail = document.getElementById('userEmail');
+    const logoutButton = document.getElementById('logoutButton');
+
+    async function protectPage() {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        window.location.replace('area-riservata.html');
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profili_utenti')
+        .select('ruolo')
+        .eq('id', sessionData.session.user.id)
+        .single();
+
+      if (profileError || !profile || profile.ruolo !== 'cliente') {
+        window.location.replace('area-riservata.html');
+        return;
+      }
+
+      userEmail.textContent = sessionData.session.user.email;
+    }
+
+    logoutButton.addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      window.location.replace('area-riservata.html');
+    });
+
+    protectPage();
+  </script>
+</body>
+</html>
+```
+
