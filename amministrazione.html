@@ -484,6 +484,14 @@
     width: 100%;
   }
 }
+  /* NAVIGAZIONE TRA LE SCHERMATE */
+.workspace-page {
+  display: none;
+}
+
+.workspace-page.active {
+  display: block;
+}
 </style>
 
 </head>
@@ -529,7 +537,7 @@
     <div class="sidebar-group">
       <small>AREA OPERATIVA</small>
       <a href="#control-center">Control Center</a>
-      <a href="#moduli-in-sviluppo">Gestione clienti</a>
+      <a href="#gestione-clienti">Gestione clienti</a>
       <a href="#moduli-in-sviluppo">Aziende mandanti</a>
       <a href="#moduli-in-sviluppo">Archivio documentale</a>
       <a href="#moduli-in-sviluppo">Ricerca prodotti</a>
@@ -555,7 +563,7 @@
   </aside>
 
   <div class="admin-workspace" id="control-center">
-    <div class="panel">
+   <div class="panel workspace-page active" id="pagina-control-center">
   <h1>Control Center</h1>
   <p class="subtitle">
     Benvenuto nel centro di controllo di Sambati Ecosystem IA.
@@ -566,6 +574,17 @@
     Piattaforma amministrativa in fase di sviluppo progressivo.
   </div>
 </div>
+    <section id="gestione-clienti" class="panel workspace-page">
+  <h2>Gestione clienti</h2>
+  <p class="subtitle">
+    Da questa sezione potrai consultare e gestire i clienti registrati
+    nell'ecosistema Sambati.
+  </p>
+
+  <div class="message">
+    Modulo in fase di sviluppo.
+  </div>
+</section>
     
     <div class="stats">
       <div class="stat">
@@ -889,6 +908,33 @@ async function updateRequest(id, newStatus) {
     showLogin();
     showMessage(loginMessage, 'Errore di collegamento. Verifica la configurazione Supabase.');
   }
+  // NAVIGAZIONE TRA LE SEZIONI DEL CONTROL CENTER
+const menuLinks = document.querySelectorAll('.admin-sidebar a');
+const workspacePages = document.querySelectorAll('.workspace-page');
+
+function openWorkspace(targetId) {
+  workspacePages.forEach(page => {
+    page.classList.toggle('active', page.id === targetId);
+  });
+
+  menuLinks.forEach(link => {
+    link.classList.toggle(
+      'active',
+      link.getAttribute('href') === '#' + targetId
+    );
+  });
+}
+
+menuLinks.forEach(link => {
+  link.addEventListener('click', event => {
+    const targetId = link.getAttribute('href').substring(1);
+
+    if (document.getElementById(targetId)?.classList.contains('workspace-page')) {
+      event.preventDefault();
+      openWorkspace(targetId);
+    }
+  });
+});
 </script>
 
 </body>
