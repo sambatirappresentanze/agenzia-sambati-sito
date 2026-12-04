@@ -1508,10 +1508,7 @@ document.getElementById('saveNewClientButton')
 
       if (error) throw error;
 
-      message.textContent = 'Cliente salvato correttamente.';
-      message.classList.remove('hidden');
-
-      document.querySelectorAll('#newClientForm input').forEach(input => {
+           document.querySelectorAll('#newClientForm input').forEach(input => {
   if (input.type === 'checkbox') {
     input.checked = false;
   } else {
@@ -1529,6 +1526,8 @@ document.getElementById('newStatoCliente').value = 'prospect';
 
       document.getElementById('newClientForm').classList.add('hidden');
       document.getElementById('clientCategoriesOverview').classList.remove('hidden');
+      message.textContent = 'Cliente salvato correttamente.';
+message.classList.remove('hidden');
 
     } catch (error) {
   console.error('Errore salvataggio cliente:', error);
