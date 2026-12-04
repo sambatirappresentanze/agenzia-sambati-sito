@@ -766,6 +766,105 @@ header strong {
   <div id="clientMessage" class="message hidden"></div>
 
   
+<!-- MODULO NUOVO CLIENTE -->
+<div id="newClientForm" class="panel hidden">
+
+  <h3>Nuovo cliente</h3>
+  <p>Inserisci i dati del cliente. Tutti i campi sono facoltativi.</p>
+
+  <h4>01 — DATI AZIENDALI</h4>
+
+  <label>Ragione sociale / Nome attività</label>
+  <input type="text" id="newRagioneSociale">
+
+  <label>Partita IVA</label>
+  <input type="text" id="newPartitaIva">
+
+  <label>Codice fiscale</label>
+  <input type="text" id="newCodiceFiscale">
+
+  <label>Indirizzo sede legale</label>
+  <input type="text" id="newIndirizzoSede">
+
+  <label>Indirizzo destinazione merci</label>
+  <input type="text" id="newIndirizzoMerci">
+
+  <label>CAP</label>
+  <input type="text" id="newCap">
+
+  <label>Città</label>
+  <input type="text" id="newCitta">
+
+  <label>Provincia</label>
+  <input type="text" id="newProvincia">
+
+  <h4>02 — REFERENTE E CONTATTI</h4>
+
+  <label>Nome e cognome referente</label>
+  <input type="text" id="newReferente">
+
+  <label>Ruolo in azienda</label>
+  <input type="text" id="newRuoloReferente">
+
+  <label>Telefono</label>
+  <input type="text" id="newTelefono">
+
+  <label>Cellulare</label>
+  <input type="text" id="newCellulare">
+
+  <label>Email</label>
+  <input type="email" id="newEmail">
+
+  <label>Sito internet</label>
+  <input type="text" id="newSitoInternet">
+
+  <label>PEC</label>
+  <input type="email" id="newPec">
+
+  <label>Codice SDI</label>
+  <input type="text" id="newCodiceSdi">
+
+  <h4>03 — CATEGORIE CLIENTE</h4>
+
+  <label><input type="checkbox" name="newCategorie" value="edilizia"> Edilizia</label>
+  <label><input type="checkbox" name="newCategorie" value="impiantistica_fonti_rinnovabili"> Impiantistica e fonti rinnovabili</label>
+  <label><input type="checkbox" name="newCategorie" value="studi_progettazione"> Studi di progettazione</label>
+  <label><input type="checkbox" name="newCategorie" value="costruttori"> Costruttori</label>
+
+  <h4>04 — GESTIONE INTERNA AGENZIA</h4>
+
+  <label>Stato cliente</label>
+  <select id="newStatoCliente">
+    <option value="prospect">Prospect</option>
+    <option value="attivo">Attivo</option>
+    <option value="inattivo">Inattivo</option>
+  </select>
+
+  <label>Provenienza del contatto</label>
+  <select id="newProvenienza">
+    <option value="">Seleziona</option>
+    <option value="Contatto diretto">Contatto diretto</option>
+    <option value="Segnalazione">Segnalazione</option>
+    <option value="Sito web">Sito web</option>
+    <option value="Fiera / evento">Fiera / evento</option>
+    <option value="Altro">Altro</option>
+  </select>
+
+  <label>Note riservate Agenzia Sambati</label>
+  <textarea id="newNoteRiservate"></textarea>
+
+  <div id="newClientMessage" class="hidden"></div>
+
+  <button type="button" id="saveNewClientButton">
+    Salva cliente
+  </button>
+
+  <button type="button" id="cancelNewClientButton">
+    Annulla
+  </button>
+
+</div>
+
 <!-- QUADRO DELLE CATEGORIE -->
 <div id="clientCategoriesOverview">
 
@@ -1091,8 +1190,30 @@ header strong {
 // ==========================================
 
 let registeredClients = [];
+// APERTURA E CHIUSURA MODULO NUOVO CLIENTE
 
+document.getElementById('createClientButton')
+  .addEventListener('click', () => {
+    document.getElementById('newClientForm')
+      .classList.remove('hidden');
+
+    document.getElementById('clientCategoriesOverview')
+      .classList.add('hidden');
+
+    document.getElementById('newClientForm')
+      .scrollIntoView({ behavior: 'smooth' });
+  });
+
+document.getElementById('cancelNewClientButton')
+  .addEventListener('click', () => {
+    document.getElementById('newClientForm')
+      .classList.add('hidden');
+
+    document.getElementById('clientCategoriesOverview')
+      .classList.remove('hidden');
+  });
 // CARICAMENTO CLIENTI DA SUPABASE
+
 async function loadClients() {
   const clientCount = document.getElementById('clientCount');
   const clientMessage = document.getElementById('clientMessage');
@@ -1112,20 +1233,54 @@ async function loadClients() {
   });
 
   try {
-    const { data, error } = await supabase
-      .from('richieste_registrazione')
-      .select(
-        'id, user_id, ragione_sociale, referente, email, telefono, citta, provincia, stato_approvazione, categorie'
+    // CLIENTI REGISTRATI E APPROVATI
+    const { data: registered, error: registeredError } =
+      await supabase
+        .from('richieste_registrazione')
+        .select(
+          'id, user_id, ragione_sociale, referente, email, telefono, citta, provincia, stato_approvazione, categorie'
+        )
+        .eq('stato_approvazione', 'approvata');
+
+    if (registeredError) throw registeredError;
+
+    // CLIENTI INSERITI MANUALMENTE DALL'AGENZIA
+    const { data: manual, error: manualError } =
+      await supabase
+        .from('clienti_agenzia')
+        .select('*');
+
+    if (manualError) throw manualError;
+
+    // UNIONE DEI DUE ARCHIVI
+    const registeredList = (registered || []).map(client => ({
+      ...client,
+      origine: 'registrazione'
+    }));
+
+    const manualList = (manual || []).map(client => ({
+      ...client,
+      telefono: client.telefono || client.cellulare || '',
+      origine: 'manuale'
+    }));
+
+    registeredClients = [
+      ...registeredList,
+      ...manualList
+    ];
+
+    // ORDINAMENTO ALFABETICO
+    registeredClients.sort((a, b) =>
+      (a.ragione_sociale || '').localeCompare(
+        b.ragione_sociale || '',
+        'it'
       )
-      .eq('stato_approvazione', 'approvata')
-      .order('ragione_sociale', { ascending: true });
+    );
 
-    if (error) throw error;
-
-    registeredClients = data || [];
-
+    // NUMERO COMPLESSIVO DEI CLIENTI
     clientCount.textContent = registeredClients.length;
 
+    // AGGIORNAMENTO DELLE QUATTRO CATEGORIE
     renderClients();
 
   } catch (error) {
@@ -1141,6 +1296,7 @@ async function loadClients() {
     clientMessage.classList.remove('hidden');
   }
 }
+
 
 
 // VISUALIZZAZIONE DELLE QUATTRO CATEGORIE
@@ -1292,7 +1448,80 @@ window.closeClientCategory = closeClientCategory;
 document
   .getElementById('clientSearch')
   .addEventListener('input', renderClients);
+// SALVATAGGIO NUOVO CLIENTE
 
+document.getElementById('saveNewClientButton')
+  .addEventListener('click', async () => {
+
+    const message = document.getElementById('newClientMessage');
+
+    message.classList.add('hidden');
+
+    const categorie = Array.from(
+      document.querySelectorAll('input[name="newCategorie"]:checked')
+    ).map(input => input.value);
+
+    const nuovoCliente = {
+      ragione_sociale: document.getElementById('newRagioneSociale').value.trim(),
+      partita_iva: document.getElementById('newPartitaIva').value.trim(),
+      codice_fiscale: document.getElementById('newCodiceFiscale').value.trim(),
+      indirizzo_sede_legale: document.getElementById('newIndirizzoSede').value.trim(),
+      indirizzo_destinazione_merci: document.getElementById('newIndirizzoMerci').value.trim(),
+      cap: document.getElementById('newCap').value.trim(),
+      citta: document.getElementById('newCitta').value.trim(),
+      provincia: document.getElementById('newProvincia').value.trim(),
+
+      referente: document.getElementById('newReferente').value.trim(),
+      ruolo_referente: document.getElementById('newRuoloReferente').value.trim(),
+      telefono: document.getElementById('newTelefono').value.trim(),
+      cellulare: document.getElementById('newCellulare').value.trim(),
+      email: document.getElementById('newEmail').value.trim(),
+      sito_internet: document.getElementById('newSitoInternet').value.trim(),
+      pec: document.getElementById('newPec').value.trim(),
+      codice_sdi: document.getElementById('newCodiceSdi').value.trim(),
+
+      categorie: categorie,
+      stato_cliente: document.getElementById('newStatoCliente').value,
+      provenienza_contatto: document.getElementById('newProvenienza').value,
+      note_riservate: document.getElementById('newNoteRiservate').value.trim()
+    };
+
+    try {
+      const { error } = await supabase
+        .from('clienti_agenzia')
+        .insert([nuovoCliente]);
+
+      if (error) throw error;
+
+      message.textContent = 'Cliente salvato correttamente.';
+      message.classList.remove('hidden');
+
+      document.querySelectorAll('#newClientForm input').forEach(input => {
+  if (input.type === 'checkbox') {
+    input.checked = false;
+  } else {
+    input.value = '';
+  }
+});
+
+document.querySelectorAll('#newClientForm select').forEach(select => {
+  select.selectedIndex = 0;
+});
+
+document.getElementById('newStatoCliente').value = 'prospect';
+
+      await loadClients();
+
+      document.getElementById('newClientForm').classList.add('hidden');
+      document.getElementById('clientCategoriesOverview').classList.remove('hidden');
+
+    } catch (error) {
+      console.error('Errore salvataggio cliente:', error);
+
+      message.textContent = 'Errore durante il salvataggio. Verifica i dati e riprova.';
+      message.classList.remove('hidden');
+    }
+  });
 async function updateRequest(id, newStatus) {
   const action = newStatus === 'approvata' ? 'approvare' : 'rifiutare';
 
