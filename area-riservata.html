@@ -111,6 +111,7 @@
     }
 
     .login-button:hover { background: #126879; }
+    .login-button:disabled { opacity: .65; cursor: wait; }
 
     .links {
       text-align: center;
@@ -131,6 +132,12 @@
       padding-top: 20px;
       color: #62777d;
       font-size: 14px;
+    }
+
+    #loginMessage, #recoveryMessage {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-top: 15px;
     }
 
     footer {
@@ -163,48 +170,118 @@
   </div>
 
   <section class="login-card">
-    <h2>Accedi alla tua area riservata</h2>
 
-    <form id="loginForm">
-      <label for="email">Indirizzo email</label>
-      <input id="email" type="email" placeholder="nome@azienda.it" autocomplete="username">
+    <div id="loginSection">
+      <h2>Accedi alla tua area riservata</h2>
 
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Inserisci la password" autocomplete="current-password">
+      <form id="loginForm">
+        <label for="email">Indirizzo email</label>
+        <input id="email" type="email"
+          placeholder="nome@azienda.it"
+          autocomplete="username" required>
 
-      <button class="login-button" type="submit" id="loginButton">ACCEDI</button>
-    </form>
-    <p id="loginMessage" role="status" aria-live="polite"></p>
+        <label for="password">Password</label>
+        <input id="password" type="password"
+          placeholder="Inserisci la password"
+          autocomplete="current-password" required>
 
-    <div class="links">
-      <a href="#" onclick="alert('Il recupero password sarà attivato con il sistema di autenticazione.'); return false;">Hai dimenticato la password?</a>
-      <div class="register">
-        Non hai ancora un account?<br><br>
-       <a href="registrazione.html">Richiedi la registrazione</a>
+        <button class="login-button" type="submit" id="loginButton">
+          ACCEDI
+        </button>
+      </form>
+
+      <p id="loginMessage" role="status" aria-live="polite"></p>
+
+      <div class="links">
+        <a href="#" id="forgotPasswordLink">
+          Hai dimenticato la password?
+        </a>
+
+        <div class="register">
+          Non hai ancora un account?<br><br>
+          <a href="registrazione.html">Richiedi la registrazione</a>
+        </div>
       </div>
     </div>
+
+    <div id="recoverySection" hidden>
+      <h2>Recupera la tua password</h2>
+
+      <p style="color:#62777d;line-height:1.6;font-size:14px;">
+        Inserisci l'indirizzo email associato al tuo account.
+        Ti invieremo un link per scegliere una nuova password.
+      </p>
+
+      <form id="recoveryForm">
+        <label for="recoveryEmail">Indirizzo email</label>
+        <input id="recoveryEmail" type="email"
+          placeholder="nome@azienda.it"
+          autocomplete="email" required>
+
+        <button class="login-button" type="submit" id="recoveryButton">
+          INVIA LINK DI RECUPERO
+        </button>
+      </form>
+
+      <p id="recoveryMessage" role="status" aria-live="polite"></p>
+
+      <div class="links">
+        <a href="#" id="backToLogin">
+          Torna all'accesso
+        </a>
+      </div>
+    </div>
+
   </section>
 </main>
 
 <footer>
   © Agenzia Sambati — Rappresentanze · Soluzioni · Competenze
 </footer>
+
 <script type="module">
   import { supabase } from './assets/supabase.js';
 
-  const form = document.getElementById('loginForm');
-  const message = document.getElementById('loginMessage');
-  const button = document.getElementById('loginButton');
+  const loginSection = document.getElementById('loginSection');
+  const recoverySection = document.getElementById('recoverySection');
 
-  form.addEventListener('submit', async (event) => {
+  const loginForm = document.getElementById('loginForm');
+  const loginMessage = document.getElementById('loginMessage');
+  const loginButton = document.getElementById('loginButton');
+
+  const recoveryForm = document.getElementById('recoveryForm');
+  const recoveryMessage = document.getElementById('recoveryMessage');
+  const recoveryButton = document.getElementById('recoveryButton');
+
+  document.getElementById('forgotPasswordLink')
+    .addEventListener('click', (event) => {
+      event.preventDefault();
+
+      document.getElementById('recoveryEmail').value =
+        document.getElementById('email').value.trim();
+
+      loginSection.hidden = true;
+      recoverySection.hidden = false;
+      recoveryMessage.textContent = '';
+    });
+
+  document.getElementById('backToLogin')
+    .addEventListener('click', (event) => {
+      event.preventDefault();
+
+      recoverySection.hidden = true;
+      loginSection.hidden = false;
+    });
+
+  loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
 
-    message.textContent = '';
-    button.disabled = true;
-    button.textContent = 'ACCESSO IN CORSO...';
+    loginMessage.textContent = '';
+    loginButton.disabled = true;
+    loginButton.textContent = 'ACCESSO IN CORSO...';
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -230,13 +307,48 @@
       window.location.href = 'dashboard-cliente.html';
 
     } catch (error) {
-      message.textContent = error.message || 'Errore durante l’accesso.';
-      message.style.color = '#c0392b';
-      button.disabled = false;
-      button.textContent = 'ACCEDI';
+      loginMessage.textContent =
+        error.message || 'Errore durante l’accesso.';
+      loginMessage.style.color = '#c0392b';
+
+      loginButton.disabled = false;
+      loginButton.textContent = 'ACCEDI';
     }
   });
+
+  recoveryForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById('recoveryEmail').value.trim();
+
+    recoveryMessage.textContent = '';
+    recoveryButton.disabled = true;
+    recoveryButton.textContent = 'INVIO IN CORSO...';
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/imposta-password.html'
+      });
+
+      if (error) throw error;
+
+      recoveryMessage.style.color = '#16804a';
+      recoveryMessage.textContent =
+        'Se l’indirizzo è associato a un account, riceverai un’email con il link per reimpostare la password. Controlla anche la cartella spam.';
+
+      recoveryForm.reset();
+
+    } catch (error) {
+      recoveryMessage.style.color = '#c0392b';
+      recoveryMessage.textContent =
+        error.message || 'Errore durante la richiesta di recupero.';
+    }
+
+    recoveryButton.disabled = false;
+    recoveryButton.textContent = 'INVIA LINK DI RECUPERO';
+  });
 </script>
-  
+
 </body>
 </html>
+
