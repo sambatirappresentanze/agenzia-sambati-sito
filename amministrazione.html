@@ -1212,6 +1212,19 @@ document.getElementById('cancelNewClientButton')
     document.getElementById('clientCategoriesOverview')
       .classList.remove('hidden');
   });
+  // RITORNO ALLA SCHERMATA PRINCIPALE GESTIONE CLIENTI
+
+document.querySelectorAll('.sidebar-group a').forEach(link => {
+  if (link.getAttribute('href') === '#gestione-clienti') {
+    link.addEventListener('click', () => {
+      document.getElementById('newClientForm')
+        .classList.add('hidden');
+
+      document.getElementById('clientCategoriesOverview')
+        .classList.remove('hidden');
+    });
+  }
+});
 // CARICAMENTO CLIENTI DA SUPABASE
 
 async function loadClients() {
