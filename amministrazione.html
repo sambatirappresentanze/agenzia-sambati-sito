@@ -853,9 +853,7 @@ header strong {
   <label>Note riservate Agenzia Sambati</label>
   <textarea id="newNoteRiservate"></textarea>
 
-  <div id="newClientMessage" class="hidden"></div>
-
-  <button type="button" id="saveNewClientButton">
+    <button type="button" id="saveNewClientButton">
     Salva cliente
   </button>
 
@@ -864,6 +862,7 @@ header strong {
   </button>
 
 </div>
+  <div id="newClientMessage" class="hidden"></div>
 
 <!-- QUADRO DELLE CATEGORIE -->
 <div id="clientCategoriesOverview">
@@ -1217,11 +1216,16 @@ document.getElementById('cancelNewClientButton')
 document.querySelectorAll('.sidebar-group a').forEach(link => {
   if (link.getAttribute('href') === '#gestione-clienti') {
     link.addEventListener('click', () => {
+
       document.getElementById('newClientForm')
         .classList.add('hidden');
 
       document.getElementById('clientCategoriesOverview')
         .classList.remove('hidden');
+
+      document.getElementById('newClientMessage')
+        .classList.add('hidden');
+
     });
   }
 });
