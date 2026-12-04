@@ -1527,11 +1527,13 @@ document.getElementById('newStatoCliente').value = 'prospect';
       document.getElementById('clientCategoriesOverview').classList.remove('hidden');
 
     } catch (error) {
-      console.error('Errore salvataggio cliente:', error);
+  console.error('Errore salvataggio cliente:', error);
 
-      message.textContent = 'Errore durante il salvataggio. Verifica i dati e riprova.';
-      message.classList.remove('hidden');
-    }
+  message.textContent =
+    'Errore: ' + (error.message || error.code || 'Problema sconosciuto');
+
+  message.classList.remove('hidden');
+}
   });
 async function updateRequest(id, newStatus) {
   const action = newStatus === 'approvata' ? 'approvare' : 'rifiutare';
