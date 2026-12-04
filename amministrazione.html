@@ -576,6 +576,65 @@
   }
 }
 
+/* PULSANTE CREA NUOVO CLIENTE */
+
+.clients-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.clients-header h2 {
+  margin: 0;
+}
+
+.create-client-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  background: #FFFFFF;
+  color: #286A96;
+  border: 2px solid #286A96;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.create-client-button span {
+  font-size: 21px;
+  line-height: 1;
+  color: #286A96;
+}
+
+.create-client-button:hover {
+  transform: scale(1.05);
+  border-color: #F07824;
+  box-shadow: 0 0 12px rgba(40, 106, 150, 0.35),
+              0 0 22px rgba(40, 106, 150, 0.18);
+}
+
+.create-client-button:active {
+  transform: scale(0.98);
+  background: #F3F8FC;
+}
+
+@media (max-width: 650px) {
+  .clients-header {
+    align-items: stretch;
+  }
+
+  .create-client-button {
+    width: 100%;
+  }
+}
+
 </style>
 
 </head>
@@ -661,7 +720,15 @@
   
 <section id="gestione-clienti" class="panel workspace-page">
 
+  
+<div class="clients-header">
   <h2>Gestione clienti</h2>
+
+  <button type="button" id="createClientButton" class="create-client-button">
+    <span>+</span>
+    Crea nuovo cliente
+  </button>
+</div>
 
   <p class="subtitle">
     Archivio clienti dell'Agenzia Sambati, organizzato per categorie di appartenenza.
