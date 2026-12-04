@@ -1193,6 +1193,14 @@ let registeredClients = [];
 
 document.getElementById('createClientButton')
   .addEventListener('click', () => {
+
+    // Nasconde eventuali messaggi precedenti
+    document.getElementById('newClientMessage')
+      .classList.add('hidden');
+
+    // Pulisce le note riservate
+    document.getElementById('newNoteRiservate').value = '';
+
     document.getElementById('newClientForm')
       .classList.remove('hidden');
 
@@ -1202,7 +1210,6 @@ document.getElementById('createClientButton')
     document.getElementById('newClientForm')
       .scrollIntoView({ behavior: 'smooth' });
   });
-
 document.getElementById('cancelNewClientButton')
   .addEventListener('click', () => {
     document.getElementById('newClientForm')
@@ -1508,7 +1515,9 @@ document.getElementById('saveNewClientButton')
 
       if (error) throw error;
 
-           document.querySelectorAll('#newClientForm input').forEach(input => {
+           // PULIZIA CAMPI DOPO IL SALVATAGGIO
+
+document.querySelectorAll('#newClientForm input').forEach(input => {
   if (input.type === 'checkbox') {
     input.checked = false;
   } else {
@@ -1519,6 +1528,8 @@ document.getElementById('saveNewClientButton')
 document.querySelectorAll('#newClientForm select').forEach(select => {
   select.selectedIndex = 0;
 });
+
+document.querySelector('#newClientForm textarea').value = '';
 
 document.getElementById('newStatoCliente').value = 'prospect';
 
