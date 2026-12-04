@@ -574,16 +574,50 @@
     Piattaforma amministrativa in fase di sviluppo progressivo.
   </div>
 </div>
-    <section id="gestione-clienti" class="panel workspace-page">
+   <section id="gestione-clienti" class="panel workspace-page">
+
   <h2>Gestione clienti</h2>
+
   <p class="subtitle">
-    Da questa sezione potrai consultare e gestire i clienti registrati
-    nell'ecosistema Sambati.
+    Archivio clienti registrati e approvati nell'ecosistema Sambati.
   </p>
 
-  <div class="message">
-    Modulo in fase di sviluppo.
+  <div class="stats">
+    <div class="stat">
+      <span>Clienti registrati</span>
+      <strong id="clientCount">0</strong>
+    </div>
   </div>
+
+  <label for="clientSearch">Cerca cliente</label>
+  <input
+    type="search"
+    id="clientSearch"
+    placeholder="Cerca per azienda, referente o email..."
+  >
+
+  <div id="clientMessage" class="message hidden"></div>
+
+  <div class="table-wrap" style="margin-top:22px">
+    <table>
+      <thead>
+        <tr>
+          <th>Azienda</th>
+          <th>Referente</th>
+          <th>Email</th>
+          <th>Telefono</th>
+          <th>Località</th>
+          <th>Stato</th>
+        </tr>
+      </thead>
+      <tbody id="clientsTable">
+        <tr>
+          <td colspan="6">Caricamento clienti...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
 </section>
     
     <div class="stats">
@@ -806,7 +840,117 @@
       requestsTable.appendChild(row);
     });
   }
- 
+ // ==========================================
+// GESTIONE CLIENTI
+// ==========================================
+
+let registeredClients = [];
+
+// CARICAMENTO CLIENTI DA SUPABASE
+async function loadClients() {
+  const clientsTable = document.getElementById('clientsTable');
+  const clientCount = document.getElementById('clientCount');
+  const clientMessage = document.getElementById('clientMessage');
+
+  clientMessage.classList.add('hidden');
+
+  clientsTable.innerHTML =
+    '<tr><td colspan="6">Caricamento clienti...</td></tr>';
+
+  try {
+    const { data, error } = await supabase
+      .from('richieste_registrazione')
+      .select(
+        'id, user_id, ragione_sociale, referente, email, telefono, citta, provincia, stato_approvazione'
+      )
+      .eq('stato_approvazione', 'approvata')
+      .not('user_id', 'is', null)
+      .order('ragione_sociale', { ascending: true });
+
+    if (error) throw error;
+
+    registeredClients = data || [];
+
+    clientCount.textContent = registeredClients.length;
+
+    renderClients();
+
+  } catch (error) {
+    console.error('Errore caricamento clienti:', error);
+
+    clientsTable.innerHTML =
+      '<tr><td colspan="6">Errore nel caricamento dei clienti.</td></tr>';
+
+    clientMessage.textContent =
+      'Non è stato possibile caricare i clienti. Verifica i permessi di accesso.';
+    clientMessage.classList.remove('hidden');
+  }
+}
+
+
+// VISUALIZZAZIONE E RICERCA CLIENTI
+function renderClients() {
+  const clientsTable = document.getElementById('clientsTable');
+
+  const search = document
+    .getElementById('clientSearch')
+    .value
+    .trim()
+    .toLowerCase();
+
+  clientsTable.innerHTML = '';
+
+  const filteredClients = registeredClients.filter(client => {
+    return [
+      client.ragione_sociale,
+      client.referente,
+      client.email
+    ].some(value =>
+      (value || '').toLowerCase().includes(search)
+    );
+  });
+
+  if (filteredClients.length === 0) {
+    clientsTable.innerHTML =
+      '<tr><td colspan="6" class="empty">Nessun cliente trovato.</td></tr>';
+    return;
+  }
+
+  filteredClients.forEach(client => {
+    const row = document.createElement('tr');
+
+    const values = [
+      client.ragione_sociale,
+      client.referente,
+      client.email,
+      client.telefono,
+      `${client.citta || ''} (${client.provincia || ''})`
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement('td');
+      cell.textContent = value || '—';
+      row.appendChild(cell);
+    });
+
+    const statusCell = document.createElement('td');
+    const status = document.createElement('span');
+
+    status.className = 'status approvata';
+    status.textContent = 'Cliente approvato';
+
+    statusCell.appendChild(status);
+    row.appendChild(statusCell);
+
+    clientsTable.appendChild(row);
+  });
+}
+
+
+// RICERCA AUTOMATICA
+document
+  .getElementById('clientSearch')
+  .addEventListener('input', renderClients);
 async function updateRequest(id, newStatus) {
   const action = newStatus === 'approvata' ? 'approvare' : 'rifiutare';
 
@@ -874,9 +1018,10 @@ async function updateRequest(id, newStatus) {
 
       const authorized = await checkAdmin();
 
-      if (authorized) {
-        await loadRequests();
-      }
+     if (authorized) {
+  await loadRequests();
+  await loadClients();
+}
     } catch (error) {
       console.error(error);
       showMessage(loginMessage, 'Accesso non riuscito. Verifica email e password oppure i permessi amministrativi.');
@@ -902,7 +1047,11 @@ async function updateRequest(id, newStatus) {
 
   try {
     const authorized = await checkAdmin();
-    if (authorized) await loadRequests();
+
+if (authorized) {
+  await loadRequests();
+  await loadClients();
+}
   } catch (error) {
     console.error(error);
     showLogin();
