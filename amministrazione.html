@@ -1233,7 +1233,7 @@ async function loadClients() {
   });
 
   try {
-    // CLIENTI REGISTRATI E APPROVATI
+    // CARICAMENTO CLIENTI REGISTRATI
     const { data: registered, error: registeredError } =
       await supabase
         .from('richieste_registrazione')
@@ -1244,21 +1244,24 @@ async function loadClients() {
 
     if (registeredError) throw registeredError;
 
-    // CLIENTI INSERITI MANUALMENTE DALL'AGENZIA
+    // CARICAMENTO CLIENTI MANUALI
     const { data: manual, error: manualError } =
       await supabase
         .from('clienti_agenzia')
         .select('*');
 
-    if (manualError) throw manualError;
+    // SE LA SECONDA TABELLA HA UN ERRORE,
+    // NON BLOCCARE I CLIENTI REGISTRATI
+    if (manualError) {
+      console.error('Errore clienti manuali:', manualError);
+    }
 
-    // UNIONE DEI DUE ARCHIVI
     const registeredList = (registered || []).map(client => ({
       ...client,
       origine: 'registrazione'
     }));
 
-    const manualList = (manual || []).map(client => ({
+    const manualList = (manualError ? [] : manual || []).map(client => ({
       ...client,
       telefono: client.telefono || client.cellulare || '',
       origine: 'manuale'
@@ -1269,7 +1272,6 @@ async function loadClients() {
       ...manualList
     ];
 
-    // ORDINAMENTO ALFABETICO
     registeredClients.sort((a, b) =>
       (a.ragione_sociale || '').localeCompare(
         b.ragione_sociale || '',
@@ -1277,10 +1279,8 @@ async function loadClients() {
       )
     );
 
-    // NUMERO COMPLESSIVO DEI CLIENTI
     clientCount.textContent = registeredClients.length;
 
-    // AGGIORNAMENTO DELLE QUATTRO CATEGORIE
     renderClients();
 
   } catch (error) {
@@ -1292,12 +1292,10 @@ async function loadClients() {
     });
 
     clientMessage.textContent =
-      'Non è stato possibile caricare i clienti. Verifica i permessi di accesso.';
+      'Non è stato possibile caricare i clienti registrati.';
     clientMessage.classList.remove('hidden');
   }
 }
-
-
 
 // VISUALIZZAZIONE DELLE QUATTRO CATEGORIE
 function renderClients() {
