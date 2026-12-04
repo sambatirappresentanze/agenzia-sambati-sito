@@ -28,17 +28,19 @@
   }
 
   header {
-    background: var(--admin-white);
-    color: var(--admin-text);
-    padding: 20px 5%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--admin-border);
-    box-shadow: 0 3px 14px rgba(23,63,96,.06);
-  }
+    header {
+    background: var(--admin-orange);
+  background: var(--admin-orange);
+  color: var(--admin-white);
+  padding: 20px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--admin-orange);
+  box-shadow: 0 3px 14px rgba(23,63,96,.12);
+}
 
   .brand {
     display: flex;
@@ -47,25 +49,31 @@
   }
 
   .brand-mark {
-    width: 46px;
-    height: 46px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: var(--admin-blue);
-    color: white;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 21px;
-  }
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--admin-text);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 21px;
+}
 
   header strong {
     display: block;
     letter-spacing: 1px;
   }
 
-  header small { color: var(--admin-muted); }
+  header small {
+  color: var(--admin-white);
+  opacity: 0.95;
+}
 
+header strong {
+  color: var(--admin-white);
+}
   button {
     cursor: pointer;
     border: 0;
@@ -90,9 +98,17 @@
   }
 
   .logout {
-    background: var(--admin-blue);
-    color: white;
-  }
+  background: transparent;
+  color: white;
+  border: 1px solid white;
+}
+
+.logout:hover {
+  background: white;
+  color: var(--admin-orange);
+  transform: scale(1.05);
+  box-shadow: 0 0 14px rgba(255,255,255,.45);
+}
 
   main {
     width: min(1180px, 92%);
