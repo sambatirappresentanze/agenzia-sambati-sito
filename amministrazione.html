@@ -574,17 +574,18 @@
     Piattaforma amministrativa in fase di sviluppo progressivo.
   </div>
 </div>
-   <section id="gestione-clienti" class="panel workspace-page">
+  
+<section id="gestione-clienti" class="panel workspace-page">
 
   <h2>Gestione clienti</h2>
 
   <p class="subtitle">
-    Archivio clienti registrati e approvati nell'ecosistema Sambati.
+    Archivio clienti dell'Agenzia Sambati, organizzato per categorie di appartenenza.
   </p>
 
   <div class="stats">
     <div class="stat">
-      <span>Clienti registrati</span>
+      <span>Clienti totali</span>
       <strong id="clientCount">0</strong>
     </div>
   </div>
@@ -598,27 +599,104 @@
 
   <div id="clientMessage" class="message hidden"></div>
 
-  <div class="table-wrap" style="margin-top:22px">
-    <table>
-      <thead>
-        <tr>
-          <th>Azienda</th>
-          <th>Referente</th>
-          <th>Email</th>
-          <th>Telefono</th>
-          <th>Località</th>
-          <th>Stato</th>
-        </tr>
-      </thead>
-      <tbody id="clientsTable">
-        <tr>
-          <td colspan="6">Caricamento clienti...</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <!-- EDILIZIA -->
+  <section class="panel" style="margin-top:24px">
+    <h3>EDILIZIA</h3>
+    <p class="subtitle">Clienti appartenenti al settore edile.</p>
+    <strong id="countEdilizia">0 clienti</strong>
+
+    <div class="table-wrap" style="margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>Azienda</th>
+            <th>Referente</th>
+            <th>Email</th>
+            <th>Telefono</th>
+            <th>Località</th>
+          </tr>
+        </thead>
+        <tbody id="clientsEdiliziaTable">
+          <tr><td colspan="5">Caricamento...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- IMPIANTISTICA E FONTI RINNOVABILI -->
+  <section class="panel" style="margin-top:24px">
+    <h3>IMPIANTISTICA E FONTI RINNOVABILI</h3>
+    <p class="subtitle">Clienti appartenenti al settore impiantistico e delle energie rinnovabili.</p>
+    <strong id="countImpiantistica">0 clienti</strong>
+
+    <div class="table-wrap" style="margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>Azienda</th>
+            <th>Referente</th>
+            <th>Email</th>
+            <th>Telefono</th>
+            <th>Località</th>
+          </tr>
+        </thead>
+        <tbody id="clientsImpiantisticaTable">
+          <tr><td colspan="5">Caricamento...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STUDI DI PROGETTAZIONE -->
+  <section class="panel" style="margin-top:24px">
+    <h3>STUDI DI PROGETTAZIONE</h3>
+    <p class="subtitle">Progettisti e studi tecnici.</p>
+    <strong id="countStudi">0 clienti</strong>
+
+    <div class="table-wrap" style="margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>Azienda</th>
+            <th>Referente</th>
+            <th>Email</th>
+            <th>Telefono</th>
+            <th>Località</th>
+          </tr>
+        </thead>
+        <tbody id="clientsStudiTable">
+          <tr><td colspan="5">Caricamento...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- COSTRUTTORI -->
+  <section class="panel" style="margin-top:24px">
+    <h3>COSTRUTTORI</h3>
+    <p class="subtitle">Imprese e operatori del settore costruzioni.</p>
+    <strong id="countCostruttori">0 clienti</strong>
+
+    <div class="table-wrap" style="margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>Azienda</th>
+            <th>Referente</th>
+            <th>Email</th>
+            <th>Telefono</th>
+            <th>Località</th>
+          </tr>
+        </thead>
+        <tbody id="clientsCostruttoriTable">
+          <tr><td colspan="5">Caricamento...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
 </section>
+
     
     <div class="stats">
       <div class="stat">
@@ -840,31 +918,39 @@
       requestsTable.appendChild(row);
     });
   }
- // ==========================================
-// GESTIONE CLIENTI
+
+// ==========================================
+// GESTIONE CLIENTI - QUATTRO CATEGORIE
 // ==========================================
 
 let registeredClients = [];
 
 // CARICAMENTO CLIENTI DA SUPABASE
 async function loadClients() {
-  const clientsTable = document.getElementById('clientsTable');
   const clientCount = document.getElementById('clientCount');
   const clientMessage = document.getElementById('clientMessage');
 
+  const tableIds = [
+    'clientsEdiliziaTable',
+    'clientsImpiantisticaTable',
+    'clientsStudiTable',
+    'clientsCostruttoriTable'
+  ];
+
   clientMessage.classList.add('hidden');
 
-  clientsTable.innerHTML =
-    '<tr><td colspan="6">Caricamento clienti...</td></tr>';
+  tableIds.forEach(id => {
+    document.getElementById(id).innerHTML =
+      '<tr><td colspan="5">Caricamento...</td></tr>';
+  });
 
   try {
     const { data, error } = await supabase
       .from('richieste_registrazione')
       .select(
-        'id, user_id, ragione_sociale, referente, email, telefono, citta, provincia, stato_approvazione'
+        'id, user_id, ragione_sociale, referente, email, telefono, citta, provincia, stato_approvazione, categorie'
       )
       .eq('stato_approvazione', 'approvata')
-      .not('user_id', 'is', null)
       .order('ragione_sociale', { ascending: true });
 
     if (error) throw error;
@@ -878,8 +964,10 @@ async function loadClients() {
   } catch (error) {
     console.error('Errore caricamento clienti:', error);
 
-    clientsTable.innerHTML =
-      '<tr><td colspan="6">Errore nel caricamento dei clienti.</td></tr>';
+    tableIds.forEach(id => {
+      document.getElementById(id).innerHTML =
+        '<tr><td colspan="5">Errore nel caricamento.</td></tr>';
+    });
 
     clientMessage.textContent =
       'Non è stato possibile caricare i clienti. Verifica i permessi di accesso.';
@@ -888,17 +976,13 @@ async function loadClients() {
 }
 
 
-// VISUALIZZAZIONE E RICERCA CLIENTI
+// VISUALIZZAZIONE DELLE QUATTRO CATEGORIE
 function renderClients() {
-  const clientsTable = document.getElementById('clientsTable');
-
   const search = document
     .getElementById('clientSearch')
     .value
     .trim()
     .toLowerCase();
-
-  clientsTable.innerHTML = '';
 
   const filteredClients = registeredClients.filter(client => {
     return [
@@ -910,13 +994,57 @@ function renderClients() {
     );
   });
 
-  if (filteredClients.length === 0) {
-    clientsTable.innerHTML =
-      '<tr><td colspan="6" class="empty">Nessun cliente trovato.</td></tr>';
+  renderCategory(
+    filteredClients,
+    'edilizia',
+    'clientsEdiliziaTable',
+    'countEdilizia'
+  );
+
+  renderCategory(
+    filteredClients,
+    'impiantistica_fonti_rinnovabili',
+    'clientsImpiantisticaTable',
+    'countImpiantistica'
+  );
+
+  renderCategory(
+    filteredClients,
+    'studi_progettazione',
+    'clientsStudiTable',
+    'countStudi'
+  );
+
+  renderCategory(
+    filteredClients,
+    'costruttori',
+    'clientsCostruttoriTable',
+    'countCostruttori'
+  );
+}
+
+
+// COSTRUZIONE DELLE SINGOLE TABELLE
+function renderCategory(clients, category, tableId, countId) {
+  const table = document.getElementById(tableId);
+  const count = document.getElementById(countId);
+
+  const categoryClients = clients.filter(client =>
+    (client.categorie || []).includes(category)
+  );
+
+  count.textContent =
+    categoryClients.length + ' clienti';
+
+  table.innerHTML = '';
+
+  if (categoryClients.length === 0) {
+    table.innerHTML =
+      '<tr><td colspan="5">Nessun cliente presente in questa categoria.</td></tr>';
     return;
   }
 
-  filteredClients.forEach(client => {
+  categoryClients.forEach(client => {
     const row = document.createElement('tr');
 
     const values = [
@@ -924,7 +1052,7 @@ function renderClients() {
       client.referente,
       client.email,
       client.telefono,
-      `${client.citta || ''} (${client.provincia || ''})`
+      `${client.citta || ''} ${client.provincia ? '(' + client.provincia + ')' : ''}`.trim()
     ];
 
     values.forEach(value => {
@@ -933,16 +1061,7 @@ function renderClients() {
       row.appendChild(cell);
     });
 
-    const statusCell = document.createElement('td');
-    const status = document.createElement('span');
-
-    status.className = 'status approvata';
-    status.textContent = 'Cliente approvato';
-
-    statusCell.appendChild(status);
-    row.appendChild(statusCell);
-
-    clientsTable.appendChild(row);
+    table.appendChild(row);
   });
 }
 
@@ -951,6 +1070,7 @@ function renderClients() {
 document
   .getElementById('clientSearch')
   .addEventListener('input', renderClients);
+
 async function updateRequest(id, newStatus) {
   const action = newStatus === 'approvata' ? 'approvare' : 'rifiutare';
 
