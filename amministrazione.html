@@ -696,7 +696,7 @@ header strong {
       <small>AREA OPERATIVA</small>
       <a href="#pagina-control-center">Control Center</a>
       <a href="#gestione-clienti">Gestione clienti</a>
-      <a href="#moduli-in-sviluppo">Aziende mandanti</a>
+      <a href="#aziende-mandanti">Aziende mandanti</a>
       <a href="#moduli-in-sviluppo">Archivio documentale</a>
       <a href="#moduli-in-sviluppo">Ricerca prodotti</a>
            <a href="#moduli-in-sviluppo">Centro preventivi</a>
@@ -1131,6 +1131,53 @@ header strong {
         </div>
 </div>
   </section>
+
+<!-- AZIENDE MANDANTI -->
+<section id="aziende-mandanti" class="panel workspace-page">
+
+  <h2>Aziende mandanti</h2>
+
+  <p class="subtitle">
+    Archivio delle aziende rappresentate dall'Agenzia Sambati.
+    Seleziona un settore per consultare le relative aziende.
+  </p>
+
+  <div class="mandanti-settori-grid">
+
+    <div class="mandanti-settore-card">
+      <h3>EDILIZIA</h3>
+      <p>Aziende e soluzioni per il settore edile.</p>
+
+      <label for="mandantiEdiliziaSelect">
+        Seleziona un'azienda
+      </label>
+
+      <select id="mandantiEdiliziaSelect">
+        <option value="">Seleziona un'azienda</option>
+      </select>
+    </div>
+
+    <div class="mandanti-settore-card">
+      <h3>IMPIANTISTICA E FONTI RINNOVABILI</h3>
+      <p>Aziende e soluzioni per gli impianti e l'energia.</p>
+
+      <label for="mandantiImpiantisticaSelect">
+        Seleziona un'azienda
+      </label>
+
+      <select id="mandantiImpiantisticaSelect">
+        <option value="">Seleziona un'azienda</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div id="mandantiMessage" class="message hidden"></div>
+
+  <div id="mandanteDetailView" class="hidden"></div>
+
+</section>
+<!-- FINE AZIENDE MANDANTI -->
 
   <div id="globalMessage" class="message hidden"></div>
 
