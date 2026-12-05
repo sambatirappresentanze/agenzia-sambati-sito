@@ -863,10 +863,116 @@ header strong {
 
 </div>
   <div id="newClientMessage" class="hidden"></div>
+<!-- SCHEDA ANAGRAFICA CLIENTE -->
 
+<div id="clientDetailView" class="hidden">
+
+  <h2>Scheda anagrafica cliente</h2>
+
+  <p id="clientDetailOrigin"></p>
+
+  <div>
+    <label>Ragione sociale</label>
+    <input id="detailRagioneSociale" type="text">
+
+    <label>Partita IVA</label>
+    <input id="detailPartitaIva" type="text">
+
+    <label>Codice fiscale</label>
+    <input id="detailCodiceFiscale" type="text">
+
+    <label>Indirizzo sede legale</label>
+    <input id="detailIndirizzoSede" type="text">
+
+    <label>Indirizzo destinazione merci</label>
+    <input id="detailIndirizzoMerci" type="text">
+
+    <label>CAP</label>
+    <input id="detailCap" type="text">
+
+    <label>Città</label>
+    <input id="detailCitta" type="text">
+
+    <label>Provincia</label>
+    <input id="detailProvincia" type="text">
+
+    <label>Referente</label>
+    <input id="detailReferente" type="text">
+
+    <label>Ruolo referente</label>
+    <input id="detailRuoloReferente" type="text">
+
+    <label>Telefono</label>
+    <input id="detailTelefono" type="text">
+
+    <label>Cellulare</label>
+    <input id="detailCellulare" type="text">
+
+    <label>Email</label>
+    <input id="detailEmail" type="email">
+
+    <label>Sito internet</label>
+    <input id="detailSitoInternet" type="text">
+
+    <label>PEC</label>
+    <input id="detailPec" type="text">
+
+    <label>Codice SDI</label>
+    <input id="detailCodiceSdi" type="text">
+
+    <label>Categorie</label>
+    <div id="detailCategorie"></div>
+
+    <label>Stato cliente</label>
+    <select id="detailStatoCliente">
+      <option value="prospect">Prospect</option>
+      <option value="attivo">Attivo</option>
+      <option value="inattivo">Inattivo</option>
+    </select>
+
+    <label>Provenienza del contatto</label>
+    <input id="detailProvenienza" type="text">
+
+    <label>Note riservate Agenzia Sambati</label>
+    <textarea id="detailNoteRiservate"></textarea>
+
+  </div>
+
+  <div>
+    <button type="button" id="saveClientChangesButton">
+      Salva modifiche
+    </button>
+
+    <button type="button" id="archiveClientButton">
+  Archivia cliente
+</button>
+
+<button type="button" id="restoreClientButton" class="hidden">
+  Ripristina cliente
+</button>
+
+<button type="button" id="deleteClientButton">
+  Elimina definitivamente
+</button>
+
+    <button type="button" id="closeClientDetailButton">
+      Torna ai clienti
+    </button>
+  </div>
+
+  <div id="clientDetailMessage" class="hidden"></div>
+
+</div>
+
+<!-- FINE SCHEDA ANAGRAFICA CLIENTE -->
 <!-- QUADRO DELLE CATEGORIE -->
 <div id="clientCategoriesOverview">
-
+  <div class="archived-clients-access">
+    <button type="button" id="showArchivedClientsButton"
+      onclick="openArchivedClients()">
+      Visualizza clienti archiviati
+    </button>
+  </div>
   <div class="client-categories-grid">
 
     <button type="button" class="client-category-card"
@@ -896,7 +1002,14 @@ header strong {
       <strong>COSTRUTTORI</strong>
       <span id="countCostruttori">0 clienti</span>
     </button>
-
+    
+  </div>
+    <div id="archivedClientsView" class="hidden">
+    <h3>CLIENTI ARCHIVIATI</h3>
+    <div id="archivedClientsList"></div>
+    <button type="button" onclick="closeArchivedClients()">
+      Torna alle categorie
+    </button>
   </div>
 </div>
 
@@ -961,7 +1074,6 @@ header strong {
 </div>
 
 </section>
-
     
     <div class="stats">
       <div class="stat">
@@ -1189,6 +1301,7 @@ header strong {
 // ==========================================
 
 let registeredClients = [];
+  let currentClient = null;
 // APERTURA E CHIUSURA MODULO NUOVO CLIENTE
 
 document.getElementById('createClientButton')
@@ -1262,8 +1375,8 @@ async function loadClients() {
       await supabase
         .from('richieste_registrazione')
         .select(
-          'id, user_id, ragione_sociale, referente, email, telefono, citta, provincia, stato_approvazione, categorie'
-        )
+  'id, user_id, ragione_sociale, referente, email, telefono, citta, provincia, stato_approvazione, categorie, archiviato_at'
+)
         .eq('stato_approvazione', 'approvata');
 
     if (registeredError) throw registeredError;
@@ -1280,10 +1393,25 @@ async function loadClients() {
       console.error('Errore clienti manuali:', manualError);
     }
 
-    const registeredList = (registered || []).map(client => ({
-      ...client,
-      origine: 'registrazione'
-    }));
+   // CARICAMENTO DATI INTEGRATIVI DEI CLIENTI REGISTRATI
+const { data: integrated, error: integratedError } =
+  await supabase
+    .from('clienti_dati_integrativi')
+    .select('*');
+
+if (integratedError) throw integratedError;
+
+const registeredList = (registered || []).map(client => {
+  const extra = (integrated || []).find(
+    item => item.richiesta_id === client.id
+  ) || {};
+
+  return {
+    ...client,
+    ...extra,
+    origine: 'registrazione'
+  };
+});
 
     const manualList = (manualError ? [] : manual || []).map(client => ({
       ...client,
@@ -1368,19 +1496,67 @@ function renderClients() {
   );
 }
 
+// APERTURA ELENCO CLIENTI ARCHIVIATI
 
-// COSTRUZIONE DELLE SINGOLE TABELLE
+function openArchivedClients() {
+  const overview = document.getElementById('clientCategoriesOverview');
+  const grid = overview.querySelector('.client-categories-grid');
+  const archiveView = document.getElementById('archivedClientsView');
+
+  grid.classList.add('hidden');
+  archiveView.classList.remove('hidden');
+
+  const list = document.getElementById('archivedClientsList');
+  list.innerHTML = '';
+
+  const archivedClients = registeredClients.filter(client =>
+    Boolean(client.archiviato_at)
+  );
+
+  if (archivedClients.length === 0) {
+    list.textContent = 'Non ci sono clienti archiviati.';
+    return;
+  }
+
+  archivedClients.forEach(client => {
+    const row = document.createElement('div');
+    row.className = 'archived-client-row';
+
+    const name = document.createElement('strong');
+    name.textContent = client.ragione_sociale || 'Cliente senza ragione sociale';
+    name.style.cursor = 'pointer';
+    name.addEventListener('click', () => openClientDetail(client));
+
+    const details = document.createElement('span');
+    details.textContent = client.referente || client.email || '';
+
+    row.appendChild(name);
+    row.appendChild(details);
+    list.appendChild(row);
+  });
+}
+
+// CHIUSURA ELENCO CLIENTI ARCHIVIATI
+
+function closeArchivedClients() {
+  document.getElementById('archivedClientsView')
+    .classList.add('hidden');
+
+  document.querySelector('#clientCategoriesOverview .client-categories-grid')
+    .classList.remove('hidden');
+}
+
+ // COSTRUZIONE DELLE SINGOLE TABELLE
 function renderCategory(clients, category, tableId, countId) {
   const table = document.getElementById(tableId);
   const count = document.getElementById(countId);
 
   const categoryClients = clients.filter(client =>
-    (client.categorie || []).includes(category)
-  );
+  (client.categorie || []).includes(category) &&
+  !client.archiviato_at
+);
 
-  count.textContent =
-    categoryClients.length + ' clienti';
-
+  count.textContent = categoryClients.length + ' clienti';
   table.innerHTML = '';
 
   if (categoryClients.length === 0) {
@@ -1400,9 +1576,20 @@ function renderCategory(clients, category, tableId, countId) {
       `${client.citta || ''} ${client.provincia ? '(' + client.provincia + ')' : ''}`.trim()
     ];
 
-    values.forEach(value => {
+    values.forEach((value, index) => {
       const cell = document.createElement('td');
       cell.textContent = value || '—';
+
+      if (index === 0) {
+        cell.style.cursor = 'pointer';
+        cell.style.fontWeight = '600';
+        cell.style.color = '#286A96';
+
+        cell.addEventListener('click', () => {
+          openClientDetail(client);
+        });
+      }
+
       row.appendChild(cell);
     });
 
@@ -1410,6 +1597,382 @@ function renderCategory(clients, category, tableId, countId) {
   });
 }
 
+// APERTURA SCHEDA ANAGRAFICA CLIENTE
+
+function openClientDetail(client) {
+  currentClient = client;
+
+  const fields = {
+    detailRagioneSociale: client.ragione_sociale,
+    detailPartitaIva: client.partita_iva,
+    detailCodiceFiscale: client.codice_fiscale,
+    detailIndirizzoSede: client.indirizzo_sede_legale,
+    detailIndirizzoMerci: client.indirizzo_destinazione_merci,
+    detailCap: client.cap,
+    detailCitta: client.citta,
+    detailProvincia: client.provincia,
+    detailReferente: client.referente,
+    detailRuoloReferente: client.ruolo_referente,
+    detailTelefono: client.telefono,
+    detailCellulare: client.cellulare,
+    detailEmail: client.email,
+    detailSitoInternet: client.sito_internet,
+    detailPec: client.pec,
+    detailCodiceSdi: client.codice_sdi,
+    detailProvenienza: client.provenienza_contatto,
+    detailNoteRiservate: client.note_riservate
+  };
+
+  Object.entries(fields).forEach(([id, value]) => {
+    const field = document.getElementById(id);
+    if (field) field.value = value || '';
+  });
+
+  document.getElementById('detailStatoCliente').value =
+    client.stato_cliente || 'prospect';
+
+  document.getElementById('clientDetailOrigin').textContent =
+    client.origine === 'manuale'
+      ? 'Cliente inserito manualmente'
+      : 'Cliente registrato tramite il sito';
+
+  const categoriesContainer =
+    document.getElementById('detailCategorie');
+
+  categoriesContainer.innerHTML = '';
+
+  const categories = [
+    { value: 'edilizia', label: 'Edilizia' },
+    {
+      value: 'impiantistica_fonti_rinnovabili',
+      label: 'Impiantistica e fonti rinnovabili'
+    },
+    {
+      value: 'studi_progettazione',
+      label: 'Studi di progettazione'
+    },
+    { value: 'costruttori', label: 'Costruttori' }
+  ];
+
+  categories.forEach(category => {
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+
+    checkbox.type = 'checkbox';
+    checkbox.value = category.value;
+    checkbox.checked =
+      (client.categorie || []).includes(category.value);
+
+    label.appendChild(checkbox);
+    label.appendChild(
+      document.createTextNode(' ' + category.label)
+    );
+
+    categoriesContainer.appendChild(label);
+  });
+
+  document.getElementById('clientCategoriesOverview')
+    .classList.add('hidden');
+
+  document.getElementById('newClientForm')
+    .classList.add('hidden');
+
+  document.getElementById('clientDetailView')
+    .classList.remove('hidden');
+
+  document.getElementById('clientDetailMessage')
+    .classList.add('hidden');
+// GESTIONE PULSANTI ARCHIVIAZIONE E RIPRISTINO
+
+const archiveButton =
+  document.getElementById('archiveClientButton');
+
+const restoreButton =
+  document.getElementById('restoreClientButton');
+
+const deleteButton =
+  document.getElementById('deleteClientButton');
+
+const isArchived = Boolean(client.archiviato_at);
+
+archiveButton.classList.toggle('hidden', isArchived);
+restoreButton.classList.toggle('hidden', !isArchived);
+
+// I clienti registrati non possono essere eliminati definitivamente
+deleteButton.classList.toggle(
+  'hidden',
+  client.origine === 'registrazione'
+);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+  // ELIMINAZIONE DEFINITIVA CLIENTE MANUALE
+
+document.getElementById('deleteClientButton')
+  .addEventListener('click', async () => {
+
+    if (!currentClient) return;
+
+    if (currentClient.origine !== 'manuale') {
+      alert('I clienti registrati tramite il sito non possono essere eliminati.');
+      return;
+    }
+
+    if (!confirm('ATTENZIONE: vuoi eliminare definitivamente questo cliente?')) {
+      return;
+    }
+
+    if (!confirm('Confermi definitivamente? Questa operazione non può essere annullata.')) {
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('clienti_agenzia')
+        .delete()
+        .eq('id', currentClient.id);
+
+      if (error) throw error;
+
+      await loadClients();
+
+      document.getElementById('clientDetailView')
+        .classList.add('hidden');
+
+      document.getElementById('clientCategoriesOverview')
+        .classList.remove('hidden');
+
+      currentClient = null;
+
+      alert('Cliente eliminato definitivamente.');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    } catch (error) {
+      console.error('Errore eliminazione cliente:', error);
+      alert('Errore durante l’eliminazione: ' + error.message);
+    }
+  });
+// ARCHIVIAZIONE CLIENTE
+
+document.getElementById('archiveClientButton')
+  .addEventListener('click', async () => {
+
+    if (!currentClient) return;
+
+    if (!confirm('Vuoi archiviare questo cliente?')) return;
+
+    const table = currentClient.origine === 'manuale'
+      ? 'clienti_agenzia'
+      : 'richieste_registrazione';
+
+    try {
+      const { error } = await supabase
+        .from(table)
+        .update({ archiviato_at: new Date().toISOString() })
+        .eq('id', currentClient.id);
+
+      if (error) throw error;
+
+      await loadClients();
+
+      document.getElementById('clientDetailView')
+        .classList.add('hidden');
+
+      document.getElementById('clientCategoriesOverview')
+        .classList.remove('hidden');
+
+      currentClient = null;
+
+      alert('Cliente archiviato correttamente.');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    } catch (error) {
+      console.error('Errore archiviazione cliente:', error);
+      alert('Errore durante l’archiviazione: ' + error.message);
+    }
+  });
+
+// RIPRISTINO CLIENTE
+
+document.getElementById('restoreClientButton')
+  .addEventListener('click', async () => {
+
+    if (!currentClient) return;
+
+    if (!confirm('Vuoi ripristinare questo cliente?')) return;
+
+    const table = currentClient.origine === 'manuale'
+      ? 'clienti_agenzia'
+      : 'richieste_registrazione';
+
+    try {
+      const { error } = await supabase
+        .from(table)
+        .update({ archiviato_at: null })
+        .eq('id', currentClient.id);
+
+      if (error) throw error;
+
+      await loadClients();
+
+      document.getElementById('clientDetailView')
+        .classList.add('hidden');
+
+      document.getElementById('newClientForm')
+        .classList.add('hidden');
+
+      document.getElementById('clientCategoriesOverview')
+        .classList.remove('hidden');
+
+      document.querySelector('#clientCategoriesOverview .client-categories-grid')
+        .classList.remove('hidden');
+
+      document.getElementById('archivedClientsView')
+        .classList.add('hidden');
+
+      currentClient = null;
+
+      alert('Cliente ripristinato correttamente.');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    } catch (error) {
+      console.error('Errore ripristino cliente:', error);
+      alert('Errore durante il ripristino: ' + error.message);
+    }
+  });
+// RITORNO ALL'ELENCO CLIENTI
+
+document.getElementById('closeClientDetailButton')
+  .addEventListener('click', () => {
+    document.getElementById('clientDetailView')
+      .classList.add('hidden');
+
+    document.getElementById('clientCategoriesOverview')
+      .classList.remove('hidden');
+
+    currentClient = null;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+// SALVATAGGIO MODIFICHE SCHEDA CLIENTE
+
+document.getElementById('saveClientChangesButton')
+  .addEventListener('click', async () => {
+
+    if (!currentClient) return;
+
+    const message = document.getElementById('clientDetailMessage');
+
+    message.classList.add('hidden');
+
+    const getValue = id =>
+      document.getElementById(id).value.trim();
+
+    const categorie = Array.from(
+      document.querySelectorAll('#detailCategorie input:checked')
+    ).map(input => input.value);
+
+    const dati = {
+      ragione_sociale: getValue('detailRagioneSociale'),
+      partita_iva: getValue('detailPartitaIva'),
+      codice_fiscale: getValue('detailCodiceFiscale'),
+      referente: getValue('detailReferente'),
+      email: getValue('detailEmail'),
+      telefono: getValue('detailTelefono'),
+      citta: getValue('detailCitta'),
+      provincia: getValue('detailProvincia'),
+      categorie
+    };
+
+    try {
+      if (currentClient.origine === 'manuale') {
+
+        Object.assign(dati, {
+          indirizzo_sede_legale: getValue('detailIndirizzoSede'),
+          indirizzo_destinazione_merci: getValue('detailIndirizzoMerci'),
+          cap: getValue('detailCap'),
+          ruolo_referente: getValue('detailRuoloReferente'),
+          cellulare: getValue('detailCellulare'),
+          sito_internet: getValue('detailSitoInternet'),
+          pec: getValue('detailPec'),
+          codice_sdi: getValue('detailCodiceSdi'),
+          stato_cliente: getValue('detailStatoCliente'),
+          provenienza_contatto: getValue('detailProvenienza'),
+          note_riservate: getValue('detailNoteRiservate')
+        });
+
+        const { error } = await supabase
+          .from('clienti_agenzia')
+          .update(dati)
+          .eq('id', currentClient.id);
+
+        if (error) throw error;
+
+      } else {
+
+        const { error: registeredError } = await supabase
+          .from('richieste_registrazione')
+          .update(dati)
+          .eq('id', currentClient.id);
+
+        if (registeredError) throw registeredError;
+
+        const datiIntegrativi = {
+          richiesta_id: currentClient.id,
+          indirizzo_sede_legale: getValue('detailIndirizzoSede'),
+          indirizzo_destinazione_merci: getValue('detailIndirizzoMerci'),
+          cap: getValue('detailCap'),
+          ruolo_referente: getValue('detailRuoloReferente'),
+          cellulare: getValue('detailCellulare'),
+          sito_internet: getValue('detailSitoInternet'),
+          pec: getValue('detailPec'),
+          codice_sdi: getValue('detailCodiceSdi'),
+          stato_cliente: getValue('detailStatoCliente'),
+          provenienza_contatto: getValue('detailProvenienza'),
+          note_riservate: getValue('detailNoteRiservate')
+        };
+
+        const { error: integratedError } = await supabase
+          .from('clienti_dati_integrativi')
+          .upsert(datiIntegrativi, { onConflict: 'richiesta_id' });
+
+        if (integratedError) throw integratedError;
+      }
+
+      message.textContent = 'Modifiche salvate correttamente.';
+      message.classList.remove('hidden');
+
+      await loadClients();
+
+      const clientId = currentClient.id;
+      const clientOrigin = currentClient.origine;
+
+      const updatedClient = registeredClients.find(client =>
+        client.id === clientId &&
+        client.origine === clientOrigin
+      );
+
+      if (updatedClient) {
+        openClientDetail(updatedClient);
+        const updatedMessage =
+          document.getElementById('clientDetailMessage');
+
+        updatedMessage.textContent =
+          'Modifiche salvate correttamente.';
+
+        updatedMessage.classList.remove('hidden');
+      }
+
+    } catch (error) {
+      console.error('Errore salvataggio scheda cliente:', error);
+      message.textContent =
+        'Errore durante il salvataggio: ' + error.message;
+      message.classList.remove('hidden');
+    }
+  });
 
 // ==========================================
 // APERTURA E CHIUSURA CATEGORIE CLIENTI
