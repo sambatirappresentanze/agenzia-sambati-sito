@@ -1670,8 +1670,13 @@ function openWorkspace(targetId) {
       link.getAttribute('href') === '#' + targetId
     );
   });
-}
 
+  // Riporta la pagina all'inizio
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
 menuLinks.forEach(link => {
   link.addEventListener('click', event => {
     const targetId = link.getAttribute('href').substring(1);
