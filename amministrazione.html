@@ -1571,7 +1571,169 @@ async function loadMandanti() {
     message.classList.remove('hidden');
   }
 }
-  
+  // APERTURA SCHEDA AZIENDA MANDANTE
+document
+  .getElementById('mandantiEdiliziaSelect')
+  .addEventListener('change', event => {
+    const aziendaId = event.target.value;
+
+    if (aziendaId) {
+      document.getElementById('mandantiImpiantisticaSelect').value = '';
+      loadMandanteDetail(aziendaId);
+    } else {
+      document.getElementById('mandanteDetailView').classList.add('hidden');
+    }
+  });
+
+document
+  .getElementById('mandantiImpiantisticaSelect')
+  .addEventListener('change', event => {
+    const aziendaId = event.target.value;
+
+    if (aziendaId) {
+      document.getElementById('mandantiEdiliziaSelect').value = '';
+      loadMandanteDetail(aziendaId);
+    } else {
+      document.getElementById('mandanteDetailView').classList.add('hidden');
+    }
+  });
+  // SCHEDA DINAMICA AZIENDA MANDANTE
+async function loadMandanteDetail(aziendaId) {
+  const view = document.getElementById('mandanteDetailView');
+  const message = document.getElementById('mandantiMessage');
+
+  view.classList.remove('hidden');
+  view.innerHTML = '<p>Caricamento scheda azienda...</p>';
+  message.classList.add('hidden');
+
+  try {
+    // DATI AZIENDA
+    const { data: azienda, error: aziendaError } =
+      await supabase
+        .from('aziende_mandanti')
+        .select('*')
+        .eq('id', aziendaId)
+        .single();
+
+    if (aziendaError) throw aziendaError;
+
+    // CARICAMENTO DELLE SEZIONI
+    const risultati = await Promise.all([
+      supabase.from('mandanti_settori')
+        .select('*').eq('azienda_id', aziendaId),
+
+      supabase.from('mandanti_referenti')
+        .select('*').eq('azienda_id', aziendaId),
+
+      supabase.from('mandanti_prodotti')
+        .select('*').eq('azienda_id', aziendaId),
+
+      supabase.from('mandanti_documenti')
+        .select('*').eq('azienda_id', aziendaId),
+
+      supabase.from('mandanti_condizioni')
+        .select('*').eq('azienda_id', aziendaId),
+
+      supabase.from('mandanti_note_interne')
+        .select('*').eq('azienda_id', aziendaId)
+    ]);
+
+    risultati.forEach(risultato => {
+      if (risultato.error) throw risultato.error;
+    });
+
+    const [settori, referenti, prodotti, documenti, condizioni, note] =
+      risultati.map(risultato => risultato.data || []);
+
+    // COSTRUZIONE SICURA DELLA SCHEDA
+    view.innerHTML = '';
+
+    const titolo = document.createElement('h2');
+    titolo.textContent = azienda.marchio || azienda.ragione_sociale;
+    view.appendChild(titolo);
+
+    const stato = document.createElement('p');
+    stato.textContent = 'Stato: ' + azienda.stato;
+    view.appendChild(stato);
+
+    function creaSezione(nome, dati, campi) {
+      const sezione = document.createElement('div');
+      sezione.className = 'mandante-detail-section';
+
+      const intestazione = document.createElement('h3');
+      intestazione.textContent = nome;
+      sezione.appendChild(intestazione);
+
+      if (!dati.length) {
+        const vuoto = document.createElement('p');
+        vuoto.textContent = 'Nessuna informazione inserita.';
+        sezione.appendChild(vuoto);
+      } else {
+        dati.forEach(elemento => {
+          const scheda = document.createElement('div');
+          scheda.className = 'mandante-detail-item';
+
+          campi.forEach(campo => {
+            if (elemento[campo]) {
+              const riga = document.createElement('p');
+              riga.textContent =
+                campo.replaceAll('_', ' ') + ': ' + elemento[campo];
+              scheda.appendChild(riga);
+            }
+          });
+
+          sezione.appendChild(scheda);
+        });
+      }
+
+      view.appendChild(sezione);
+    }
+
+    // 1. ANAGRAFICA
+    creaSezione('Anagrafica', [azienda], [
+      'ragione_sociale', 'marchio', 'sede', 'indirizzo',
+      'cap', 'citta', 'provincia', 'telefono',
+      'cellulare', 'email', 'pec', 'sito_internet'
+    ]);
+
+    // 2. REFERENTI
+    creaSezione('Referenti', referenti, [
+      'nome', 'ruolo', 'tipologia', 'telefono', 'email', 'note'
+    ]);
+
+    // 3. SETTORI
+    creaSezione('Settori', settori, ['settore']);
+
+    // 4. PRODOTTI
+    creaSezione('Prodotti', prodotti, [
+      'famiglia', 'categoria', 'descrizione', 'attivo'
+    ]);
+
+    // 5. DOCUMENTAZIONE
+    creaSezione('Documentazione', documenti, [
+      'titolo', 'categoria', 'nome_file', 'formato',
+      'numero_versione', 'data_validita_dal',
+      'data_validita_al', 'note'
+    ]);
+
+    // 6. CONDIZIONI RISERVATE
+    creaSezione('Condizioni riservate all’agenzia', condizioni, [
+      'tipo_condizione', 'descrizione',
+      'data_validita_dal', 'data_validita_al', 'note'
+    ]);
+
+    // 7. NOTE INTERNE
+    creaSezione('Note interne', note, [
+      'titolo', 'contenuto'
+    ]);
+
+  } catch (error) {
+    console.error('Errore apertura scheda mandante:', error);
+
+    view.innerHTML =
+      '<p>Non è stato possibile caricare la scheda aziendale.</p>';
+  }
+}
 // VISUALIZZAZIONE DELLE QUATTRO CATEGORIE
 function renderClients() {
   const search = document
