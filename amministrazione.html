@@ -1736,54 +1736,251 @@ async function loadMandanteDetail(aziendaId) {
 
     view.appendChild(menu);
     view.appendChild(contenuto);
+     
+// VISUALIZZAZIONE E MODIFICA CAMPI ANAGRAFICA
+function mostraCampi(elemento, campi) {
+  const tabella = document.createElement('div');
+  tabella.style.display = 'grid';
+  tabella.style.gridTemplateColumns =
+    'repeat(auto-fit, minmax(220px, 1fr))';
+  tabella.style.gap = '12px';
 
-    // VISUALIZZAZIONE CAMPI
-    function mostraCampi(elemento, campi) {
-      const tabella = document.createElement('div');
-      tabella.style.display = 'grid';
-      tabella.style.gridTemplateColumns =
-        'repeat(auto-fit, minmax(220px, 1fr))';
-      tabella.style.gap = '12px';
+  const azione = document.createElement('div');
+  azione.style.marginBottom = '18px';
 
-      let presenti = 0;
+  const messaggio = document.createElement('p');
+  messaggio.style.marginTop = '12px';
+let campiInput = {};
+let salva;
+  
+  function etichettaCampo(campo) {
+    return campo.replaceAll('_', ' ').replace(/\b\w/g, lettera =>
+      lettera.toUpperCase()
+    );
+  }
 
-      campi.forEach(campo => {
-        const valore = elemento[campo];
+  function mostraVisualizzazione() {
+    tabella.innerHTML = '';
+    azione.innerHTML = '';
+    messaggio.textContent = '';
 
-        if (valore === null || valore === undefined || valore === '') {
-          return;
-        }
+    campi.forEach(campo => {
+      const riquadro = document.createElement('div');
+      riquadro.style.padding = '13px';
+      riquadro.style.background = '#F4F7FA';
+      riquadro.style.borderRadius = '8px';
 
-        presenti++;
+      const etichetta = document.createElement('strong');
+      etichetta.textContent = etichettaCampo(campo);
 
-        const riquadro = document.createElement('div');
-        riquadro.style.padding = '13px';
-        riquadro.style.background = '#F4F7FA';
-        riquadro.style.borderRadius = '8px';
+      const testo = document.createElement('p');
+      testo.textContent =
+        elemento[campo] === null ||
+        elemento[campo] === undefined ||
+        elemento[campo] === ''
+          ? 'Non inserito'
+          : String(elemento[campo]);
 
-        const etichetta = document.createElement('strong');
-        etichetta.textContent =
-          campo.replaceAll('_', ' ').replace(/\b\w/g, lettera =>
-            lettera.toUpperCase()
-          );
+      testo.style.margin = '6px 0 0';
+      riquadro.appendChild(etichetta);
+      riquadro.appendChild(testo);
+      tabella.appendChild(riquadro);
+    });
 
-        const testo = document.createElement('p');
-        testo.textContent = String(valore);
-        testo.style.margin = '6px 0 0';
+    const modifica = document.createElement('button');
+    modifica.type = 'button';
+    modifica.textContent = 'Modifica anagrafica';
+    modifica.style.background = '#286A96';
+    modifica.style.color = '#FFFFFF';
+    modifica.style.border = 'none';
+    modifica.style.padding = '12px 20px';
+    modifica.style.borderRadius = '7px';
+    modifica.style.cursor = 'pointer';
 
-        riquadro.appendChild(etichetta);
-        riquadro.appendChild(testo);
-        tabella.appendChild(riquadro);
-      });
+    modifica.addEventListener('click', mostraModifica);
+    azione.appendChild(modifica);
+  }
 
-      if (!presenti) {
-        const vuoto = document.createElement('p');
-        vuoto.textContent = 'Nessuna informazione inserita.';
-        tabella.appendChild(vuoto);
+  function mostraModifica() {
+    tabella.innerHTML = '';
+    azione.innerHTML = '';
+    messaggio.textContent = '';
+
+        campi.forEach(campo => {
+      const contenitore = document.createElement('div');
+      contenitore.style.display = 'flex';
+      contenitore.style.flexDirection = 'column';
+      contenitore.style.gap = '6px';
+
+      const etichetta = document.createElement('label');
+      etichetta.textContent = etichettaCampo(campo);
+      etichetta.style.fontWeight = '600';
+      etichetta.style.color = '#173F60';
+
+      let input;
+
+      const campiLunghi = [
+        'descrizione_azienda',
+        'storia_azienda',
+        'specializzazioni',
+        'mercati_di_riferimento',
+        'sedi_secondarie',
+        'stabilimenti',
+        'magazzini'
+      ];
+
+      if (campiLunghi.includes(campo)) {
+        input = document.createElement('textarea');
+        input.rows = 3;
+      } else {
+        input = document.createElement('input');
+        input.type = 'text';
       }
 
-      contenuto.appendChild(tabella);
+      input.value = elemento[campo] || '';
+      input.style.padding = '10px';
+      input.style.border = '1px solid #CCD6DF';
+      input.style.borderRadius = '6px';
+      input.style.width = '100%';
+      input.style.boxSizing = 'border-box';
+
+      if (campo === 'ragione_sociale') {
+        input.required = true;
+      }
+
+      campiInput[campo] = input;
+
+      contenitore.appendChild(etichetta);
+      contenitore.appendChild(input);
+      tabella.appendChild(contenitore);
+    });
+
+    salva = document.createElement('button');
+    salva.type = 'button';
+    salva.textContent = 'Salva modifiche';
+    salva.style.background = '#286A96';
+    salva.style.color = '#FFFFFF';
+    salva.style.border = 'none';
+    salva.style.padding = '12px 20px';
+    salva.style.borderRadius = '7px';
+    salva.style.cursor = 'pointer';
+    salva.style.marginRight = '10px';
+
+    const annulla = document.createElement('button');
+    annulla.type = 'button';
+    annulla.textContent = 'Annulla';
+    annulla.style.background = '#E8EDF2';
+    annulla.style.color = '#173F60';
+    annulla.style.border = 'none';
+    annulla.style.padding = '12px 20px';
+    annulla.style.borderRadius = '7px';
+    annulla.style.cursor = 'pointer';
+
+    salva.addEventListener('click', salvaModifiche);
+    annulla.addEventListener('click', mostraVisualizzazione);
+
+    azione.appendChild(salva);
+    azione.appendChild(annulla);
+  }
+
+  async function salvaModifiche() {
+    const ragioneSociale =
+      campiInput.ragione_sociale.value.trim();
+
+    if (!ragioneSociale) {
+      messaggio.textContent =
+        'La ragione sociale è obbligatoria.';
+      messaggio.style.color = '#B42318';
+      return;
     }
+
+    const aggiornamenti = {};
+    const modifiche = [];
+
+    campi.forEach(campo => {
+      const nuovoValore = campiInput[campo].value.trim();
+      const vecchioValore = elemento[campo] || '';
+
+      if (nuovoValore !== String(vecchioValore)) {
+        aggiornamenti[campo] = nuovoValore;
+
+        modifiche.push({
+          azienda_id: elemento.id,
+          sezione: 'Anagrafica',
+          descrizione: etichettaCampo(campo),
+          valore_precedente: String(vecchioValore),
+          valore_nuovo: nuovoValore
+        });
+      }
+    });
+
+    if (modifiche.length === 0) {
+      messaggio.textContent = 'Non ci sono modifiche da salvare.';
+      messaggio.style.color = '#173F60';
+      return;
+    }
+
+    salva.disabled = true;
+    salva.textContent = 'Salvataggio...';
+
+    try {
+  const { data: utenteData, error: erroreUtente } =
+    await supabase.auth.getUser();
+
+  if (erroreUtente) throw erroreUtente;
+
+  const utenteId = utenteData.user?.id || null;
+
+  const { data: aziendaAggiornata, error: erroreAggiornamento } =
+    await supabase
+      .from('aziende_mandanti')
+      .update(aggiornamenti)
+      .eq('id', elemento.id)
+      .select()
+      .single();
+
+  if (erroreAggiornamento) throw erroreAggiornamento;
+      const storico = modifiche.map(modifica => ({
+        ...modifica,
+        modificato_da: utenteId
+      }));
+
+      const { error: erroreStorico } =
+        await supabase
+          .from('mandanti_storico_modifiche')
+          .insert(storico);
+
+      Object.assign(elemento, aziendaAggiornata);
+
+      if (erroreStorico) {
+        console.error('Errore registrazione storico:', erroreStorico);
+        mostraVisualizzazione();
+        messaggio.textContent =
+          'Dati salvati, ma non è stato possibile aggiornare lo storico.';
+        messaggio.style.color = '#B54708';
+        return;
+      }
+
+      mostraVisualizzazione();
+      messaggio.textContent = 'Anagrafica salvata correttamente.';
+      messaggio.style.color = '#16803C';
+
+    } catch (error) {
+      console.error('Errore salvataggio anagrafica:', error);
+      messaggio.textContent =
+        'Errore durante il salvataggio. I dati non sono stati confermati.';
+      messaggio.style.color = '#B42318';
+
+      salva.disabled = false;
+      salva.textContent = 'Salva modifiche';
+    }
+  }
+
+  mostraVisualizzazione();
+  contenuto.appendChild(azione);
+  contenuto.appendChild(tabella);
+  contenuto.appendChild(messaggio);
+}
 
     function mostraElenco(dati, campi) {
       if (!dati.length) {
