@@ -1597,7 +1597,8 @@ document
       document.getElementById('mandanteDetailView').classList.add('hidden');
     }
   });
-  // SCHEDA DINAMICA AZIENDA MANDANTE
+ 
+// SCHEDA DINAMICA AZIENDA MANDANTE
 async function loadMandanteDetail(aziendaId) {
   const view = document.getElementById('mandanteDetailView');
   const message = document.getElementById('mandantiMessage');
@@ -1607,7 +1608,7 @@ async function loadMandanteDetail(aziendaId) {
   message.classList.add('hidden');
 
   try {
-    // DATI AZIENDA
+    // DATI PRINCIPALI AZIENDA
     const { data: azienda, error: aziendaError } =
       await supabase
         .from('aziende_mandanti')
@@ -1617,7 +1618,7 @@ async function loadMandanteDetail(aziendaId) {
 
     if (aziendaError) throw aziendaError;
 
-    // CARICAMENTO DELLE SEZIONI
+    // CARICAMENTO DATI COLLEGATI
     const risultati = await Promise.all([
       supabase.from('mandanti_settori')
         .select('*').eq('azienda_id', aziendaId),
@@ -1642,90 +1643,375 @@ async function loadMandanteDetail(aziendaId) {
       if (risultato.error) throw risultato.error;
     });
 
-    const [settori, referenti, prodotti, documenti, condizioni, note] =
-      risultati.map(risultato => risultato.data || []);
+    const [
+      settori,
+      referenti,
+      prodotti,
+      documenti,
+      condizioni,
+      note
+    ] = risultati.map(r => r.data || []);
 
-    // COSTRUZIONE SICURA DELLA SCHEDA
+    // CONTENITORE PRINCIPALE
     view.innerHTML = '';
+
+    const intestazione = document.createElement('div');
+    intestazione.style.marginBottom = '22px';
 
     const titolo = document.createElement('h2');
     titolo.textContent = azienda.marchio || azienda.ragione_sociale;
-    view.appendChild(titolo);
+    intestazione.appendChild(titolo);
 
-    const stato = document.createElement('p');
-    stato.textContent = 'Stato: ' + azienda.stato;
-    view.appendChild(stato);
+    const sottotitolo = document.createElement('p');
+    sottotitolo.textContent =
+      azienda.ragione_sociale + ' · Stato: ' + azienda.stato;
+    intestazione.appendChild(sottotitolo);
 
-    function creaSezione(nome, dati, campi) {
-      const sezione = document.createElement('div');
-      sezione.className = 'mandante-detail-section';
+    view.appendChild(intestazione);
 
-      const intestazione = document.createElement('h3');
-      intestazione.textContent = nome;
-      sezione.appendChild(intestazione);
+    // NAVIGAZIONE DELLE 12 SCHEDE
+    const schede = [
+      { id: 'anagrafica', nome: 'Anagrafica' },
+      { id: 'referenti', nome: 'Referenti' },
+      { id: 'prodotti', nome: 'Settori e prodotti' },
+      { id: 'produzione', nome: 'Produzione' },
+      { id: 'logistica', nome: 'Logistica' },
+      { id: 'qualita', nome: 'Qualità e garanzie' },
+      { id: 'rapporto', nome: 'Rapporto con Agenzia Sambati' },
+      { id: 'territorio', nome: 'Territorio' },
+      { id: 'documentazione', nome: 'Documentazione' },
+      { id: 'condizioni', nome: 'Condizioni riservate' },
+      { id: 'note', nome: 'Note interne' },
+      { id: 'storico', nome: 'Storico modifiche' }
+    ];
 
+    const menu = document.createElement('div');
+    menu.style.display = 'grid';
+    menu.style.gridTemplateColumns =
+      'repeat(auto-fit, minmax(160px, 1fr))';
+    menu.style.gap = '10px';
+    menu.style.marginBottom = '24px';
+
+    const contenuto = document.createElement('div');
+
+    function creaPulsante(nome, id) {
+      const pulsante = document.createElement('button');
+      pulsante.type = 'button';
+      pulsante.textContent = nome;
+      pulsante.style.width = '100%';
+      pulsante.style.padding = '14px 10px';
+      pulsante.style.border = '0';
+      pulsante.style.borderRadius = '9px';
+      pulsante.style.background = '#286A96';
+      pulsante.style.color = '#FFFFFF';
+      pulsante.style.cursor = 'pointer';
+      pulsante.style.fontWeight = '600';
+      pulsante.style.transition = 'background 0.2s ease';
+
+      pulsante.addEventListener('mouseenter', () => {
+        pulsante.style.background = '#173F60';
+      });
+
+      pulsante.addEventListener('mouseleave', () => {
+        pulsante.style.background =
+          pulsante.dataset.active === 'true'
+            ? '#173F60'
+            : '#286A96';
+      });
+
+      pulsante.addEventListener('click', () => {
+        apriScheda(id);
+      });
+
+      menu.appendChild(pulsante);
+      return pulsante;
+    }
+
+    const pulsanti = {};
+
+    schede.forEach(scheda => {
+      pulsanti[scheda.id] =
+        creaPulsante(scheda.nome, scheda.id);
+    });
+
+    view.appendChild(menu);
+    view.appendChild(contenuto);
+
+    // VISUALIZZAZIONE CAMPI
+    function mostraCampi(elemento, campi) {
+      const tabella = document.createElement('div');
+      tabella.style.display = 'grid';
+      tabella.style.gridTemplateColumns =
+        'repeat(auto-fit, minmax(220px, 1fr))';
+      tabella.style.gap = '12px';
+
+      let presenti = 0;
+
+      campi.forEach(campo => {
+        const valore = elemento[campo];
+
+        if (valore === null || valore === undefined || valore === '') {
+          return;
+        }
+
+        presenti++;
+
+        const riquadro = document.createElement('div');
+        riquadro.style.padding = '13px';
+        riquadro.style.background = '#F4F7FA';
+        riquadro.style.borderRadius = '8px';
+
+        const etichetta = document.createElement('strong');
+        etichetta.textContent =
+          campo.replaceAll('_', ' ').replace(/\b\w/g, lettera =>
+            lettera.toUpperCase()
+          );
+
+        const testo = document.createElement('p');
+        testo.textContent = String(valore);
+        testo.style.margin = '6px 0 0';
+
+        riquadro.appendChild(etichetta);
+        riquadro.appendChild(testo);
+        tabella.appendChild(riquadro);
+      });
+
+      if (!presenti) {
+        const vuoto = document.createElement('p');
+        vuoto.textContent = 'Nessuna informazione inserita.';
+        tabella.appendChild(vuoto);
+      }
+
+      contenuto.appendChild(tabella);
+    }
+
+    function mostraElenco(dati, campi) {
       if (!dati.length) {
         const vuoto = document.createElement('p');
         vuoto.textContent = 'Nessuna informazione inserita.';
-        sezione.appendChild(vuoto);
-      } else {
-        dati.forEach(elemento => {
-          const scheda = document.createElement('div');
-          scheda.className = 'mandante-detail-item';
-
-          campi.forEach(campo => {
-            if (elemento[campo]) {
-              const riga = document.createElement('p');
-              riga.textContent =
-                campo.replaceAll('_', ' ') + ': ' + elemento[campo];
-              scheda.appendChild(riga);
-            }
-          });
-
-          sezione.appendChild(scheda);
-        });
+        contenuto.appendChild(vuoto);
+        return;
       }
 
-      view.appendChild(sezione);
+      dati.forEach(elemento => {
+        const scheda = document.createElement('div');
+        scheda.style.padding = '15px';
+        scheda.style.marginBottom = '12px';
+        scheda.style.background = '#F4F7FA';
+        scheda.style.borderRadius = '9px';
+
+        const precedente = contenuto;
+        const elementiTemporanei = [];
+
+        campi.forEach(campo => {
+          const valore = elemento[campo];
+
+          if (valore === null || valore === undefined || valore === '') {
+            return;
+          }
+
+          const riga = document.createElement('p');
+          riga.textContent =
+            campo.replaceAll('_', ' ') + ': ' + String(valore);
+
+          elementiTemporanei.push(riga);
+        });
+
+        if (elementiTemporanei.length === 0) {
+          const vuoto = document.createElement('p');
+          vuoto.textContent = 'Nessun dettaglio disponibile.';
+          scheda.appendChild(vuoto);
+        } else {
+          elementiTemporanei.forEach(riga => {
+            scheda.appendChild(riga);
+          });
+        }
+
+        precedente.appendChild(scheda);
+      });
     }
 
-    // 1. ANAGRAFICA
-    creaSezione('Anagrafica', [azienda], [
-      'ragione_sociale', 'marchio', 'sede', 'indirizzo',
-      'cap', 'citta', 'provincia', 'telefono',
-      'cellulare', 'email', 'pec', 'sito_internet'
-    ]);
+    function titoloSezione(testo) {
+      const titolo = document.createElement('h3');
+      titolo.textContent = testo;
+      titolo.style.color = '#173F60';
+      titolo.style.marginBottom = '18px';
+      contenuto.appendChild(titolo);
+    }
 
-    // 2. REFERENTI
-    creaSezione('Referenti', referenti, [
-      'nome', 'ruolo', 'tipologia', 'telefono', 'email', 'note'
-    ]);
+    // APERTURA DELLA SCHEDA SELEZIONATA
+    function apriScheda(id) {
+      contenuto.innerHTML = '';
 
-    // 3. SETTORI
-    creaSezione('Settori', settori, ['settore']);
+      Object.entries(pulsanti).forEach(([chiave, pulsante]) => {
+        const attivo = chiave === id;
+        pulsante.dataset.active = String(attivo);
+        pulsante.style.background =
+          attivo ? '#173F60' : '#286A96';
+      });
 
-    // 4. PRODOTTI
-    creaSezione('Prodotti', prodotti, [
-      'famiglia', 'categoria', 'descrizione', 'attivo'
-    ]);
+      switch (id) {
+        case 'anagrafica':
+          titoloSezione('Anagrafica aziendale');
+          mostraCampi(azienda, [
+            'ragione_sociale', 'marchio',
+            'partita_iva', 'codice_fiscale',
+            'rea', 'codice_sdi', 'pec',
+            'sito_internet', 'descrizione_azienda',
+            'storia_azienda', 'specializzazioni',
+            'mercati_di_riferimento',
+            'sede', 'indirizzo', 'cap',
+            'citta', 'provincia',
+            'indirizzo_sede_legale',
+            'cap_sede_legale', 'citta_sede_legale',
+            'provincia_sede_legale',
+            'nazione_sede_legale',
+            'indirizzo_sede_operativa',
+            'cap_sede_operativa',
+            'citta_sede_operativa',
+            'provincia_sede_operativa',
+            'sedi_secondarie', 'stabilimenti', 'magazzini',
+            'telefono', 'cellulare', 'whatsapp',
+            'email', 'email_commerciale',
+            'email_amministrazione',
+            'email_assistenza_tecnica',
+            'email_ordini', 'email_logistica',
+            'telefono_commerciale',
+            'telefono_assistenza_tecnica',
+            'telefono_ordini', 'telefono_logistica',
+            'orari_contatto'
+          ]);
+          break;
 
-    // 5. DOCUMENTAZIONE
-    creaSezione('Documentazione', documenti, [
-      'titolo', 'categoria', 'nome_file', 'formato',
-      'numero_versione', 'data_validita_dal',
-      'data_validita_al', 'note'
-    ]);
+        case 'referenti':
+          titoloSezione('Organigramma e referenti');
+          mostraElenco(referenti, [
+            'nome', 'ruolo', 'reparto', 'tipologia',
+            'telefono', 'cellulare', 'email',
+            'sede_di_riferimento', 'note', 'note_interne'
+          ]);
+          break;
 
-    // 6. CONDIZIONI RISERVATE
-    creaSezione('Condizioni riservate all’agenzia', condizioni, [
-      'tipo_condizione', 'descrizione',
-      'data_validita_dal', 'data_validita_al', 'note'
-    ]);
+        case 'prodotti':
+          titoloSezione('Settori e prodotti');
+          mostraElenco(settori, ['settore']);
+          mostraElenco(prodotti, [
+            'famiglia', 'categoria', 'descrizione', 'attivo'
+          ]);
+          break;
 
-    // 7. NOTE INTERNE
-    creaSezione('Note interne', note, [
-      'titolo', 'contenuto'
-    ]);
+        case 'produzione':
+          titoloSezione('Produzione e capacità produttiva');
+          mostraCampi(azienda, [
+            'stabilimenti_produttivi',
+            'capacita_produttiva',
+            'tecnologie_produttive',
+            'lavorazioni_interne',
+            'lavorazioni_esternalizzate',
+            'personalizzazione_prodotti',
+            'tempi_medi_produzione',
+            'quantita_minime_ordine'
+          ]);
+          break;
+
+        case 'logistica':
+          titoloSezione('Distribuzione e logistica');
+          mostraCampi(azienda, [
+            'modalita_distribuzione',
+            'zone_distribuzione',
+            'tempi_consegna',
+            'modalita_spedizione',
+            'gestione_trasporti',
+            'disponibilita_magazzino',
+            'gestione_resi',
+            'referente_logistica'
+          ]);
+          break;
+
+        case 'qualita':
+          titoloSezione('Qualità, certificazioni e garanzie');
+          mostraCampi(azienda, [
+            'certificazioni_qualita',
+            'certificazioni_ambientali',
+            'certificazioni_prodotto',
+            'conformita_normative',
+            'garanzie_prodotti',
+            'durata_garanzie',
+            'gestione_reclami',
+            'assistenza_post_vendita'
+          ]);
+          break;
+
+        case 'rapporto':
+          titoloSezione('Rapporto commerciale con Agenzia Sambati');
+          mostraCampi(azienda, [
+            'data_inizio_rapporto',
+            'tipologia_rapporto',
+            'territorio_assegnato',
+            'prodotti_assegnati',
+            'obiettivi_commerciali',
+            'provvigioni',
+            'referenti_agenzia',
+            'scadenze_contrattuali',
+            'storico_incontri',
+            'accordi_particolari',
+            'frequenza_visite',
+            'ultimo_incontro',
+            'prossimo_incontro',
+            'verbali_incontri',
+            'attivita_commerciali',
+            'criticita_rapporto',
+            'opportunita_sviluppo'
+          ]);
+          break;
+
+        case 'territorio':
+          titoloSezione('Territorio e copertura commerciale');
+          mostraCampi(azienda, [
+            'regioni_coperte',
+            'province_coperte',
+            'zone_esclusive',
+            'zone_non_coperte',
+            'rete_vendita',
+            'distributori_rivenditori',
+            'potenziale_sviluppo'
+          ]);
+          break;
+
+        case 'documentazione':
+          titoloSezione('Archivio documentale');
+          mostraElenco(documenti, [
+            'titolo', 'categoria', 'nome_file',
+            'formato', 'numero_versione',
+            'data_validita_dal', 'data_validita_al', 'note'
+          ]);
+          break;
+
+        case 'condizioni':
+          titoloSezione('Condizioni riservate all’agenzia');
+          mostraElenco(condizioni, [
+            'tipo_condizione', 'descrizione',
+            'data_validita_dal', 'data_validita_al', 'note'
+          ]);
+          break;
+
+        case 'note':
+          titoloSezione('Note interne');
+          mostraElenco(note, ['titolo', 'contenuto']);
+          break;
+
+        case 'storico':
+          titoloSezione('Storico modifiche');
+          const avviso = document.createElement('p');
+          avviso.textContent =
+            'Lo storico sarà disponibile quando sarà completato il collegamento della relativa tabella.';
+          contenuto.appendChild(avviso);
+          break;
+      }
+    }
+
+    // APERTURA INIZIALE
+    apriScheda('anagrafica');
 
   } catch (error) {
     console.error('Errore apertura scheda mandante:', error);
@@ -1734,6 +2020,7 @@ async function loadMandanteDetail(aziendaId) {
       '<p>Non è stato possibile caricare la scheda aziendale.</p>';
   }
 }
+
 // VISUALIZZAZIONE DELLE QUATTRO CATEGORIE
 function renderClients() {
   const search = document
