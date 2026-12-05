@@ -1749,7 +1749,10 @@ function mostraCampi(elemento, campi) {
   azione.style.marginBottom = '18px';
 
   const messaggio = document.createElement('p');
-  messaggio.style.marginTop = '12px';
+  messaggio.style.display = 'inline-block';
+messaggio.style.marginLeft = '12px';
+messaggio.style.marginTop = '0';
+messaggio.style.verticalAlign = 'middle';
 let campiInput = {};
 let salva;
   
@@ -1798,7 +1801,8 @@ let salva;
     modifica.style.cursor = 'pointer';
 
     modifica.addEventListener('click', mostraModifica);
-    azione.appendChild(modifica);
+azione.appendChild(modifica);
+azione.appendChild(messaggio);
   }
 
   function mostraModifica() {
@@ -1880,7 +1884,8 @@ let salva;
     annulla.addEventListener('click', mostraVisualizzazione);
 
     azione.appendChild(salva);
-    azione.appendChild(annulla);
+azione.appendChild(annulla);
+azione.appendChild(messaggio);
   }
 
   async function salvaModifiche() {
@@ -1976,10 +1981,9 @@ let salva;
     }
   }
 
-  mostraVisualizzazione();
-  contenuto.appendChild(azione);
-  contenuto.appendChild(tabella);
-  contenuto.appendChild(messaggio);
+mostraVisualizzazione();
+contenuto.appendChild(azione);
+contenuto.appendChild(tabella);
 }
 
     function mostraElenco(dati, campi) {
