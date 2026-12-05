@@ -1685,9 +1685,10 @@ async function loadMandanteDetail(aziendaId) {
     ];
 
     const menu = document.createElement('div');
-    menu.style.display = 'grid';
-    menu.style.gridTemplateColumns =
-      'repeat(auto-fit, minmax(160px, 1fr))';
+menu.className = 'mandanti-schede-grid';
+menu.style.display = 'grid';
+menu.style.gridTemplateColumns =
+  'repeat(4, minmax(0, 1fr))';
     menu.style.gap = '10px';
     menu.style.marginBottom = '24px';
 
