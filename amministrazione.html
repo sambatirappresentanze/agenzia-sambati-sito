@@ -1334,7 +1334,7 @@ header strong {
 // ==========================================
 // GESTIONE CLIENTI - QUATTRO CATEGORIE
 // ==========================================
-
+  
 let registeredClients = [];
   let currentClient = null;
 // APERTURA E CHIUSURA MODULO NUOVO CLIENTE
@@ -1483,7 +1483,95 @@ const registeredList = (registered || []).map(client => {
     clientMessage.classList.remove('hidden');
   }
 }
+// CARICAMENTO AZIENDE MANDANTI
+async function loadMandanti() {
+  const ediliziaSelect =
+    document.getElementById('mandantiEdiliziaSelect');
 
+  const impiantisticaSelect =
+    document.getElementById('mandantiImpiantisticaSelect');
+
+  const message =
+    document.getElementById('mandantiMessage');
+
+  message.classList.add('hidden');
+
+  ediliziaSelect.innerHTML =
+    '<option value="">Caricamento aziende...</option>';
+
+  impiantisticaSelect.innerHTML =
+    '<option value="">Caricamento aziende...</option>';
+
+  try {
+    const { data: aziende, error: aziendeError } =
+      await supabase
+        .from('aziende_mandanti')
+        .select('id, ragione_sociale, marchio, stato')
+        .eq('stato', 'attiva')
+        .order('ragione_sociale');
+
+    if (aziendeError) throw aziendeError;
+
+    const { data: settori, error: settoriError } =
+      await supabase
+        .from('mandanti_settori')
+        .select('azienda_id, settore');
+
+    if (settoriError) throw settoriError;
+
+    const elencoAziende = aziende || [];
+    const elencoSettori = settori || [];
+
+    function popolaMenu(select, settoriValidi) {
+      select.innerHTML =
+        '<option value="">Seleziona un\'azienda</option>';
+
+      elencoAziende.forEach(azienda => {
+        const appartieneAlSettore = elencoSettori.some(
+          elemento =>
+            elemento.azienda_id === azienda.id &&
+            settoriValidi.includes(elemento.settore)
+        );
+
+        if (!appartieneAlSettore) return;
+
+        const option = document.createElement('option');
+        option.value = azienda.id;
+        option.textContent =
+          azienda.marchio || azienda.ragione_sociale;
+
+        select.appendChild(option);
+      });
+    }
+
+    popolaMenu(ediliziaSelect, ['edilizia']);
+
+    popolaMenu(
+      impiantisticaSelect,
+      ['impiantistica', 'fonti_rinnovabili']
+    );
+
+    if (elencoAziende.length === 0) {
+      message.textContent =
+        'Non sono ancora presenti aziende mandanti.';
+      message.classList.remove('hidden');
+    }
+
+  } catch (error) {
+    console.error('Errore caricamento aziende mandanti:', error);
+
+    ediliziaSelect.innerHTML =
+      '<option value="">Errore di caricamento</option>';
+
+    impiantisticaSelect.innerHTML =
+      '<option value="">Errore di caricamento</option>';
+
+    message.textContent =
+      'Non è stato possibile caricare le aziende mandanti.';
+    message.classList.remove('hidden');
+  }
+}
+  
 // VISUALIZZAZIONE DELLE QUATTRO CATEGORIE
 function renderClients() {
   const search = document
@@ -2217,6 +2305,7 @@ async function updateRequest(id, newStatus) {
      if (authorized) {
   await loadRequests();
   await loadClients();
+       await loadMandanti();
 }
     } catch (error) {
       console.error(error);
@@ -2247,6 +2336,7 @@ async function updateRequest(id, newStatus) {
 if (authorized) {
   await loadRequests();
   await loadClients();
+  await loadMandanti();
 }
   } catch (error) {
     console.error(error);
