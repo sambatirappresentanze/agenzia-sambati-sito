@@ -1986,6 +1986,285 @@ contenuto.appendChild(azione);
 contenuto.appendChild(tabella);
 }
 
+function mostraReferenti() {
+  const campi = [
+    { nome: 'nome', etichetta: 'Nome e cognome' },
+    { nome: 'ruolo', etichetta: 'Ruolo' },
+    { nome: 'reparto', etichetta: 'Reparto' },
+    { nome: 'tipologia', etichetta: 'Tipologia' },
+    { nome: 'telefono', etichetta: 'Telefono' },
+    { nome: 'cellulare', etichetta: 'Cellulare' },
+    { nome: 'email', etichetta: 'Email' },
+    { nome: 'sede_di_riferimento', etichetta: 'Sede di riferimento' },
+    { nome: 'note', etichetta: 'Note' },
+    { nome: 'note_interne', etichetta: 'Note interne' }
+  ];
+
+  const elenco = document.createElement('div');
+
+  const pulsanteNuovo = document.createElement('button');
+  pulsanteNuovo.type = 'button';
+  pulsanteNuovo.textContent = '+ Aggiungi referente';
+
+  Object.assign(pulsanteNuovo.style, {
+    background: '#286A96',
+    color: '#FFFFFF',
+    border: 'none',
+    padding: '12px 20px',
+    borderRadius: '7px',
+    cursor: 'pointer',
+    marginBottom: '20px'
+  });
+
+  const modulo = document.createElement('div');
+  modulo.style.display = 'none';
+  modulo.style.padding = '18px';
+  modulo.style.background = '#F4F7FA';
+  modulo.style.borderRadius = '10px';
+  modulo.style.marginBottom = '20px';
+
+  const campiInput = {};
+
+  campi.forEach(campo => {
+    const contenitore = document.createElement('div');
+    contenitore.style.marginBottom = '12px';
+
+    const etichetta = document.createElement('label');
+    etichetta.textContent = campo.etichetta;
+    etichetta.style.display = 'block';
+    etichetta.style.fontWeight = '600';
+    etichetta.style.color = '#173F60';
+    etichetta.style.marginBottom = '5px';
+
+    const input = document.createElement(
+      campo.nome === 'note' || campo.nome === 'note_interne'
+        ? 'textarea'
+        : 'input'
+    );
+
+    if (input.tagName === 'TEXTAREA') {
+      input.rows = 3;
+    } else {
+      input.type = campo.nome === 'email' ? 'email' : 'text';
+    }
+
+    Object.assign(input.style, {
+      width: '100%',
+      boxSizing: 'border-box',
+      padding: '10px',
+      border: '1px solid #CCD6DF',
+      borderRadius: '6px'
+    });
+
+    campiInput[campo.nome] = input;
+
+    contenitore.appendChild(etichetta);
+    contenitore.appendChild(input);
+    modulo.appendChild(contenitore);
+  });
+
+  const messaggio = document.createElement('p');
+
+  const salva = document.createElement('button');
+  salva.type = 'button';
+  salva.textContent = 'Salva';
+
+  const annulla = document.createElement('button');
+  annulla.type = 'button';
+  annulla.textContent = 'Annulla';
+
+  Object.assign(salva.style, {
+    background: '#286A96',
+    color: '#FFFFFF',
+    border: 'none',
+    padding: '11px 20px',
+    borderRadius: '7px',
+    cursor: 'pointer',
+    marginRight: '8px'
+  });
+
+  Object.assign(annulla.style, {
+    background: '#E8EDF2',
+    color: '#173F60',
+    border: 'none',
+    padding: '11px 20px',
+    borderRadius: '7px',
+    cursor: 'pointer'
+  });
+
+  modulo.appendChild(salva);
+  modulo.appendChild(annulla);
+  modulo.appendChild(messaggio);
+
+  function apriModulo(elemento = null) {
+    campi.forEach(campo => {
+      campiInput[campo.nome].value =
+        elemento?.[campo.nome] || '';
+    });
+
+    modulo.dataset.id = elemento?.id || '';
+    messaggio.textContent = '';
+    modulo.style.display = 'block';
+    pulsanteNuovo.style.display = 'none';
+  }
+
+  function chiudiModulo() {
+    modulo.style.display = 'none';
+    pulsanteNuovo.style.display = 'inline-block';
+    messaggio.textContent = '';
+  }
+
+  function aggiornaElenco() {
+    elenco.innerHTML = '';
+
+    if (referenti.length === 0) {
+      const vuoto = document.createElement('p');
+      vuoto.textContent = 'Nessun referente inserito.';
+      elenco.appendChild(vuoto);
+      return;
+    }
+
+    referenti.forEach(elemento => {
+      const scheda = document.createElement('div');
+
+      Object.assign(scheda.style, {
+        padding: '16px',
+        marginBottom: '12px',
+        background: '#F4F7FA',
+        borderRadius: '9px'
+      });
+
+      const nome = document.createElement('h4');
+      nome.textContent = elemento.nome || 'Referente senza nome';
+      nome.style.color = '#173F60';
+      scheda.appendChild(nome);
+
+      campi.forEach(campo => {
+        const valore = elemento[campo.nome];
+
+        if (!valore) return;
+
+        const riga = document.createElement('p');
+        riga.textContent = campo.etichetta + ': ' + valore;
+        scheda.appendChild(riga);
+      });
+
+      const modifica = document.createElement('button');
+      modifica.type = 'button';
+      modifica.textContent = 'Modifica';
+      modifica.addEventListener('click', () => apriModulo(elemento));
+
+      const elimina = document.createElement('button');
+      elimina.type = 'button';
+      elimina.textContent = 'Elimina';
+      elimina.style.marginLeft = '8px';
+
+      elimina.addEventListener('click', async () => {
+        if (!confirm('Vuoi eliminare questo referente?')) return;
+
+        try {
+          const { error } = await supabase
+            .from('mandanti_referenti')
+            .delete()
+            .eq('id', elemento.id)
+            .eq('azienda_id', aziendaId);
+
+          if (error) throw error;
+
+          const indice = referenti.findIndex(r => r.id === elemento.id);
+          if (indice !== -1) referenti.splice(indice, 1);
+
+          aggiornaElenco();
+        } catch (error) {
+          console.error('Errore eliminazione referente:', error);
+          alert('Non è stato possibile eliminare il referente.');
+        }
+      });
+
+      scheda.appendChild(modifica);
+      scheda.appendChild(elimina);
+      elenco.appendChild(scheda);
+    });
+  }
+
+  pulsanteNuovo.addEventListener('click', () => apriModulo());
+
+  annulla.addEventListener('click', chiudiModulo);
+
+  salva.addEventListener('click', async () => {
+    const nome = campiInput.nome.value.trim();
+
+    if (!nome) {
+      messaggio.textContent = 'Inserisci almeno nome e cognome.';
+      messaggio.style.color = '#B42318';
+      return;
+    }
+
+    const dati = {};
+
+    campi.forEach(campo => {
+      dati[campo.nome] = campiInput[campo.nome].value.trim() || null;
+    });
+
+    dati.azienda_id = aziendaId;
+
+    salva.disabled = true;
+    salva.textContent = 'Salvataggio...';
+
+    try {
+      const id = modulo.dataset.id;
+
+      let errore;
+
+      if (id) {
+        const risultato = await supabase
+          .from('mandanti_referenti')
+          .update(dati)
+          .eq('id', id)
+          .eq('azienda_id', aziendaId);
+
+        errore = risultato.error;
+
+        if (errore) throw errore;
+
+        const indice = referenti.findIndex(r => r.id === id);
+        if (indice !== -1) {
+          referenti[indice] = { ...referenti[indice], ...dati };
+        }
+      } else {
+        const risultato = await supabase
+          .from('mandanti_referenti')
+          .insert(dati)
+          .select()
+          .single();
+
+        errore = risultato.error;
+
+        if (errore) throw errore;
+
+        referenti.push(risultato.data);
+      }
+
+      chiudiModulo();
+      aggiornaElenco();
+
+    } catch (error) {
+      console.error('Errore salvataggio referente:', error);
+      messaggio.textContent = 'Errore durante il salvataggio.';
+      messaggio.style.color = '#B42318';
+    } finally {
+      salva.disabled = false;
+      salva.textContent = 'Salva';
+    }
+  });
+
+  contenuto.appendChild(pulsanteNuovo);
+  contenuto.appendChild(modulo);
+  contenuto.appendChild(elenco);
+
+  aggiornaElenco();
+}
+
     function mostraElenco(dati, campi) {
       if (!dati.length) {
         const vuoto = document.createElement('p');
@@ -2085,13 +2364,9 @@ contenuto.appendChild(tabella);
           break;
 
         case 'referenti':
-          titoloSezione('Organigramma e referenti');
-          mostraElenco(referenti, [
-            'nome', 'ruolo', 'reparto', 'tipologia',
-            'telefono', 'cellulare', 'email',
-            'sede_di_riferimento', 'note', 'note_interne'
-          ]);
-          break;
+  titoloSezione('Organigramma e referenti');
+  mostraReferenti();
+  break;
 
         case 'prodotti':
           titoloSezione('Settori e prodotti');
