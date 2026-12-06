@@ -2037,16 +2037,35 @@ function mostraReferenti() {
     etichetta.style.marginBottom = '5px';
 
     const input = document.createElement(
-      campo.nome === 'note' || campo.nome === 'note_interne'
-        ? 'textarea'
-        : 'input'
-    );
+  campo.nome === 'tipologia'
+    ? 'select'
+    : campo.nome === 'note' || campo.nome === 'note_interne'
+      ? 'textarea'
+      : 'input'
+);
 
-    if (input.tagName === 'TEXTAREA') {
-      input.rows = 3;
-    } else {
-      input.type = campo.nome === 'email' ? 'email' : 'text';
-    }
+if (campo.nome === 'tipologia') {
+  const opzioni = [
+    { valore: '', testo: 'Seleziona tipologia' },
+    { valore: 'agente', testo: 'Agente' },
+    { valore: 'ufficio_commerciale', testo: 'Ufficio commerciale' },
+    { valore: 'assistenza', testo: 'Assistenza tecnica' },
+    { valore: 'altro', testo: 'Altro' }
+  ];
+
+  opzioni.forEach(voce => {
+    const option = document.createElement('option');
+    option.value = voce.valore;
+    option.textContent = voce.testo;
+    input.appendChild(option);
+  });
+}
+
+   if (input.tagName === 'TEXTAREA') {
+  input.rows = 3;
+} else if (input.tagName === 'INPUT') {
+  input.type = campo.nome === 'email' ? 'email' : 'text';
+}
 
     Object.assign(input.style, {
       width: '100%',
@@ -2140,24 +2159,78 @@ function mostraReferenti() {
       scheda.appendChild(nome);
 
       campi.forEach(campo => {
-        const valore = elemento[campo.nome];
+  if (campo.nome === 'nome') return;
 
-        if (!valore) return;
+  const valore = elemento[campo.nome];
 
-        const riga = document.createElement('p');
-        riga.textContent = campo.etichetta + ': ' + valore;
-        scheda.appendChild(riga);
+  if (!valore) return;
+
+       const riga = document.createElement('p');
+
+const etichetteTipologia = {
+  agente: 'Agente',
+  ufficio_commerciale: 'Ufficio commerciale',
+  assistenza: 'Assistenza tecnica',
+  altro: 'Altro'
+};
+
+const valoreVisualizzato =
+  campo.nome === 'tipologia'
+    ? (etichetteTipologia[valore] || valore)
+    : valore;
+
+riga.textContent =
+  campo.etichetta + ': ' + valoreVisualizzato;
+
+scheda.appendChild(riga);
       });
 
       const modifica = document.createElement('button');
-      modifica.type = 'button';
-      modifica.textContent = 'Modifica';
-      modifica.addEventListener('click', () => apriModulo(elemento));
+modifica.type = 'button';
+modifica.textContent = 'Modifica';
 
-      const elimina = document.createElement('button');
-      elimina.type = 'button';
-      elimina.textContent = 'Elimina';
-      elimina.style.marginLeft = '8px';
+Object.assign(modifica.style, {
+  background: '#286A96',
+  color: '#FFFFFF',
+  border: 'none',
+  padding: '10px 20px',
+  borderRadius: '7px',
+  cursor: 'pointer',
+  transition: 'background 0.2s ease'
+});
+
+modifica.addEventListener('mouseenter', () => {
+  modifica.style.background = '#173F60';
+});
+
+modifica.addEventListener('mouseleave', () => {
+  modifica.style.background = '#286A96';
+});
+
+modifica.addEventListener('click', () => apriModulo(elemento));
+
+const elimina = document.createElement('button');
+elimina.type = 'button';
+elimina.textContent = 'Elimina';
+
+Object.assign(elimina.style, {
+  background: '#F07824',
+  color: '#FFFFFF',
+  border: 'none',
+  padding: '10px 20px',
+  borderRadius: '7px',
+  cursor: 'pointer',
+  marginLeft: '12px',
+  transition: 'background 0.2s ease'
+});
+
+elimina.addEventListener('mouseenter', () => {
+  elimina.style.background = '#D65E15';
+});
+
+elimina.addEventListener('mouseleave', () => {
+  elimina.style.background = '#F07824';
+});
 
       elimina.addEventListener('click', async () => {
         if (!confirm('Vuoi eliminare questo referente?')) return;
