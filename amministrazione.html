@@ -3520,6 +3520,105 @@ document.getElementById('ccOperativaPeriodo')
   
 // FINE CONTATORE PROMEMORIA CONTROL CENTER
 
+// =========================================
+// CONTATORE ATTIVITA DA COMPLETARE
+// =========================================
+
+let ccAttivitaCompletareRichiesta = 0;
+
+async function loadAttivitaCompletareCount() {
+
+  const richiesta = ++ccAttivitaCompletareRichiesta;
+
+  const contatore = document.getElementById(
+    'ccAttivitaCompletareCount'
+  );
+
+  const selettore = document.getElementById(
+    'ccOperativaPeriodo'
+  );
+
+  if (!contatore || !selettore) return;
+
+  try {
+
+    const periodo = selettore.value;
+
+    const oggi = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Rome',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+
+    let query = supabase
+      .from('attivita_agenzia')
+      .select('id', {
+        count: 'exact',
+        head: true
+      })
+      .in('stato', [
+        'da_svolgere',
+        'in_lavorazione',
+        'in_attesa'
+      ]);
+
+    // FILTRO TEMPORALE
+
+    if (periodo !== 'tutte') {
+
+      const inizio = new Date();
+      inizio.setHours(0, 0, 0, 0);
+
+      if (periodo === '7') {
+
+        inizio.setDate(inizio.getDate() - 6);
+
+      } else if (periodo === '30') {
+
+        inizio.setDate(inizio.getDate() - 29);
+
+      } else if (periodo === 'anno') {
+
+        inizio.setMonth(0, 1);
+
+      }
+
+      query = query.or(
+        'data_scadenza.lte.' + oggi +
+        ',created_at.gte.' + inizio.toISOString()
+      );
+
+    }
+
+    const { count, error } = await query;
+
+    if (richiesta !== ccAttivitaCompletareRichiesta) return;
+
+    if (error) throw error;
+
+    contatore.textContent = count ?? '—';
+
+  } catch (error) {
+
+    if (richiesta !== ccAttivitaCompletareRichiesta) return;
+
+    console.error(
+      'Errore contatore attività da completare:',
+      error
+    );
+
+    contatore.textContent = '—';
+
+  }
+
+}
+  
+document.getElementById('ccOperativaPeriodo')
+  .addEventListener('change', loadAttivitaCompletareCount);
+  
+// FINE CONTATORE ATTIVITA DA COMPLETARE
+
   // CONTATORE DOCUMENTI CONTROL CENTER
 
 async function loadDocumentCount() {
@@ -7116,6 +7215,7 @@ async function updateRequest(id, newStatus) {
        await loadRecentActivity();
        await loadInfrastructure();
        await loadPromemoriaCount();
+       await loadAttivitaCompletareCount();
 }
     } catch (error) {
       console.error(error);
@@ -7151,6 +7251,7 @@ if (authorized) {
   await loadRecentActivity();
   await loadInfrastructure();
   await loadPromemoriaCount();
+  await loadAttivitaCompletareCount();
 }
   } catch (error) {
     console.error(error);
@@ -7173,10 +7274,11 @@ function openWorkspace(targetId) {
     );
   });
   
-    // AGGIORNAMENTO DATI CONTROL CENTER
+     // AGGIORNAMENTO DATI CONTROL CENTER
   if (targetId === 'pagina-control-center') {
     loadInfrastructure();
     loadPromemoriaCount();
+    loadAttivitaCompletareCount();
   }
   
   // Riporta la pagina all'inizio
