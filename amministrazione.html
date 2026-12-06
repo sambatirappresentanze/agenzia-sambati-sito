@@ -1781,7 +1781,7 @@ menu.style.gridTemplateColumns =
     view.appendChild(contenuto);
      
 // VISUALIZZAZIONE E MODIFICA CAMPI ANAGRAFICA
-function mostraCampi(elemento, campi) {
+function mostraCampi(elemento, campi, sezione = 'Anagrafica') {
   const tabella = document.createElement('div');
   tabella.style.display = 'grid';
   tabella.style.gridTemplateColumns =
@@ -1931,17 +1931,17 @@ azione.appendChild(annulla);
 azione.appendChild(messaggio);
   }
 
-  async function salvaModifiche() {
-    const ragioneSociale =
-      campiInput.ragione_sociale.value.trim();
+  if (campiInput.ragione_sociale) {
+  const ragioneSociale =
+    campiInput.ragione_sociale.value.trim();
 
-    if (!ragioneSociale) {
-      messaggio.textContent =
-        'La ragione sociale è obbligatoria.';
-      messaggio.style.color = '#B42318';
-      return;
-    }
-
+  if (!ragioneSociale) {
+    messaggio.textContent =
+      'La ragione sociale è obbligatoria.';
+    messaggio.style.color = '#B42318';
+    return;
+  }
+}
     const aggiornamenti = {};
     const modifiche = [];
 
@@ -1954,7 +1954,7 @@ azione.appendChild(messaggio);
 
         modifiche.push({
           azienda_id: elemento.id,
-          sezione: 'Anagrafica',
+          sezione: sezione,
           descrizione: etichettaCampo(campo),
           valore_precedente: String(vecchioValore),
           valore_nuovo: nuovoValore
@@ -2010,11 +2010,11 @@ azione.appendChild(messaggio);
       }
 
       mostraVisualizzazione();
-      messaggio.textContent = 'Anagrafica salvata correttamente.';
+     messaggio.textContent = sezione + ': dati salvati correttamente.';
       messaggio.style.color = '#16803C';
 
     } catch (error) {
-      console.error('Errore salvataggio anagrafica:', error);
+      console.error('Errore salvataggio ' + sezione + ':', error);
       messaggio.textContent =
         'Errore durante il salvataggio. I dati non sono stati confermati.';
       messaggio.style.color = '#B42318';
@@ -2698,82 +2698,82 @@ async function mostraStoricoModifiche() {
           break;
 
         case 'produzione':
-          titoloSezione('Produzione e capacità produttiva');
-          mostraCampi(azienda, [
-            'stabilimenti_produttivi',
-            'capacita_produttiva',
-            'tecnologie_produttive',
-            'lavorazioni_interne',
-            'lavorazioni_esternalizzate',
-            'personalizzazione_prodotti',
-            'tempi_medi_produzione',
-            'quantita_minime_ordine'
-          ]);
-          break;
+  titoloSezione('Produzione e capacità produttiva');
+  mostraCampi(azienda, [
+    'stabilimenti_produttivi',
+    'capacita_produttiva',
+    'tecnologie_produttive',
+    'lavorazioni_interne',
+    'lavorazioni_esternalizzate',
+    'personalizzazione_prodotti',
+    'tempi_medi_produzione',
+    'quantita_minime_ordine'
+  ], 'Produzione');
+  break;
 
-        case 'logistica':
-          titoloSezione('Distribuzione e logistica');
-          mostraCampi(azienda, [
-            'modalita_distribuzione',
-            'zone_distribuzione',
-            'tempi_consegna',
-            'modalita_spedizione',
-            'gestione_trasporti',
-            'disponibilita_magazzino',
-            'gestione_resi',
-            'referente_logistica'
-          ]);
-          break;
+       case 'logistica':
+  titoloSezione('Distribuzione e logistica');
+  mostraCampi(azienda, [
+    'modalita_distribuzione',
+    'zone_distribuzione',
+    'tempi_consegna',
+    'modalita_spedizione',
+    'gestione_trasporti',
+    'disponibilita_magazzino',
+    'gestione_resi',
+    'referente_logistica'
+  ], 'Logistica');
+  break;
 
-        case 'qualita':
-          titoloSezione('Qualità, certificazioni e garanzie');
-          mostraCampi(azienda, [
-            'certificazioni_qualita',
-            'certificazioni_ambientali',
-            'certificazioni_prodotto',
-            'conformita_normative',
-            'garanzie_prodotti',
-            'durata_garanzie',
-            'gestione_reclami',
-            'assistenza_post_vendita'
-          ]);
-          break;
+       case 'qualita':
+  titoloSezione('Qualità, certificazioni e garanzie');
+  mostraCampi(azienda, [
+    'certificazioni_qualita',
+    'certificazioni_ambientali',
+    'certificazioni_prodotto',
+    'conformita_normative',
+    'garanzie_prodotti',
+    'durata_garanzie',
+    'gestione_reclami',
+    'assistenza_post_vendita'
+  ], 'Qualità e garanzie');
+  break;
 
-        case 'rapporto':
-          titoloSezione('Rapporto commerciale con Agenzia Sambati');
-          mostraCampi(azienda, [
-            'data_inizio_rapporto',
-            'tipologia_rapporto',
-            'territorio_assegnato',
-            'prodotti_assegnati',
-            'obiettivi_commerciali',
-            'provvigioni',
-            'referenti_agenzia',
-            'scadenze_contrattuali',
-            'storico_incontri',
-            'accordi_particolari',
-            'frequenza_visite',
-            'ultimo_incontro',
-            'prossimo_incontro',
-            'verbali_incontri',
-            'attivita_commerciali',
-            'criticita_rapporto',
-            'opportunita_sviluppo'
-          ]);
-          break;
+       case 'rapporto':
+  titoloSezione('Rapporto commerciale con Agenzia Sambati');
+  mostraCampi(azienda, [
+    'data_inizio_rapporto',
+    'tipologia_rapporto',
+    'territorio_assegnato',
+    'prodotti_assegnati',
+    'obiettivi_commerciali',
+    'provvigioni',
+    'referenti_agenzia',
+    'scadenze_contrattuali',
+    'storico_incontri',
+    'accordi_particolari',
+    'frequenza_visite',
+    'ultimo_incontro',
+    'prossimo_incontro',
+    'verbali_incontri',
+    'attivita_commerciali',
+    'criticita_rapporto',
+    'opportunita_sviluppo'
+  ], 'Rapporto con Agenzia Sambati');
+  break;
 
         case 'territorio':
-          titoloSezione('Territorio e copertura commerciale');
-          mostraCampi(azienda, [
-            'regioni_coperte',
-            'province_coperte',
-            'zone_esclusive',
-            'zone_non_coperte',
-            'rete_vendita',
-            'distributori_rivenditori',
-            'potenziale_sviluppo'
-          ]);
-          break;
+  titoloSezione('Territorio e copertura commerciale');
+  mostraCampi(azienda, [
+    'regioni_coperte',
+    'province_coperte',
+    'zone_esclusive',
+    'zone_non_coperte',
+    'rete_vendita',
+    'distributori_rivenditori',
+    'potenziale_sviluppo'
+  ], 'Territorio');
+  break;
 
         case 'documentazione':
           titoloSezione('Archivio documentale');
