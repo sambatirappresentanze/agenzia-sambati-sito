@@ -1178,6 +1178,277 @@ header strong {
 
 /* FINE QUATTRO PANNELLI DI MONITORAGGIO */
 
+/* =========================================
+   MONITORAGGIO INFRASTRUTTURA
+   ========================================= */
+
+#pagina-control-center .cc-infrastructure-panel {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
+/* INTESTAZIONE */
+
+#pagina-control-center .cc-infrastructure-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 15px;
+  box-sizing: border-box;
+}
+
+#pagina-control-center .cc-infrastructure-header h2 {
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* PULSANTE AGGIORNA */
+
+#pagina-control-center .cc-infrastructure-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 12px;
+  background: #FFFFFF;
+  color: #173F60;
+  border: 1px solid #D9E7F0;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#pagina-control-center .cc-infrastructure-refresh .cc-icon {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  color: #173F60;
+}
+
+#pagina-control-center .cc-infrastructure-refresh:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* CORPO DEL PANNELLO */
+
+#pagina-control-center .cc-infrastructure-body {
+  padding: 20px 24px;
+}
+
+/* RIGHE DELLE RISORSE */
+
+#pagina-control-center .cc-resource-row {
+  padding: 14px 0 17px;
+  border-bottom: 1px solid #E5EDF3;
+}
+
+#pagina-control-center .cc-resource-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#pagina-control-center .cc-resource-header .cc-icon {
+  width: 23px;
+  height: 23px;
+  min-width: 23px;
+  color: #286A96;
+}
+
+#pagina-control-center .cc-resource-header span {
+  color: #173F60;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#pagina-control-center .cc-resource-percent {
+  margin-left: auto;
+  color: #F07824;
+  font-size: 24px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* BARRE DI UTILIZZO DELLE RISORSE */
+
+#pagina-control-center .cc-resource-track {
+  width: 100%;
+  height: 10px;
+  background: #E7EFF5;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#pagina-control-center .cc-resource-bar {
+  width: 0%;
+  height: 100%;
+  background: #286A96;
+  border-radius: 6px;
+  transition: width 0.4s ease,
+              background-color 0.3s ease;
+}
+
+/* COLORI DELLE SOGLIE */
+
+#pagina-control-center .cc-resource-bar.cc-warning {
+  background: #D4A017;
+}
+
+#pagina-control-center .cc-resource-bar.cc-prealarm {
+  background: #F07824;
+}
+
+#pagina-control-center .cc-resource-bar.cc-critical {
+  background: #D32F2F;
+}
+
+/* DETTAGLI UTILIZZO */
+
+#pagina-control-center .cc-resource-details {
+  margin-top: 7px;
+  color: #607789;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* SOGLIE DI AVVISO */
+
+#pagina-control-center .cc-infrastructure-alerts {
+  margin-top: 22px;
+}
+
+#pagina-control-center .cc-infrastructure-alerts-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  color: #173F60;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#pagina-control-center .cc-infrastructure-alerts-title .cc-icon {
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  color: #F07824;
+}
+
+#pagina-control-center .cc-threshold-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#pagina-control-center .cc-threshold-card {
+  background: #FFFFFF;
+  border: 1px solid #D9E7F0;
+  border-radius: 10px;
+  padding: 14px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+#pagina-control-center .cc-threshold-card strong {
+  font-size: 25px;
+  font-weight: 800;
+}
+
+#pagina-control-center .cc-threshold-card span {
+  color: #173F60;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#pagina-control-center .cc-threshold-warning strong {
+  color: #B88A12;
+}
+
+#pagina-control-center .cc-threshold-prealarm strong {
+  color: #F07824;
+}
+
+#pagina-control-center .cc-threshold-critical strong {
+  color: #D32F2F;
+}
+
+/* INFORMAZIONI GENERALI */
+
+#pagina-control-center .cc-infrastructure-info {
+  color: #607789;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 14px 0;
+}
+
+/* ULTIMO AGGIORNAMENTO */
+
+#pagina-control-center .cc-infrastructure-footer {
+  border-top: 1px solid #E5EDF3;
+  padding-top: 14px;
+  margin-top: 16px;
+  color: #607789;
+  font-size: 11px;
+  text-align: right;
+}
+
+#pagina-control-center #ccInfrastructureUpdated {
+  color: #173F60;
+  font-weight: 600;
+}
+
+/* ADATTAMENTO SMARTPHONE */
+
+@media (max-width: 600px) {
+
+  #pagina-control-center .cc-infrastructure-body {
+    padding: 15px;
+  }
+
+  #pagina-control-center .cc-infrastructure-header h2 {
+    font-size: 11px;
+  }
+
+  #pagina-control-center .cc-resource-header span {
+    font-size: 13px;
+  }
+
+  #pagina-control-center .cc-resource-percent {
+    font-size: 20px;
+  }
+
+  #pagina-control-center .cc-threshold-grid {
+    gap: 7px;
+  }
+
+  #pagina-control-center .cc-threshold-card strong {
+    font-size: 21px;
+  }
+
+  #pagina-control-center .cc-threshold-card span {
+    font-size: 10px;
+  }
+
+}
+
+/* FINE MONITORAGGIO INFRASTRUTTURA */
+
 /* FINE CONTROL CENTER */
 
 </style>
@@ -1765,6 +2036,233 @@ header strong {
 <!-- FINE MONITORAGGIO AREA COMMERCIALE -->
 
   </div>
+
+<!-- INIZIO MONITORAGGIO INFRASTRUTTURA -->
+
+<div class="cc-panel cc-infrastructure-panel">
+
+  <div class="cc-panel-header cc-infrastructure-header">
+
+    <h2>MONITORAGGIO INFRASTRUTTURA</h2>
+
+    <button type="button"
+            id="ccInfrastructureRefresh"
+            class="cc-infrastructure-refresh"
+            disabled>
+
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-history"></use>
+      </svg>
+
+      Aggiorna
+
+    </button>
+
+  </div>
+
+  <div class="cc-infrastructure-body">
+
+    <!-- DATABASE -->
+
+    <div class="cc-resource-row">
+
+      <div class="cc-resource-header">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <ellipse cx="12" cy="5" rx="8" ry="3"/>
+          <path d="M4 5v14c0 4 16 4 16 0V5"/>
+          <path d="M4 12c0 4 16 4 16 0"/>
+        </svg>
+
+        <span>Database</span>
+
+        <strong id="ccDatabasePercent"
+                class="cc-resource-percent">—</strong>
+
+      </div>
+
+      <div class="cc-resource-track">
+        <div id="ccDatabaseBar"
+             class="cc-resource-bar"></div>
+      </div>
+
+      <div id="ccDatabaseDetails"
+           class="cc-resource-details">
+        Dato non ancora disponibile
+      </div>
+
+    </div>
+
+    <!-- ARCHIVIO DOCUMENTALE -->
+
+    <div class="cc-resource-row">
+
+      <div class="cc-resource-header">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-folder"></use>
+        </svg>
+
+        <span>Archivio documentale</span>
+
+        <strong id="ccArchivioPercent"
+                class="cc-resource-percent">—</strong>
+
+      </div>
+
+      <div class="cc-resource-track">
+        <div id="ccArchivioBar"
+             class="cc-resource-bar"></div>
+      </div>
+
+      <div id="ccArchivioDetails"
+           class="cc-resource-details">
+        Dato non ancora disponibile
+      </div>
+
+    </div>
+
+    <!-- ALLEGATI CLIENTI -->
+
+    <div class="cc-resource-row">
+
+      <div class="cc-resource-header">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-document"></use>
+        </svg>
+
+        <span>Allegati clienti</span>
+
+        <strong id="ccAllegatiPercent"
+                class="cc-resource-percent">—</strong>
+
+      </div>
+
+      <div class="cc-resource-track">
+        <div id="ccAllegatiBar"
+             class="cc-resource-bar"></div>
+      </div>
+
+      <div id="ccAllegatiDetails"
+           class="cc-resource-details">
+        Modulo non ancora operativo
+      </div>
+
+    </div>
+
+    <!-- TRAFFICO DATI MENSILE -->
+
+    <div class="cc-resource-row">
+
+      <div class="cc-resource-header">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <path d="M2 12h5l4-8 4 16 3-8h4"/>
+        </svg>
+
+        <span>Traffico dati mensile</span>
+
+        <strong id="ccTrafficoPercent"
+                class="cc-resource-percent">—</strong>
+
+      </div>
+
+      <div class="cc-resource-track">
+        <div id="ccTrafficoBar"
+             class="cc-resource-bar"></div>
+      </div>
+
+      <div id="ccTrafficoDetails"
+           class="cc-resource-details">
+        Dato non ancora disponibile
+      </div>
+
+    </div>
+
+    <!-- BUDGET MENSILE IA -->
+
+    <div class="cc-resource-row">
+
+      <div class="cc-resource-header">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-ai"></use>
+        </svg>
+
+        <span>Budget mensile IA</span>
+
+        <strong id="ccBudgetIAPercent"
+                class="cc-resource-percent">—</strong>
+
+      </div>
+
+      <div class="cc-resource-track">
+        <div id="ccBudgetIABar"
+             class="cc-resource-bar"></div>
+      </div>
+
+      <div id="ccBudgetIADetails"
+           class="cc-resource-details">
+        Moduli IA non ancora operativi
+      </div>
+
+    </div>
+
+    <!-- SOGLIE DI AVVISO -->
+
+    <div class="cc-infrastructure-alerts">
+
+      <div class="cc-infrastructure-alerts-title">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-bell"></use>
+        </svg>
+
+        <span>SOGLIE DI AVVISO</span>
+
+      </div>
+
+      <div class="cc-threshold-grid">
+
+        <div class="cc-threshold-card cc-threshold-warning">
+          <strong>70%</strong>
+          <span>Attenzione</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-prealarm">
+          <strong>85%</strong>
+          <span>Preallarme</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-critical">
+          <strong>95%</strong>
+          <span>Critico</span>
+        </div>
+
+      </div>
+
+      <p class="cc-infrastructure-info">
+        Monitoraggio delle risorse e avvisi al raggiungimento
+        delle soglie configurate.
+      </p>
+
+    </div>
+
+    <!-- ULTIMO AGGIORNAMENTO -->
+
+    <div class="cc-infrastructure-footer">
+
+      Ultimo aggiornamento:
+      <span id="ccInfrastructureUpdated">—</span>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FINE MONITORAGGIO INFRASTRUTTURA -->
 
 </div>
 
@@ -2728,6 +3226,208 @@ async function loadRecentActivity() {
 
 document.getElementById('ccAttivitaPeriodo')
   .addEventListener('change', loadRecentActivity);
+
+// =========================================
+// MONITORAGGIO INFRASTRUTTURA CONTROL CENTER
+// =========================================
+
+// CAPACITA DI RIFERIMENTO PIANO GRATUITO
+
+const ccDatabaseLimit = 500000000;
+const ccStorageLimit = 1000000000;
+
+// FORMATTAZIONE DELLO SPAZIO UTILIZZATO
+
+function ccFormatBytes(bytes) {
+
+  if (bytes === 0) return '0 MB';
+
+  if (bytes < 1000000) {
+    return (bytes / 1000).toLocaleString('it-IT', {
+      maximumFractionDigits: 1
+    }) + ' KB';
+  }
+
+  return (bytes / 1000000).toLocaleString('it-IT', {
+    maximumFractionDigits: 1
+  }) + ' MB';
+
+}
+
+// CLASSIFICAZIONE DELLE SOGLIE
+
+function ccResourceStatus(percentuale) {
+
+  if (percentuale >= 95) return 'Critico';
+  if (percentuale >= 85) return 'Preallarme';
+  if (percentuale >= 70) return 'Attenzione';
+
+  return 'Regolare';
+
+}
+
+// AGGIORNAMENTO GRAFICO DELLE RISORSE
+
+function ccUpdateResource(
+  risorsa,
+  utilizzato,
+  limite,
+  informazioni = ''
+) {
+
+  const percentuale = utilizzato / limite * 100;
+
+  const valore =
+    document.getElementById('cc' + risorsa + 'Percent');
+
+  const barra =
+    document.getElementById('cc' + risorsa + 'Bar');
+
+  const dettagli =
+    document.getElementById('cc' + risorsa + 'Details');
+
+  valore.textContent =
+    percentuale.toLocaleString('it-IT', {
+      maximumFractionDigits: 1
+    }) + '%';
+
+  barra.style.width =
+    Math.min(percentuale, 100) + '%';
+
+  barra.classList.remove(
+    'cc-warning',
+    'cc-prealarm',
+    'cc-critical'
+  );
+
+  if (percentuale >= 95) {
+
+    barra.classList.add('cc-critical');
+
+  } else if (percentuale >= 85) {
+
+    barra.classList.add('cc-prealarm');
+
+  } else if (percentuale >= 70) {
+
+    barra.classList.add('cc-warning');
+
+  }
+
+  dettagli.textContent =
+    ccFormatBytes(utilizzato) + ' utilizzati / ' +
+    ccFormatBytes(limite) + ' di riferimento' +
+    ' · ' + ccResourceStatus(percentuale) +
+    (informazioni ? ' · ' + informazioni : '');
+
+}
+
+// CARICAMENTO DATI INFRASTRUTTURA
+
+async function loadInfrastructure() {
+
+  const pulsante =
+    document.getElementById('ccInfrastructureRefresh');
+
+  const aggiornamento =
+    document.getElementById('ccInfrastructureUpdated');
+
+  if (!pulsante || !aggiornamento) return;
+
+  pulsante.disabled = true;
+
+  try {
+
+    const { data, error } = await supabase.rpc(
+      'cc_risorse_infrastruttura'
+    );
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error('Dati infrastruttura non disponibili');
+    }
+
+    // DATABASE
+
+    ccUpdateResource(
+      'Database',
+      Number(data.database_bytes),
+      ccDatabaseLimit
+    );
+
+    // ARCHIVIO DOCUMENTALE E STORAGE CONDIVISO
+
+    const storageTotale = Number(data.storage_bytes);
+
+    const storagePercentuale =
+      storageTotale / ccStorageLimit * 100;
+
+    ccUpdateResource(
+      'Archivio',
+      Number(data.archivio_bytes),
+      ccStorageLimit,
+      data.archivio_file + ' file archiviati' +
+      ' · Storage complessivo: ' +
+      storagePercentuale.toLocaleString('it-IT', {
+        maximumFractionDigits: 1
+      }) + '%' +
+      ' (' + ccResourceStatus(storagePercentuale) + ')'
+    );
+
+    // DATA E ORA DELL'ULTIMO AGGIORNAMENTO
+
+    aggiornamento.textContent =
+      new Date(data.rilevato_il).toLocaleString('it-IT', {
+        timeZone: 'Europe/Rome'
+      });
+
+  } catch (error) {
+
+    console.error(
+      'Errore monitoraggio infrastruttura:',
+      error
+    );
+
+    ['Database', 'Archivio'].forEach(risorsa => {
+
+      document.getElementById(
+        'cc' + risorsa + 'Percent'
+      ).textContent = '—';
+
+      const barra = document.getElementById(
+        'cc' + risorsa + 'Bar'
+      );
+
+      barra.style.width = '0%';
+
+      barra.classList.remove(
+        'cc-warning',
+        'cc-prealarm',
+        'cc-critical'
+      );
+
+      document.getElementById(
+        'cc' + risorsa + 'Details'
+      ).textContent = 'Dato non disponibile';
+
+    });
+
+    aggiornamento.textContent =
+      'Rilevazione non riuscita';
+
+  } finally {
+
+    pulsante.disabled = false;
+
+  }
+
+}
+  
+document.getElementById('ccInfrastructureRefresh')
+  .addEventListener('click', loadInfrastructure);
+  
+// FINE MONITORAGGIO INFRASTRUTTURA
 
   // CONTATORE DOCUMENTI CONTROL CENTER
 
@@ -6078,6 +6778,7 @@ async function updateRequest(id, newStatus) {
   await loadMandanti();
   await loadDocumentCount();
        await loadRecentActivity();
+       await loadInfrastructure();
 }
     } catch (error) {
       console.error(error);
@@ -6111,6 +6812,7 @@ if (authorized) {
   await loadMandanti();
   await loadDocumentCount();
   await loadRecentActivity();
+  await loadInfrastructure();
 }
   } catch (error) {
     console.error(error);
@@ -6132,7 +6834,12 @@ function openWorkspace(targetId) {
       link.getAttribute('href') === '#' + targetId
     );
   });
-
+  
+  // AGGIORNAMENTO MONITORAGGIO INFRASTRUTTURA
+  if (targetId === 'pagina-control-center') {
+    loadInfrastructure();
+  }
+  
   // Riporta la pagina all'inizio
   window.scrollTo({
     top: 0,
