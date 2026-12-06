@@ -2588,6 +2588,603 @@ async function mostraStoricoModifiche() {
   await caricaStorico();
 }
 
+function mostraCondizioni() {
+
+  const tipologie = [
+    'Scontistica commerciale',
+    'Condizioni di pagamento',
+    'Premi di fatturato',
+    'Incentivi commerciali',
+    'Condizioni di trasporto',
+    'Promozioni riservate',
+    'Accordi particolari',
+    'Condizioni di fornitura',
+    'Esclusività commerciale',
+    'Altro'
+  ];
+
+  const campi = [
+    { nome: 'tipo_condizione', etichetta: 'Tipologia condizione', tipo: 'select' },
+    { nome: 'titolo_accordo', etichetta: 'Titolo accordo', tipo: 'text' },
+    { nome: 'descrizione', etichetta: 'Descrizione', tipo: 'textarea' },
+    { nome: 'percentuale_sconto', etichetta: 'Percentuale di sconto (%)', tipo: 'number' },
+    { nome: 'condizioni_pagamento', etichetta: 'Condizioni di pagamento', tipo: 'text' },
+    { nome: 'valore_economico', etichetta: 'Importo o valore economico', tipo: 'text' },
+    { nome: 'prodotti_interessati', etichetta: 'Prodotti interessati', tipo: 'textarea' },
+    { nome: 'data_validita_dal', etichetta: 'Validità dal', tipo: 'date' },
+    { nome: 'data_validita_al', etichetta: 'Validità al', tipo: 'date' },
+    { nome: 'note', etichetta: 'Note riservate', tipo: 'textarea' }
+  ];
+
+  const area = document.createElement('div');
+  contenuto.appendChild(area);
+
+  function creaBottone(testo, colore) {
+    const bottone = document.createElement('button');
+    bottone.type = 'button';
+    bottone.textContent = testo;
+
+    Object.assign(bottone.style, {
+      background: colore,
+      color: '#FFFFFF',
+      border: 'none',
+      padding: '12px 20px',
+      borderRadius: '7px',
+      cursor: 'pointer',
+      marginRight: '10px',
+      marginBottom: '8px'
+    });
+
+    return bottone;
+  }
+
+  const aggiungi = creaBottone(
+    '+ Aggiungi condizione',
+    '#286A96'
+  );
+
+  const messaggio = document.createElement('p');
+  messaggio.setAttribute('role', 'status');
+
+  const modulo = document.createElement('form');
+
+  Object.assign(modulo.style, {
+    display: 'none',
+    background: '#F4F7FA',
+    padding: '20px',
+    borderRadius: '10px',
+    marginBottom: '20px'
+  });
+
+  const titoloModulo = document.createElement('h3');
+  titoloModulo.style.color = '#173F60';
+  modulo.appendChild(titoloModulo);
+
+  const gruppoCampi = document.createElement('fieldset');
+  gruppoCampi.style.border = 'none';
+  gruppoCampi.style.padding = '0';
+  gruppoCampi.style.margin = '0';
+  gruppoCampi.style.minWidth = '0';
+
+  modulo.appendChild(gruppoCampi);
+
+  const elenco = document.createElement('div');
+  const campiInput = {};
+
+  campi.forEach(campo => {
+
+    const etichetta = document.createElement('label');
+    etichetta.textContent = campo.etichetta;
+
+    etichetta.style.color = '#173F60';
+    etichetta.style.fontWeight = '600';
+
+    const input = document.createElement(
+      campo.tipo === 'select'
+        ? 'select'
+        : campo.tipo === 'textarea'
+          ? 'textarea'
+          : 'input'
+    );
+
+    input.id = 'condizione_' + campo.nome;
+    etichetta.htmlFor = input.id;
+
+    if (campo.tipo === 'select') {
+
+      const vuoto = document.createElement('option');
+      vuoto.value = '';
+      vuoto.textContent = 'Seleziona tipologia';
+      input.appendChild(vuoto);
+
+      tipologie.forEach(tipologia => {
+        const option = document.createElement('option');
+        option.value = tipologia;
+        option.textContent = tipologia;
+        input.appendChild(option);
+      });
+
+      input.required = true;
+
+    } else if (campo.tipo === 'textarea') {
+
+      input.rows = 3;
+
+    } else {
+
+      input.type = campo.tipo;
+
+    }
+
+    if (campo.tipo === 'number') {
+      input.min = '0';
+      input.max = '100';
+      input.step = 'any';
+    }
+
+    Object.assign(input.style, {
+      width: '100%',
+      minHeight: '44px',
+      padding: '10px',
+      boxSizing: 'border-box',
+      border: '1px solid #D9E7F0',
+      borderRadius: '7px',
+      background: '#FFFFFF',
+      color: '#173F60',
+      fontSize: '15px',
+      marginBottom: '10px'
+    });
+
+    campiInput[campo.nome] = input;
+
+    gruppoCampi.appendChild(etichetta);
+    gruppoCampi.appendChild(input);
+
+  });
+
+  const salva = creaBottone('Salva', '#286A96');
+  salva.type = 'submit';
+
+  const annulla = creaBottone('Annulla', '#E8EDF2');
+  annulla.style.color = '#173F60';
+
+  gruppoCampi.appendChild(salva);
+  gruppoCampi.appendChild(annulla);
+
+  function mostraMessaggio(testo, errore = false) {
+    messaggio.textContent = testo;
+    messaggio.style.color = errore
+      ? '#B42318'
+      : '#173F60';
+  }
+
+  function calcolaStato(elemento) {
+
+    const oggi = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Rome',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+
+    if (
+      elemento.data_validita_al &&
+      elemento.data_validita_al < oggi
+    ) {
+      return {
+        testo: 'Scaduta',
+        colore: '#B42318'
+      };
+    }
+
+    if (
+      elemento.data_validita_dal &&
+      elemento.data_validita_dal > oggi
+    ) {
+      return {
+        testo: 'Non ancora valida',
+        colore: '#637D90'
+      };
+    }
+
+    if (elemento.data_validita_al) {
+
+      const giorni = Math.round(
+        (
+          Date.parse(elemento.data_validita_al) -
+          Date.parse(oggi)
+        ) / 86400000
+      );
+
+      if (giorni <= 30) {
+        return {
+          testo: 'In scadenza',
+          colore: '#F07824'
+        };
+      }
+    }
+
+    return {
+      testo: 'Attiva',
+      colore: '#16834B'
+    };
+  }
+
+  function formattaData(valore) {
+    if (!valore) return '';
+
+    return valore.split('-').reverse().join('/');
+  }
+
+  function apriModulo(elemento = null) {
+
+    modulo.reset();
+
+    titoloModulo.textContent = elemento
+      ? 'Modifica condizione commerciale'
+      : 'Nuova condizione commerciale';
+
+    campi.forEach(campo => {
+
+      const input = campiInput[campo.nome];
+      const valore = elemento?.[campo.nome] ?? '';
+
+      if (
+        campo.tipo === 'select' &&
+        valore &&
+        !Array.from(input.options).some(
+          option => option.value === valore
+        )
+      ) {
+        const option = document.createElement('option');
+        option.value = valore;
+        option.textContent = valore;
+        input.appendChild(option);
+      }
+
+      input.value = valore;
+
+    });
+
+    modulo.dataset.id = elemento?.id || '';
+
+    mostraMessaggio('');
+
+    modulo.style.display = 'block';
+    aggiungi.style.display = 'none';
+    elenco.style.display = 'none';
+
+  }
+
+  function chiudiModulo() {
+
+    modulo.style.display = 'none';
+    aggiungi.style.display = 'inline-block';
+    elenco.style.display = 'block';
+
+    modulo.reset();
+    modulo.dataset.id = '';
+
+  }
+
+  function aggiornaElenco() {
+
+    elenco.innerHTML = '';
+
+    if (condizioni.length === 0) {
+
+      const vuoto = document.createElement('p');
+      vuoto.textContent =
+        'Nessuna condizione commerciale inserita.';
+
+      elenco.appendChild(vuoto);
+      return;
+    }
+
+    condizioni.forEach(elemento => {
+
+      const scheda = document.createElement('div');
+
+      Object.assign(scheda.style, {
+        background: '#F4F7FA',
+        padding: '18px',
+        borderRadius: '10px',
+        marginBottom: '14px'
+      });
+
+      const titolo = document.createElement('h4');
+
+      titolo.textContent =
+        elemento.titolo_accordo ||
+        elemento.tipo_condizione;
+
+      titolo.style.color = '#173F60';
+
+      scheda.appendChild(titolo);
+
+      const stato = calcolaStato(elemento);
+
+      const statoTesto = document.createElement('p');
+      statoTesto.textContent = 'Stato: ' + stato.testo;
+      statoTesto.style.color = stato.colore;
+      statoTesto.style.fontWeight = '700';
+
+      scheda.appendChild(statoTesto);
+
+      campi.forEach(campo => {
+
+        if (campo.nome === 'titolo_accordo') return;
+
+        let valore = elemento[campo.nome];
+
+        if (
+          valore === null ||
+          valore === undefined ||
+          valore === ''
+        ) return;
+
+        if (campo.tipo === 'date') {
+          valore = formattaData(valore);
+        }
+
+        if (campo.nome === 'percentuale_sconto') {
+          valore = valore + '%';
+        }
+
+        const riga = document.createElement('p');
+
+        riga.textContent =
+          campo.etichetta + ': ' + valore;
+
+        riga.style.whiteSpace = 'pre-wrap';
+        riga.style.overflowWrap = 'anywhere';
+
+        scheda.appendChild(riga);
+
+      });
+
+      const modifica = creaBottone(
+        'Modifica',
+        '#286A96'
+      );
+
+      modifica.addEventListener('click', () => {
+        apriModulo(elemento);
+      });
+
+      const elimina = creaBottone(
+        'Elimina',
+        '#F07824'
+      );
+
+      elimina.addEventListener('click', async () => {
+
+        if (!confirm(
+          'Vuoi eliminare questa condizione commerciale?'
+        )) return;
+
+        aggiungi.disabled = true;
+
+        elenco.querySelectorAll('button').forEach(
+          bottone => bottone.disabled = true
+        );
+
+        try {
+
+          const { error } = await supabase
+            .from('mandanti_condizioni')
+            .delete()
+            .eq('id', elemento.id)
+            .eq('azienda_id', aziendaId)
+            .select('id')
+            .single();
+
+          if (error) throw error;
+
+          const indice = condizioni.findIndex(
+            condizione => condizione.id === elemento.id
+          );
+
+          if (indice !== -1) {
+            condizioni.splice(indice, 1);
+          }
+
+          aggiornaElenco();
+
+          mostraMessaggio(
+            'Condizione eliminata correttamente.'
+          );
+
+        } catch (error) {
+
+          console.error(
+            'Errore eliminazione condizione:',
+            error
+          );
+
+          mostraMessaggio(
+            'Non è stato possibile eliminare la condizione.',
+            true
+          );
+
+        } finally {
+
+          aggiungi.disabled = false;
+
+          elenco.querySelectorAll('button').forEach(
+            bottone => bottone.disabled = false
+          );
+
+        }
+
+      });
+
+      scheda.appendChild(modifica);
+      scheda.appendChild(elimina);
+
+      elenco.appendChild(scheda);
+
+    });
+
+  }
+
+  aggiungi.addEventListener('click', () => {
+    apriModulo();
+  });
+
+  annulla.addEventListener('click', () => {
+    chiudiModulo();
+    mostraMessaggio('');
+  });
+
+  modulo.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const dati = {
+      azienda_id: aziendaId
+    };
+
+    campi.forEach(campo => {
+
+      const valore =
+        campiInput[campo.nome].value.trim();
+
+      dati[campo.nome] =
+        valore === '' ? null : valore;
+
+    });
+
+    if (!dati.tipo_condizione) {
+
+      mostraMessaggio(
+        'Seleziona una tipologia di condizione.',
+        true
+      );
+
+      return;
+    }
+
+    if (dati.percentuale_sconto !== null) {
+
+      dati.percentuale_sconto =
+        Number(dati.percentuale_sconto);
+
+      if (
+        !Number.isFinite(dati.percentuale_sconto) ||
+        dati.percentuale_sconto < 0 ||
+        dati.percentuale_sconto > 100
+      ) {
+
+        mostraMessaggio(
+          'La percentuale deve essere compresa tra 0 e 100.',
+          true
+        );
+
+        return;
+      }
+    }
+
+    if (
+      dati.data_validita_dal &&
+      dati.data_validita_al &&
+      dati.data_validita_al < dati.data_validita_dal
+    ) {
+
+      mostraMessaggio(
+        'La data di fine validità non può precedere quella iniziale.',
+        true
+      );
+
+      return;
+    }
+
+    gruppoCampi.disabled = true;
+    salva.textContent = 'Salvataggio...';
+
+    try {
+
+      const id = modulo.dataset.id;
+
+      let risultato;
+
+      if (id) {
+
+        risultato = await supabase
+          .from('mandanti_condizioni')
+          .update(dati)
+          .eq('id', id)
+          .eq('azienda_id', aziendaId)
+          .select()
+          .single();
+
+      } else {
+
+        risultato = await supabase
+          .from('mandanti_condizioni')
+          .insert(dati)
+          .select()
+          .single();
+
+      }
+
+      if (risultato.error) {
+        throw risultato.error;
+      }
+
+      if (id) {
+
+        const indice = condizioni.findIndex(
+          condizione => condizione.id === id
+        );
+
+        if (indice !== -1) {
+          condizioni[indice] = risultato.data;
+        }
+
+      } else {
+
+        condizioni.push(risultato.data);
+
+      }
+
+      chiudiModulo();
+      aggiornaElenco();
+
+      mostraMessaggio(
+        'Condizione salvata correttamente.'
+      );
+
+    } catch (error) {
+
+      console.error(
+        'Errore salvataggio condizione:',
+        error
+      );
+
+      mostraMessaggio(
+        'Errore durante il salvataggio della condizione.',
+        true
+      );
+
+    } finally {
+
+      gruppoCampi.disabled = false;
+      salva.textContent = 'Salva';
+
+    }
+
+  });
+
+  area.appendChild(aggiungi);
+  area.appendChild(messaggio);
+  area.appendChild(modulo);
+  area.appendChild(elenco);
+
+  aggiornaElenco();
+
+}
+
     function mostraElenco(dati, campi) {
       if (!dati.length) {
         const vuoto = document.createElement('p');
@@ -2787,12 +3384,9 @@ async function mostraStoricoModifiche() {
           break;
 
         case 'condizioni':
-          titoloSezione('Condizioni riservate all’agenzia');
-          mostraElenco(condizioni, [
-            'tipo_condizione', 'descrizione',
-            'data_validita_dal', 'data_validita_al', 'note'
-          ]);
-          break;
+  titoloSezione('Condizioni riservate all’agenzia');
+  mostraCondizioni();
+  break;
 
         case 'note':
           titoloSezione('Note interne');
