@@ -3185,6 +3185,703 @@ function mostraCondizioni() {
 
 }
 
+function mostraNoteInterne() {
+
+  const categorie = {
+    informazioni_generali: 'Informazioni generali',
+    informazioni_commerciali: 'Informazioni commerciali',
+    informazioni_tecniche: 'Informazioni tecniche',
+    strategie_commerciali: 'Strategie commerciali',
+    opportunita_sviluppo: 'Opportunità di sviluppo',
+    criticita: 'Criticità',
+    concorrenza: 'Informazioni sulla concorrenza',
+    incontri_riunioni: 'Incontri e riunioni',
+    attivita_da_svolgere: 'Attività da svolgere',
+    altro: 'Altro'
+  };
+
+  const priorita = {
+    bassa: 'Bassa',
+    normale: 'Normale',
+    alta: 'Alta',
+    urgente: 'Urgente'
+  };
+
+  const coloriPriorita = {
+    bassa: '#637D90',
+    normale: '#286A96',
+    alta: '#F07824',
+    urgente: '#B42318'
+  };
+
+  const area = document.createElement('div');
+  contenuto.appendChild(area);
+
+  function creaBottone(testo, colore) {
+    const bottone = document.createElement('button');
+    bottone.type = 'button';
+    bottone.textContent = testo;
+
+    Object.assign(bottone.style, {
+      background: colore,
+      color: '#FFFFFF',
+      border: 'none',
+      padding: '12px 20px',
+      borderRadius: '7px',
+      cursor: 'pointer',
+      marginRight: '10px',
+      marginBottom: '8px'
+    });
+
+    return bottone;
+  }
+
+  function stileCampo(input) {
+
+    Object.assign(input.style, {
+      width: '100%',
+      minHeight: '44px',
+      padding: '10px',
+      boxSizing: 'border-box',
+      border: '1px solid #D9E7F0',
+      borderRadius: '7px',
+      background: '#FFFFFF',
+      color: '#173F60',
+      fontSize: '15px',
+      marginBottom: '10px'
+    });
+
+  }
+
+  function creaSelect(opzioni, testoVuoto) {
+
+    const select = document.createElement('select');
+
+    if (testoVuoto !== null) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = testoVuoto;
+      select.appendChild(option);
+    }
+
+    Object.entries(opzioni).forEach(([valore, testo]) => {
+
+      const option = document.createElement('option');
+      option.value = valore;
+      option.textContent = testo;
+      select.appendChild(option);
+
+    });
+
+    stileCampo(select);
+
+    return select;
+
+  }
+
+  const aggiungi = creaBottone(
+    '+ Aggiungi nota',
+    '#286A96'
+  );
+
+  const messaggio = document.createElement('p');
+  messaggio.setAttribute('role', 'status');
+
+  function mostraMessaggio(testo, errore = false) {
+
+    messaggio.textContent = testo;
+
+    messaggio.style.color = errore
+      ? '#B42318'
+      : '#173F60';
+
+  }
+
+  // RICERCA E FILTRI
+
+  const filtri = document.createElement('div');
+
+  Object.assign(filtri.style, {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+    gap: '12px',
+    marginTop: '15px',
+    marginBottom: '18px'
+  });
+
+  const ricerca = document.createElement('input');
+  ricerca.type = 'search';
+  ricerca.placeholder = 'Cerca nelle note...';
+  ricerca.setAttribute('aria-label', 'Cerca nelle note');
+  stileCampo(ricerca);
+
+  const filtroCategoria = creaSelect(
+    categorie,
+    'Tutte le categorie'
+  );
+
+  filtroCategoria.setAttribute(
+    'aria-label',
+    'Filtra per categoria'
+  );
+
+  const filtroPriorita = creaSelect(
+    priorita,
+    'Tutte le priorità'
+  );
+
+  filtroPriorita.setAttribute(
+    'aria-label',
+    'Filtra per priorità'
+  );
+
+  filtri.appendChild(ricerca);
+  filtri.appendChild(filtroCategoria);
+  filtri.appendChild(filtroPriorita);
+
+  // MODULO INSERIMENTO E MODIFICA
+
+  const modulo = document.createElement('form');
+
+  Object.assign(modulo.style, {
+    display: 'none',
+    background: '#F4F7FA',
+    padding: '20px',
+    borderRadius: '10px',
+    marginBottom: '20px'
+  });
+
+  const titoloModulo = document.createElement('h3');
+  titoloModulo.style.color = '#173F60';
+  modulo.appendChild(titoloModulo);
+
+  const gruppoCampi = document.createElement('fieldset');
+
+  Object.assign(gruppoCampi.style, {
+    border: 'none',
+    padding: '0',
+    margin: '0',
+    minWidth: '0'
+  });
+
+  modulo.appendChild(gruppoCampi);
+
+  function aggiungiCampo(etichetta, input, id) {
+
+    const label = document.createElement('label');
+    label.textContent = etichetta;
+    label.htmlFor = id;
+
+    input.id = id;
+
+    label.style.color = '#173F60';
+    label.style.fontWeight = '600';
+
+    stileCampo(input);
+
+    gruppoCampi.appendChild(label);
+    gruppoCampi.appendChild(input);
+
+  }
+
+  const inputTitolo = document.createElement('input');
+  inputTitolo.type = 'text';
+
+  aggiungiCampo(
+    'Titolo',
+    inputTitolo,
+    'nota_titolo'
+  );
+
+  const inputCategoria = creaSelect(
+    categorie,
+    'Seleziona categoria'
+  );
+
+  aggiungiCampo(
+    'Categoria',
+    inputCategoria,
+    'nota_categoria'
+  );
+
+  const inputPriorita = creaSelect(
+    priorita,
+    null
+  );
+
+  inputPriorita.value = 'normale';
+
+  aggiungiCampo(
+    'Priorità',
+    inputPriorita,
+    'nota_priorita'
+  );
+
+  const inputContenuto = document.createElement('textarea');
+  inputContenuto.rows = 7;
+  inputContenuto.required = true;
+
+  aggiungiCampo(
+    'Contenuto della nota *',
+    inputContenuto,
+    'nota_contenuto'
+  );
+
+  const inputPromemoria = document.createElement('input');
+  inputPromemoria.type = 'date';
+
+  aggiungiCampo(
+    'Data promemoria',
+    inputPromemoria,
+    'nota_promemoria'
+  );
+
+  const salva = creaBottone('Salva', '#286A96');
+  salva.type = 'submit';
+
+  const annulla = creaBottone('Annulla', '#E8EDF2');
+  annulla.style.color = '#173F60';
+
+  gruppoCampi.appendChild(salva);
+  gruppoCampi.appendChild(annulla);
+
+  const elenco = document.createElement('div');
+
+  function formattaDataOra(valore) {
+
+    if (!valore) return 'Non disponibile';
+
+    return new Date(valore).toLocaleString('it-IT', {
+      timeZone: 'Europe/Rome'
+    });
+
+  }
+
+  function formattaData(valore) {
+
+    if (!valore) return '';
+
+    return valore.split('-').reverse().join('/');
+
+  }
+
+  function apriModulo(elemento = null) {
+
+    modulo.reset();
+
+    titoloModulo.textContent = elemento
+      ? 'Modifica nota interna'
+      : 'Nuova nota interna';
+
+    inputTitolo.value = elemento?.titolo ?? '';
+    inputCategoria.value = elemento?.categoria ?? '';
+    inputPriorita.value = elemento?.priorita || 'normale';
+    inputContenuto.value = elemento?.contenuto ?? '';
+    inputPromemoria.value = elemento?.data_promemoria ?? '';
+
+    modulo.dataset.id = elemento?.id || '';
+
+    mostraMessaggio('');
+
+    modulo.style.display = 'block';
+    aggiungi.style.display = 'none';
+    filtri.style.display = 'none';
+    elenco.style.display = 'none';
+
+  }
+
+  function chiudiModulo() {
+
+    modulo.style.display = 'none';
+    aggiungi.style.display = 'inline-block';
+    filtri.style.display = 'grid';
+    elenco.style.display = 'block';
+
+    modulo.reset();
+    modulo.dataset.id = '';
+
+  }
+
+  // VISUALIZZAZIONE DELLE NOTE
+
+  function aggiornaElenco() {
+
+    elenco.innerHTML = '';
+
+    const testoRicerca =
+      ricerca.value.trim().toLocaleLowerCase('it-IT');
+
+    const noteFiltrate = note.filter(elemento => {
+
+      const testo = [
+        elemento.titolo,
+        elemento.contenuto,
+        categorie[elemento.categoria]
+      ].filter(Boolean).join(' ').toLocaleLowerCase('it-IT');
+
+      const corrispondeRicerca =
+        !testoRicerca || testo.includes(testoRicerca);
+
+      const corrispondeCategoria =
+        !filtroCategoria.value ||
+        elemento.categoria === filtroCategoria.value;
+
+      const corrispondePriorita =
+        !filtroPriorita.value ||
+        (elemento.priorita || 'normale') === filtroPriorita.value;
+
+      return corrispondeRicerca &&
+        corrispondeCategoria &&
+        corrispondePriorita;
+
+    });
+
+    noteFiltrate.sort((a, b) =>
+      new Date(b.updated_at || b.created_at) -
+      new Date(a.updated_at || a.created_at)
+    );
+
+    if (noteFiltrate.length === 0) {
+
+      const vuoto = document.createElement('p');
+
+      vuoto.textContent = note.length === 0
+        ? 'Nessuna nota interna inserita.'
+        : 'Nessuna nota corrispondente alla ricerca.';
+
+      elenco.appendChild(vuoto);
+
+      return;
+
+    }
+
+    noteFiltrate.forEach(elemento => {
+
+      const scheda = document.createElement('div');
+
+      const livello = elemento.priorita || 'normale';
+
+      Object.assign(scheda.style, {
+        background: '#F4F7FA',
+        padding: '18px',
+        borderRadius: '10px',
+        marginBottom: '14px',
+        borderLeft: '4px solid ' +
+          (coloriPriorita[livello] || '#286A96')
+      });
+
+      const titolo = document.createElement('h4');
+
+      titolo.textContent =
+        elemento.titolo || 'Nota senza titolo';
+
+      titolo.style.color = '#173F60';
+      titolo.style.overflowWrap = 'anywhere';
+
+      scheda.appendChild(titolo);
+
+      function aggiungiRiga(testo, colore = '#173F60') {
+
+        const riga = document.createElement('p');
+
+        riga.textContent = testo;
+        riga.style.color = colore;
+        riga.style.overflowWrap = 'anywhere';
+
+        scheda.appendChild(riga);
+
+        return riga;
+
+      }
+
+      aggiungiRiga(
+        'Priorità: ' + (priorita[livello] || livello),
+        coloriPriorita[livello] || '#286A96'
+      ).style.fontWeight = '700';
+
+      if (elemento.categoria) {
+
+        aggiungiRiga(
+          'Categoria: ' +
+          (categorie[elemento.categoria] || elemento.categoria)
+        );
+
+      }
+
+      const testoNota = document.createElement('div');
+      testoNota.textContent = elemento.contenuto;
+
+      Object.assign(testoNota.style, {
+        background: '#FFFFFF',
+        padding: '15px',
+        borderRadius: '7px',
+        whiteSpace: 'pre-wrap',
+        overflowWrap: 'anywhere',
+        marginTop: '12px',
+        marginBottom: '12px'
+      });
+
+      scheda.appendChild(testoNota);
+
+      if (elemento.data_promemoria) {
+
+        aggiungiRiga(
+          'Promemoria: ' +
+          formattaData(elemento.data_promemoria),
+          '#F07824'
+        ).style.fontWeight = '600';
+
+      }
+
+      aggiungiRiga(
+        'Creata il: ' +
+        formattaDataOra(elemento.created_at),
+        '#637D90'
+      ).style.fontSize = '12px';
+
+      aggiungiRiga(
+        'Ultima modifica: ' +
+        formattaDataOra(elemento.updated_at),
+        '#637D90'
+      ).style.fontSize = '12px';
+
+      aggiungiRiga(
+        'Autore: ' +
+        (elemento.autore_id || 'Non identificato'),
+        '#637D90'
+      ).style.fontSize = '12px';
+
+      aggiungiRiga(
+        'Ultima modifica effettuata da: ' +
+        (elemento.modificato_da || 'Non identificato'),
+        '#637D90'
+      ).style.fontSize = '12px';
+
+      const modifica = creaBottone(
+        'Modifica',
+        '#286A96'
+      );
+
+      modifica.addEventListener('click', () => {
+        apriModulo(elemento);
+      });
+
+      const elimina = creaBottone(
+        'Elimina',
+        '#F07824'
+      );
+
+      elimina.addEventListener('click', async () => {
+
+        if (!confirm(
+          'Vuoi eliminare questa nota interna?'
+        )) return;
+
+        aggiungi.disabled = true;
+
+        filtri.querySelectorAll('input, select').forEach(
+          campo => campo.disabled = true
+        );
+
+        elenco.querySelectorAll('button').forEach(
+          bottone => bottone.disabled = true
+        );
+
+        try {
+
+          const { error } = await supabase
+            .from('mandanti_note_interne')
+            .delete()
+            .eq('id', elemento.id)
+            .eq('azienda_id', aziendaId)
+            .select('id')
+            .single();
+
+          if (error) throw error;
+
+          const indice = note.findIndex(
+            nota => nota.id === elemento.id
+          );
+
+          if (indice !== -1) {
+            note.splice(indice, 1);
+          }
+
+          aggiornaElenco();
+
+          mostraMessaggio(
+            'Nota eliminata correttamente.'
+          );
+
+        } catch (error) {
+
+          console.error(
+            'Errore eliminazione nota interna:',
+            error
+          );
+
+          mostraMessaggio(
+            'Non è stato possibile eliminare la nota.',
+            true
+          );
+
+        } finally {
+
+          aggiungi.disabled = false;
+
+          filtri.querySelectorAll('input, select').forEach(
+            campo => campo.disabled = false
+          );
+
+          elenco.querySelectorAll('button').forEach(
+            bottone => bottone.disabled = false
+          );
+
+        }
+
+      });
+
+      scheda.appendChild(modifica);
+      scheda.appendChild(elimina);
+
+      elenco.appendChild(scheda);
+
+    });
+
+  }
+
+  // GESTIONE RICERCA E FILTRI
+
+  ricerca.addEventListener('input', aggiornaElenco);
+  filtroCategoria.addEventListener('change', aggiornaElenco);
+  filtroPriorita.addEventListener('change', aggiornaElenco);
+
+  aggiungi.addEventListener('click', () => {
+    apriModulo();
+  });
+
+  annulla.addEventListener('click', () => {
+    chiudiModulo();
+    mostraMessaggio('');
+  });
+
+  // SALVATAGGIO SU SUPABASE
+
+  modulo.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const dati = {
+      azienda_id: aziendaId,
+      titolo: inputTitolo.value.trim() || null,
+      categoria: inputCategoria.value || null,
+      priorita: inputPriorita.value || 'normale',
+      contenuto: inputContenuto.value.trim(),
+      data_promemoria: inputPromemoria.value || null
+    };
+
+    if (!dati.contenuto) {
+
+      mostraMessaggio(
+        'Inserisci il contenuto della nota.',
+        true
+      );
+
+      return;
+
+    }
+
+    gruppoCampi.disabled = true;
+    salva.textContent = 'Salvataggio...';
+
+    try {
+
+      const id = modulo.dataset.id;
+
+      let risultato;
+
+      if (id) {
+
+        risultato = await supabase
+          .from('mandanti_note_interne')
+          .update(dati)
+          .eq('id', id)
+          .eq('azienda_id', aziendaId)
+          .select()
+          .single();
+
+      } else {
+
+        risultato = await supabase
+          .from('mandanti_note_interne')
+          .insert(dati)
+          .select()
+          .single();
+
+      }
+
+      if (risultato.error) {
+        throw risultato.error;
+      }
+
+      if (id) {
+
+        const indice = note.findIndex(
+          nota => nota.id === id
+        );
+
+        if (indice !== -1) {
+          note[indice] = risultato.data;
+        }
+
+      } else {
+
+        note.push(risultato.data);
+
+      }
+
+      ricerca.value = '';
+      filtroCategoria.value = '';
+      filtroPriorita.value = '';
+
+      chiudiModulo();
+      aggiornaElenco();
+
+      mostraMessaggio(
+        'Nota salvata correttamente.'
+      );
+
+    } catch (error) {
+
+      console.error(
+        'Errore salvataggio nota interna:',
+        error
+      );
+
+      mostraMessaggio(
+        'Errore durante il salvataggio della nota.',
+        true
+      );
+
+    } finally {
+
+      gruppoCampi.disabled = false;
+      salva.textContent = 'Salva';
+
+    }
+
+  });
+
+  area.appendChild(aggiungi);
+  area.appendChild(messaggio);
+  area.appendChild(filtri);
+  area.appendChild(modulo);
+  area.appendChild(elenco);
+
+  aggiornaElenco();
+
+}
+
     function mostraElenco(dati, campi) {
       if (!dati.length) {
         const vuoto = document.createElement('p');
@@ -3388,10 +4085,10 @@ function mostraCondizioni() {
   mostraCondizioni();
   break;
 
-        case 'note':
-          titoloSezione('Note interne');
-          mostraElenco(note, ['titolo', 'contenuto']);
-          break;
+       case 'note':
+  titoloSezione('Note interne');
+  mostraNoteInterne();
+  break;
 
         case 'storico':
   titoloSezione('Storico modifiche');
