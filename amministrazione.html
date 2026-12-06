@@ -649,7 +649,50 @@ header strong {
     width: 100%;
   }
 }
+/* AZIENDE MANDANTI - DISPOSIZIONE SETTORI */
 
+#aziende-mandanti > div.mandanti-settori-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 20px;
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+
+#aziende-mandanti .mandanti-settore-card {
+  background: #FFFFFF;
+  border: 1px solid #D9E7F0;
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+
+#aziende-mandanti .mandanti-settore-card h3 {
+  color: #173F60;
+  margin-top: 0;
+}
+
+#aziende-mandanti .mandanti-settore-card select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid #D9E7F0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #173F60;
+  font-size: 15px;
+}
+
+/* ADATTAMENTO PER SMARTPHONE */
+
+@media (max-width: 700px) {
+  #aziende-mandanti > div.mandanti-settori-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+  
 </style>
 
 </head>
