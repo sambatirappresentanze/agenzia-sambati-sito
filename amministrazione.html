@@ -2220,6 +2220,11 @@ async function loadMandanti() {
 
     const elencoAziende = aziende || [];
     const elencoSettori = settori || [];
+    
+    // AGGIORNAMENTO CONTATORE MANDANTI CONTROL CENTER
+
+document.getElementById('ccMandantiCount').textContent =
+  elencoAziende.length;
 
     function popolaMenu(select, settoriValidi) {
       select.innerHTML =
