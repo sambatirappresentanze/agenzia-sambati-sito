@@ -2105,7 +2105,16 @@ async function loadClients() {
         .eq('stato_approvazione', 'approvata');
 
     if (registeredError) throw registeredError;
+    
+// AGGIORNAMENTO CONTATORE CONTROL CENTER
 
+document.getElementById('ccClientiCount').textContent =
+  new Set(
+    (registered || [])
+      .filter(client => client.user_id && !client.archiviato_at)
+      .map(client => client.user_id)
+  ).size;
+    
     // CARICAMENTO CLIENTI MANUALI
     const { data: manual, error: manualError } =
       await supabase
@@ -5223,8 +5232,8 @@ document.getElementById('saveClientChangesButton')
           .eq('id', currentClient.id);
 
         if (registeredError) throw registeredError;
-
-        const datiIntegrativi = {
+        
+              const datiIntegrativi = {
           richiesta_id: currentClient.id,
           indirizzo_sede_legale: getValue('detailIndirizzoSede'),
           indirizzo_destinazione_merci: getValue('detailIndirizzoMerci'),
