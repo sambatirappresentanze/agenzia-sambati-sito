@@ -2182,6 +2182,34 @@ const registeredList = (registered || []).map(client => {
     clientMessage.classList.remove('hidden');
   }
 }
+  // CONTATORE DOCUMENTI CONTROL CENTER
+
+async function loadDocumentCount() {
+
+  const contatore = document.getElementById('ccDocumentiCount');
+
+  contatore.textContent = '—';
+
+  try {
+
+    const { count, error } = await supabase
+      .from('mandanti_documenti')
+      .select('id', { count: 'exact', head: true })
+      .eq('versione_corrente', true);
+
+    if (error) throw error;
+
+    contatore.textContent = count ?? '—';
+
+  } catch (error) {
+
+    console.error('Errore conteggio documenti:', error);
+
+    contatore.textContent = '—';
+
+  }
+
+}
 // CARICAMENTO AZIENDE MANDANTI
 async function loadMandanti() {
   const ediliziaSelect =
@@ -5500,7 +5528,8 @@ async function updateRequest(id, newStatus) {
      if (authorized) {
   await loadRequests();
   await loadClients();
-       await loadMandanti();
+  await loadMandanti();
+  await loadDocumentCount();
 }
     } catch (error) {
       console.error(error);
@@ -5532,6 +5561,7 @@ if (authorized) {
   await loadRequests();
   await loadClients();
   await loadMandanti();
+  await loadDocumentCount();
 }
   } catch (error) {
     console.error(error);
