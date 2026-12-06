@@ -1926,10 +1926,12 @@ azione.appendChild(messaggio);
     salva.addEventListener('click', salvaModifiche);
     annulla.addEventListener('click', mostraVisualizzazione);
 
-    azione.appendChild(salva);
+   azione.appendChild(salva);
 azione.appendChild(annulla);
 azione.appendChild(messaggio);
   }
+
+  async function salvaModifiche() {
 
   if (campiInput.ragione_sociale) {
   const ragioneSociale =
