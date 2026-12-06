@@ -1024,6 +1024,53 @@ header strong {
 
 }
 
+/* STATISTICHE ATTIVITA RECENTI */
+
+#pagina-control-center .cc-recent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#pagina-control-center .cc-period-select {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 9px;
+  background: #FFFFFF;
+  color: #173F60;
+  border: 1px solid #D9E7F0;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#pagina-control-center .cc-period-select:focus {
+  outline: 2px solid #F07824;
+}
+
+#pagina-control-center .cc-activity-count {
+  margin-left: auto;
+  color: #F07824;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+#pagina-control-center #ccAttivitaRecenti .cc-list-row {
+  cursor: default;
+  min-height: 58px;
+  box-sizing: border-box;
+}
+
+/* FINE STATISTICHE ATTIVITA RECENTI */
+
 /* FINE CONTROL CENTER */
 
 </style>
@@ -1338,49 +1385,72 @@ header strong {
 
   <div class="cc-bottom-grid">
 
-    <!-- ATTIVITA RECENTI -->
+    
+<!-- ATTIVITA RECENTI -->
 
-    <div class="cc-panel">
+<div class="cc-panel">
 
-      <div class="cc-panel-header">
-        <h2>Attività recenti</h2>
-      </div>
+  <div class="cc-panel-header cc-recent-header">
 
-      <div class="cc-panel-body" id="ccAttivitaRecenti">
+    <h2>Attività recenti</h2>
 
-        <div class="cc-list-row">
-          <svg class="cc-icon" aria-hidden="true">
-            <use href="#cc-icon-users"></use>
-          </svg>
-          <span>Registrazioni clienti</span>
-        </div>
+    <select id="ccAttivitaPeriodo"
+            class="cc-period-select"
+            aria-label="Periodo attività recenti">
 
-        <div class="cc-list-row">
-          <svg class="cc-icon" aria-hidden="true">
-            <use href="#cc-icon-building"></use>
-          </svg>
-          <span>Aggiornamenti mandanti</span>
-        </div>
+      <option value="oggi">Oggi</option>
+      <option value="7" selected>Ultimi 7 giorni</option>
+      <option value="30">Ultimi 30 giorni</option>
+      <option value="anno">Anno corrente</option>
+      <option value="tutte">Tutte le attività</option>
 
-        <div class="cc-list-row">
-          <svg class="cc-icon" aria-hidden="true">
-            <use href="#cc-icon-document"></use>
-          </svg>
-          <span>Note interne</span>
-        </div>
+    </select>
 
-        <div class="cc-list-row">
-          <svg class="cc-icon" aria-hidden="true">
-            <use href="#cc-icon-history"></use>
-          </svg>
-          <span>Modifiche commerciali</span>
-        </div>
+  </div>
 
-      </div>
+  <div class="cc-panel-body" id="ccAttivitaRecenti">
 
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-users"></use>
+      </svg>
+      <span>Registrazioni clienti</span>
+      <strong class="cc-activity-count"
+              id="ccRegistrazioniCount">—</strong>
     </div>
 
-    <!-- DA MONITORARE -->
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-building"></use>
+      </svg>
+      <span>Aggiornamenti mandanti</span>
+      <strong class="cc-activity-count"
+              id="ccAggiornamentiCount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-document"></use>
+      </svg>
+      <span>Note interne</span>
+      <strong class="cc-activity-count"
+              id="ccNoteCount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-history"></use>
+      </svg>
+      <span>Modifiche commerciali</span>
+      <strong class="cc-activity-count"
+              id="ccModificheCount">—</strong>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FINE ATTIVITA RECENTI -->
 
     <div class="cc-panel">
 
@@ -2182,6 +2252,157 @@ const registeredList = (registered || []).map(client => {
     clientMessage.classList.remove('hidden');
   }
 }
+  
+// STATISTICHE ATTIVITA RECENTI CONTROL CENTER
+
+let ccAttivitaRichiesta = 0;
+
+async function loadRecentActivity() {
+
+  const richiesta = ++ccAttivitaRichiesta;
+
+  const periodo = document.getElementById(
+    'ccAttivitaPeriodo'
+  ).value;
+
+  const contatori = {
+    registrazioni: document.getElementById('ccRegistrazioniCount'),
+    aggiornamenti: document.getElementById('ccAggiornamentiCount'),
+    note: document.getElementById('ccNoteCount'),
+    modifiche: document.getElementById('ccModificheCount')
+  };
+
+  Object.values(contatori).forEach(contatore => {
+    contatore.textContent = '—';
+  });
+
+  try {
+
+    const dataInizio = new Date();
+    dataInizio.setHours(0, 0, 0, 0);
+
+    let dataFiltro = null;
+
+    switch (periodo) {
+
+      case 'oggi':
+        dataFiltro = dataInizio.toISOString();
+        break;
+
+      case '7':
+        dataInizio.setDate(dataInizio.getDate() - 6);
+        dataFiltro = dataInizio.toISOString();
+        break;
+
+      case '30':
+        dataInizio.setDate(dataInizio.getDate() - 29);
+        dataFiltro = dataInizio.toISOString();
+        break;
+
+      case 'anno':
+        dataInizio.setMonth(0, 1);
+        dataFiltro = dataInizio.toISOString();
+        break;
+
+      case 'tutte':
+        dataFiltro = null;
+        break;
+
+    }
+
+    function applicaPeriodo(query, campoData) {
+
+      if (dataFiltro) {
+        return query.gte(campoData, dataFiltro);
+      }
+
+      return query;
+
+    }
+
+    const risultati = await Promise.all([
+
+      // REGISTRAZIONI CLIENTI
+
+      applicaPeriodo(
+        supabase
+          .from('richieste_registrazione')
+          .select('id', { count: 'exact', head: true }),
+        'created_at'
+      ),
+
+      // AGGIORNAMENTI MANDANTI
+
+      applicaPeriodo(
+        supabase
+          .from('mandanti_storico_modifiche')
+          .select('id', { count: 'exact', head: true })
+          .neq('sezione', 'Note interne')
+          .neq('sezione', 'Condizioni riservate'),
+        'modificato_il'
+      ),
+
+      // NOTE INTERNE
+
+      applicaPeriodo(
+        supabase
+          .from('mandanti_storico_modifiche')
+          .select('id', { count: 'exact', head: true })
+          .eq('sezione', 'Note interne'),
+        'modificato_il'
+      ),
+
+      // MODIFICHE COMMERCIALI
+
+      applicaPeriodo(
+        supabase
+          .from('mandanti_storico_modifiche')
+          .select('id', { count: 'exact', head: true })
+          .eq('sezione', 'Condizioni riservate'),
+        'modificato_il'
+      )
+
+    ]);
+
+    if (richiesta !== ccAttivitaRichiesta) return;
+
+    const elementi = Object.values(contatori);
+
+    risultati.forEach((risultato, indice) => {
+
+      if (risultato.error) {
+
+        console.error(
+          'Errore statistiche Control Center:',
+          risultato.error
+        );
+
+        elementi[indice].textContent = '—';
+
+      } else {
+
+        elementi[indice].textContent =
+          risultato.count ?? '—';
+
+      }
+
+    });
+
+  } catch (error) {
+
+    console.error('Errore attività recenti:', error);
+
+  }
+
+}
+
+// FINE STATISTICHE ATTIVITA RECENTI
+  
+  // AGGIORNAMENTO STATISTICHE AL CAMBIO DEL PERIODO
+
+document.getElementById('ccAttivitaPeriodo')
+  .addEventListener('change', loadRecentActivity);
+
   // CONTATORE DOCUMENTI CONTROL CENTER
 
 async function loadDocumentCount() {
@@ -5530,6 +5751,7 @@ async function updateRequest(id, newStatus) {
   await loadClients();
   await loadMandanti();
   await loadDocumentCount();
+       await loadRecentActivity();
 }
     } catch (error) {
       console.error(error);
@@ -5562,6 +5784,7 @@ if (authorized) {
   await loadClients();
   await loadMandanti();
   await loadDocumentCount();
+  await loadRecentActivity();
 }
   } catch (error) {
     console.error(error);
