@@ -2338,6 +2338,211 @@ elimina.addEventListener('mouseleave', () => {
   aggiornaElenco();
 }
 
+async function mostraStoricoModifiche() {
+  const archivio = document.createElement('div');
+  contenuto.appendChild(archivio);
+
+  const messaggio = document.createElement('p');
+  messaggio.textContent = 'Caricamento storico modifiche...';
+  archivio.appendChild(messaggio);
+
+  const elenco = document.createElement('div');
+  archivio.appendChild(elenco);
+
+  const caricaAltri = document.createElement('button');
+  caricaAltri.type = 'button';
+  caricaAltri.textContent = 'Carica altre registrazioni';
+
+  Object.assign(caricaAltri.style, {
+    background: '#286A96',
+    color: '#FFFFFF',
+    border: 'none',
+    padding: '12px 20px',
+    borderRadius: '7px',
+    cursor: 'pointer',
+    marginTop: '15px',
+    display: 'none'
+  });
+
+  archivio.appendChild(caricaAltri);
+
+  let posizione = 0;
+  const dimensionePagina = 50;
+
+  function formattaValore(valore) {
+    if (valore === null || valore === undefined) {
+      return 'Non presente';
+    }
+
+    try {
+      const dati = JSON.parse(valore);
+
+      if (dati && typeof dati === 'object' && !Array.isArray(dati)) {
+        const righe = Object.entries(dati)
+          .filter(([chiave, dato]) =>
+            !['id', 'azienda_id', 'created_at'].includes(chiave) &&
+            dato !== null &&
+            dato !== ''
+          )
+          .map(([chiave, dato]) =>
+            chiave.replaceAll('_', ' ') + ': ' + String(dato)
+          );
+
+        return righe.join('\n') || 'Nessun valore';
+      }
+    } catch (errore) {
+      return String(valore);
+    }
+
+    return String(valore);
+  }
+
+  function creaRegistrazione(registro) {
+    const scheda = document.createElement('div');
+
+    Object.assign(scheda.style, {
+      background: '#F4F7FA',
+      borderRadius: '10px',
+      borderLeft: '4px solid #286A96',
+      padding: '18px',
+      marginBottom: '14px'
+    });
+
+    const data = document.createElement('p');
+
+    data.textContent = new Date(
+      registro.modificato_il
+    ).toLocaleString('it-IT', {
+      timeZone: 'Europe/Rome'
+    });
+
+    data.style.color = '#F07824';
+    data.style.fontWeight = '600';
+
+    const titolo = document.createElement('h4');
+    titolo.textContent = registro.descrizione;
+    titolo.style.color = '#173F60';
+
+    const sezione = document.createElement('p');
+    sezione.textContent = 'Sezione: ' + registro.sezione;
+
+    const amministratore = document.createElement('p');
+
+    amministratore.textContent =
+      'Utente: ' +
+      (registro.modificato_da || 'Non identificato');
+
+    amministratore.style.fontSize = '12px';
+    amministratore.style.overflowWrap = 'anywhere';
+
+    const dettagli = document.createElement('details');
+    dettagli.style.marginTop = '12px';
+
+    const riepilogo = document.createElement('summary');
+    riepilogo.textContent = 'Visualizza dettagli operazione';
+    riepilogo.style.color = '#286A96';
+    riepilogo.style.cursor = 'pointer';
+    riepilogo.style.fontWeight = '600';
+
+    dettagli.appendChild(riepilogo);
+
+    function aggiungiValore(etichetta, valore) {
+      const intestazione = document.createElement('h5');
+      intestazione.textContent = etichetta;
+      intestazione.style.color = '#173F60';
+
+      const testo = document.createElement('div');
+      testo.textContent = formattaValore(valore);
+
+      Object.assign(testo.style, {
+        background: '#FFFFFF',
+        padding: '12px',
+        borderRadius: '6px',
+        whiteSpace: 'pre-wrap',
+        overflowWrap: 'anywhere',
+        marginBottom: '10px'
+      });
+
+      dettagli.appendChild(intestazione);
+      dettagli.appendChild(testo);
+    }
+
+    aggiungiValore(
+      'Valore precedente',
+      registro.valore_precedente
+    );
+
+    aggiungiValore(
+      'Nuovo valore',
+      registro.valore_nuovo
+    );
+
+    scheda.appendChild(data);
+    scheda.appendChild(titolo);
+    scheda.appendChild(sezione);
+    scheda.appendChild(amministratore);
+    scheda.appendChild(dettagli);
+
+    elenco.appendChild(scheda);
+  }
+
+  async function caricaStorico() {
+    caricaAltri.disabled = true;
+
+    try {
+      const { data, error } = await supabase
+        .from('mandanti_storico_modifiche')
+        .select('*')
+        .eq('azienda_id', aziendaId)
+        .order('modificato_il', { ascending: false })
+        .order('id', { ascending: false })
+        .range(
+          posizione,
+          posizione + dimensionePagina - 1
+        );
+
+      if (error) throw error;
+
+      const registrazioni = data || [];
+
+      if (posizione === 0 && registrazioni.length === 0) {
+        messaggio.textContent =
+          'Nessuna modifica registrata.';
+        return;
+      }
+
+      messaggio.textContent = '';
+
+      registrazioni.forEach(creaRegistrazione);
+
+      posizione += registrazioni.length;
+
+      caricaAltri.style.display =
+        registrazioni.length === dimensionePagina
+          ? 'inline-block'
+          : 'none';
+
+    } catch (error) {
+      console.error(
+        'Errore caricamento storico modifiche:',
+        error
+      );
+
+      messaggio.textContent =
+        'Non è stato possibile caricare lo storico.';
+
+      messaggio.style.color = '#B42318';
+
+    } finally {
+      caricaAltri.disabled = false;
+    }
+  }
+
+  caricaAltri.addEventListener('click', caricaStorico);
+
+  await caricaStorico();
+}
+
     function mostraElenco(dati, campi) {
       if (!dati.length) {
         const vuoto = document.createElement('p');
@@ -2550,12 +2755,9 @@ elimina.addEventListener('mouseleave', () => {
           break;
 
         case 'storico':
-          titoloSezione('Storico modifiche');
-          const avviso = document.createElement('p');
-          avviso.textContent =
-            'Lo storico sarà disponibile quando sarà completato il collegamento della relativa tabella.';
-          contenuto.appendChild(avviso);
-          break;
+  titoloSezione('Storico modifiche');
+  mostraStoricoModifiche();
+  break;
       }
     }
 
