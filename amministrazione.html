@@ -1071,6 +1071,113 @@ header strong {
 
 /* FINE STATISTICHE ATTIVITA RECENTI */
 
+/* =========================================
+   QUATTRO PANNELLI DI MONITORAGGIO
+   ========================================= */
+
+#pagina-control-center .cc-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 390px), 1fr)
+  );
+  gap: 16px;
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+
+/* DIMENSIONI UNIFORMI DEI PANNELLI */
+
+#pagina-control-center .cc-bottom-grid > .cc-panel {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* INTESTAZIONI DEI QUATTRO PANNELLI */
+
+#pagina-control-center .cc-bottom-grid .cc-panel-header {
+  background: #286A96;
+  min-height: 56px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+#pagina-control-center .cc-bottom-grid .cc-panel-header h2 {
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+/* MENU A TENDINA UNIFORMI */
+
+#pagina-control-center .cc-bottom-grid .cc-period-select {
+  width: 122px;
+  min-width: 122px;
+  min-height: 32px;
+  margin: 0 0 0 auto;
+  padding: 6px 9px;
+  background: #FFFFFF;
+  color: #173F60;
+  border: 1px solid #D9E7F0;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* RIGHE INFORMATIVE */
+
+#pagina-control-center .cc-bottom-grid .cc-list-row {
+  min-height: 58px;
+  box-sizing: border-box;
+  cursor: default;
+}
+
+#pagina-control-center .cc-bottom-grid .cc-panel-body {
+  flex: 1;
+}
+
+/* CONTATORI NUMERICI */
+
+#pagina-control-center .cc-bottom-grid .cc-activity-count {
+  color: #F07824;
+  font-size: 22px;
+  font-weight: 800;
+  margin-left: auto;
+  flex-shrink: 0;
+  cursor: default;
+}
+
+/* ADATTAMENTO SMARTPHONE */
+
+@media (max-width: 600px) {
+
+  #pagina-control-center .cc-bottom-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  #pagina-control-center .cc-bottom-grid .cc-panel-header {
+    flex-wrap: wrap;
+  }
+
+  #pagina-control-center .cc-bottom-grid .cc-panel-header h2 {
+    font-size: 11px;
+  }
+
+}
+
+/* FINE QUATTRO PANNELLI DI MONITORAGGIO */
+
 /* FINE CONTROL CENTER */
 
 </style>
@@ -1450,52 +1557,217 @@ header strong {
 
 </div>
 
+
 <!-- FINE ATTIVITA RECENTI -->
 
-    <div class="cc-panel">
 
-      <div class="cc-panel-header">
-        <h2>Da monitorare</h2>
-      </div>
+<!-- MONITORAGGIO AREA IA -->
 
-      <div class="cc-panel-body cc-monitor"
-           id="ccMonitoraggio">
+<div class="cc-panel">
 
-        <div class="cc-list-row">
-          <svg class="cc-icon" aria-hidden="true">
-            <use href="#cc-icon-clock"></use>
-          </svg>
-          <span>Condizioni in scadenza</span>
-        </div>
+  <div class="cc-panel-header cc-recent-header">
 
-        <div class="cc-list-row">
-          <svg class="cc-icon" aria-hidden="true">
-            <use href="#cc-icon-document"></use>
-          </svg>
-          <span>Documenti da aggiornare</span>
-        </div>
+    <h2>MONITORAGGIO AREA IA</h2>
 
-        <div class="cc-list-row">
-          <svg class="cc-icon" aria-hidden="true">
-            <use href="#cc-icon-calendar"></use>
-          </svg>
-          <span>Promemoria</span>
-        </div>
+    <select id="ccIAPeriodo"
+        class="cc-period-select"
+        aria-label="Periodo monitoraggio IA">
 
-        <div class="cc-list-row">
-          <svg class="cc-icon" aria-hidden="true">
-            <use href="#cc-icon-list"></use>
-          </svg>
-          <span>Attività commerciali</span>
-        </div>
+  <option value="oggi">Oggi</option>
+  <option value="7" selected>Ultimi 7 giorni</option>
+  <option value="30">Ultimi 30 giorni</option>
+  <option value="anno">Anno corrente</option>
+  <option value="tutte">Tutte le attività</option>
 
-      </div>
+</select>
+    
+  </div>
 
+  <div class="cc-panel-body cc-monitor"
+       id="ccMonitoraggio">
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-ai"></use>
+      </svg>
+      <span>Interrogazioni Assistente IA</span>
+      <strong class="cc-activity-count"
+              id="ccInterrogazioniIACount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-calculator"></use>
+      </svg>
+      <span>Preventivi elaborati con IA</span>
+      <strong class="cc-activity-count"
+              id="ccPreventiviIACount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-project"></use>
+      </svg>
+      <span>Progetti elaborati con IA</span>
+      <strong class="cc-activity-count"
+              id="ccProgettiIACount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-list"></use>
+      </svg>
+      <span>Opportunità individuate</span>
+      <strong class="cc-activity-count"
+              id="ccOpportunitaIACount">—</strong>
     </div>
 
   </div>
 
 </div>
+
+<!-- FINE MONITORAGGIO AREA IA -->
+
+
+<!-- MONITORAGGIO AREA OPERATIVA -->
+
+<div class="cc-panel">
+
+  <div class="cc-panel-header cc-recent-header">
+
+    <h2>MONITORAGGIO AREA OPERATIVA</h2>
+
+    <select id="ccOperativaPeriodo"
+        class="cc-period-select"
+        aria-label="Periodo monitoraggio operativo">
+
+  <option value="oggi">Oggi</option>
+  <option value="7">Ultimi 7 giorni</option>
+  <option value="30">Ultimi 30 giorni</option>
+  <option value="anno">Anno corrente</option>
+  <option value="tutte" selected>Tutte le attività</option>
+
+</select>
+
+  </div>
+
+  <div class="cc-panel-body cc-monitor"
+       id="ccMonitoraggioOperativo">
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-users"></use>
+      </svg>
+      <span>Richieste di registrazione</span>
+      <strong class="cc-activity-count"
+              id="ccRichiesteRegistrazioneCount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-document"></use>
+      </svg>
+      <span>Comunicazioni da gestire</span>
+      <strong class="cc-activity-count"
+              id="ccComunicazioniCount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-calendar"></use>
+      </svg>
+      <span>Promemoria</span>
+      <strong class="cc-activity-count"
+              id="ccPromemoriaCount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-list"></use>
+      </svg>
+      <span>Attività da completare</span>
+      <strong class="cc-activity-count"
+              id="ccAttivitaCompletareCount">—</strong>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FINE MONITORAGGIO AREA OPERATIVA -->
+
+
+<!-- MONITORAGGIO AREA COMMERCIALE -->
+
+<div class="cc-panel">
+
+  <div class="cc-panel-header cc-recent-header">
+
+    <h2>MONITORAGGIO AREA COMMERCIALE</h2>
+
+    <select id="ccCommercialePeriodo"
+        class="cc-period-select"
+        aria-label="Periodo monitoraggio commerciale">
+
+  <option value="oggi">Oggi</option>
+  <option value="7">Ultimi 7 giorni</option>
+  <option value="30">Ultimi 30 giorni</option>
+  <option value="anno">Anno corrente</option>
+  <option value="tutte" selected>Tutte le attività</option>
+
+</select>
+
+  </div>
+
+  <div class="cc-panel-body cc-monitor"
+       id="ccMonitoraggioCommerciale">
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-document"></use>
+      </svg>
+      <span>Preventivi da seguire</span>
+      <strong class="cc-activity-count"
+              id="ccPreventiviSeguireCount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-project"></use>
+      </svg>
+      <span>Progetti da analizzare</span>
+      <strong class="cc-activity-count"
+              id="ccProgettiAnalizzareCount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-users"></use>
+      </svg>
+      <span>Trattative in corso</span>
+      <strong class="cc-activity-count"
+              id="ccTrattativeCount">—</strong>
+    </div>
+
+    <div class="cc-list-row">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-building"></use>
+      </svg>
+      <span>Nuove opportunità commerciali</span>
+      <strong class="cc-activity-count"
+              id="ccOpportunitaCommercialiCount">—</strong>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FINE MONITORAGGIO AREA COMMERCIALE -->
+
+  </div>
+
+</div>
+
 
 <!-- FINE CONTROL CENTER -->
 
@@ -2020,6 +2292,60 @@ header strong {
     if (error) throw error;
 
     const requests = data || [];
+
+// CONTATORE RICHIESTE DI REGISTRAZIONE CONTROL CENTER
+
+const ccPeriodoOperativo =
+  document.getElementById('ccOperativaPeriodo');
+
+function aggiornaContatoreRichieste() {
+
+  const periodo = ccPeriodoOperativo.value;
+
+  const dataInizio = new Date();
+  dataInizio.setHours(0, 0, 0, 0);
+
+  switch (periodo) {
+
+    case '7':
+      dataInizio.setDate(dataInizio.getDate() - 6);
+      break;
+
+    case '30':
+      dataInizio.setDate(dataInizio.getDate() - 29);
+      break;
+
+    case 'anno':
+      dataInizio.setMonth(0, 1);
+      break;
+
+  }
+
+  const totale = requests.filter(r => {
+
+    if (r.stato_approvazione !== 'in_attesa') {
+      return false;
+    }
+
+    if (periodo === 'tutte') {
+      return true;
+    }
+
+    return new Date(r.created_at) >= dataInizio;
+
+  }).length;
+
+  document.getElementById(
+    'ccRichiesteRegistrazioneCount'
+  ).textContent = totale;
+
+}
+
+ccPeriodoOperativo.onchange = aggiornaContatoreRichieste;
+
+aggiornaContatoreRichieste();
+
+// FINE CONTATORE RICHIESTE DI REGISTRAZIONE
 
     document.getElementById('totalCount').textContent = requests.length;
     document.getElementById('pendingCount').textContent =
