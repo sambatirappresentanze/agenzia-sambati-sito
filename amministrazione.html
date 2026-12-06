@@ -693,6 +693,339 @@ header strong {
   }
 }
   
+/* =========================================
+   CONTROL CENTER - SAMBATI RAPPRESENTANZE IA
+   ========================================= */
+
+#pagina-control-center {
+  padding: 0;
+  margin-top: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  min-width: 0;
+  transform: none;
+}
+
+#pagina-control-center:hover {
+  transform: none;
+  border: none;
+  box-shadow: none;
+}
+
+/* PANNELLO INTRODUTTIVO */
+
+#pagina-control-center .cc-hero {
+  background: linear-gradient(135deg, #102D45, #173F60);
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 26px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 25px rgba(23, 63, 96, 0.15);
+}
+
+#pagina-control-center .cc-eyebrow {
+  display: block;
+  color: #8FD8FF;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+#pagina-control-center .cc-hero h1 {
+  color: #FFFFFF;
+  font-size: clamp(20px, 2vw, 29px);
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 0 0 14px;
+}
+
+#pagina-control-center .cc-intro {
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+
+#pagina-control-center .cc-description {
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+#pagina-control-center .cc-ai-message {
+  border: 1px solid #F07824;
+  border-radius: 8px;
+  background: rgba(240, 120, 36, 0.05);
+  padding: 12px 15px;
+  color: #FFFFFF;
+  font-size: 13px;
+  line-height: 1.6;
+  box-shadow: 0 0 12px rgba(240, 120, 36, 0.12);
+}
+
+/* ICONE */
+
+#pagina-control-center .cc-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: #286A96;
+}
+
+/* INDICATORI RIEPILOGATIVI */
+
+#pagina-control-center .cc-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+#pagina-control-center .cc-stat-card {
+  background: #FFFFFF;
+  border: 1px solid #D9E7F0;
+  border-radius: 12px;
+  padding: 17px 10px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(23, 63, 96, 0.06);
+  transition: transform 0.25s ease,
+              border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+#pagina-control-center .cc-stat-card .cc-icon {
+  width: 28px;
+  height: 28px;
+}
+
+#pagina-control-center .cc-stat-card strong {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #173F60;
+}
+
+#pagina-control-center .cc-stat-card span {
+  color: #173F60;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* PANNELLI GENERALI */
+
+#pagina-control-center .cc-panel {
+  background: #FFFFFF;
+  border: 1px solid #D9E7F0;
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(23, 63, 96, 0.06);
+}
+
+#pagina-control-center .cc-panel-header {
+  background: #286A96;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 17px;
+}
+
+#pagina-control-center .cc-panel-header h2 {
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+#pagina-control-center .cc-panel-header .cc-icon {
+  color: #FFFFFF;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+}
+
+/* CENTRO IA */
+
+#pagina-control-center .cc-ai-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  padding: 16px;
+}
+
+#pagina-control-center .cc-ai-card {
+  background: #EFF5FA;
+  border: 1px solid #D9E7F0;
+  border-radius: 10px;
+  padding: 20px 10px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  transition: transform 0.25s ease,
+              border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+#pagina-control-center .cc-ai-card .cc-icon {
+  width: 34px;
+  height: 34px;
+}
+
+#pagina-control-center .cc-ai-card h3 {
+  color: #173F60;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#pagina-control-center .cc-module-status {
+  color: #607789;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ATTIVITA RECENTI E MONITORAGGIO */
+
+#pagina-control-center .cc-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+#pagina-control-center .cc-panel-body {
+  padding: 5px 15px;
+}
+
+#pagina-control-center .cc-list-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 0;
+  border-bottom: 1px solid #E5EDF3;
+  color: #173F60;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#pagina-control-center .cc-list-row:last-child {
+  border-bottom: none;
+}
+
+#pagina-control-center .cc-list-row .cc-icon {
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+}
+
+#pagina-control-center .cc-monitor .cc-icon {
+  color: #F07824;
+}
+
+/* EFFETTI GRAFICI AL PASSAGGIO DEL MOUSE */
+
+@media (hover: hover) and (pointer: fine) {
+
+  #pagina-control-center .cc-stat-card:hover,
+  #pagina-control-center .cc-ai-card:hover {
+    transform: translateY(-3px);
+    border-color: #F07824;
+    box-shadow:
+      0 0 0 1px #F07824,
+      0 0 16px rgba(240, 120, 36, 0.25),
+      0 8px 20px rgba(23, 63, 96, 0.08);
+  }
+
+}
+
+/* ADATTAMENTO TABLET */
+
+@media (max-width: 900px) {
+
+  #pagina-control-center .cc-hero {
+    padding: 21px;
+  }
+
+  #pagina-control-center .cc-stats-grid {
+    gap: 10px;
+  }
+
+  #pagina-control-center .cc-ai-grid {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  #pagina-control-center .cc-bottom-grid {
+    gap: 12px;
+  }
+
+}
+
+/* ADATTAMENTO SMARTPHONE */
+
+@media (max-width: 600px) {
+
+  #pagina-control-center .cc-hero {
+    padding: 20px 16px;
+  }
+
+  #pagina-control-center .cc-hero h1 {
+    font-size: 21px;
+  }
+
+  #pagina-control-center .cc-intro {
+    font-size: 14px;
+  }
+
+  #pagina-control-center .cc-description {
+    font-size: 13px;
+  }
+
+  #pagina-control-center .cc-ai-message {
+    font-size: 12px;
+  }
+
+  #pagina-control-center .cc-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #pagina-control-center .cc-ai-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #pagina-control-center .cc-bottom-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+}
+
+/* FINE CONTROL CENTER */
+
 </style>
 
 </head>
@@ -770,17 +1103,332 @@ header strong {
   </aside>
 
   <div class="admin-workspace" id="control-center">
-   <div class="panel workspace-page active" id="pagina-control-center">
-  <h1>Control Center</h1>
-  <p class="subtitle">
-    Benvenuto nel centro di controllo di Sambati Ecosystem IA.
-    Da qui potrai gestire clienti, aziende mandanti, documentazione,
-    attività commerciali e strumenti di intelligenza artificiale.
-  </p>
-  <div class="message">
-    Piattaforma amministrativa in fase di sviluppo progressivo.
+   
+<!-- CONTROL CENTER -->
+
+<div class="panel workspace-page active" id="pagina-control-center">
+
+  <!-- PANNELLO INTRODUTTIVO -->
+
+  <div class="cc-hero">
+
+    <span class="cc-eyebrow">CONTROL CENTER</span>
+
+    <h1>
+      LA CABINA DI REGIA DI SAMBATI RAPPRESENTANZE IA
+    </h1>
+
+    <p class="cc-intro">
+      Monitora da un unico ambiente tutto l'ecosistema.
+    </p>
+
+    <p class="cc-description">
+      Clienti, aziende mandanti, documentazione,
+      attività commerciali e strumenti innovativi di gestione.
+    </p>
+
+    <div class="cc-ai-message">
+      Intelligenza artificiale a supporto dell'attività
+      commerciale, dell'organizzazione dei dati e
+      dello sviluppo dell'ecosistema.
+    </div>
+
   </div>
+
+  <!-- ICONE DEL CONTROL CENTER -->
+
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="0" height="0"
+       style="position:absolute"
+       aria-hidden="true">
+
+    <defs>
+
+      <symbol id="cc-icon-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3"/>
+        <path d="M17 3a4 4 0 0 1 0 8M22 21v-3a5 5 0 0 0-4-5"/>
+      </symbol>
+
+      <symbol id="cc-icon-building" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="12" height="18" rx="1"/>
+        <path d="M15 9h6v12H3M7 7h1M11 7h1M7 11h1M11 11h1M7 15h1M11 15h1M9 21v-3"/>
+      </symbol>
+
+      <symbol id="cc-icon-folder" viewBox="0 0 24 24">
+        <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2"/>
+        <path d="M3 7h17a2 2 0 0 1 2 3l-3 10H4a2 2 0 0 1-2-2V9a2 2 0 0 1 1-2z"/>
+      </symbol>
+
+      <symbol id="cc-icon-document" viewBox="0 0 24 24">
+        <path d="M5 2h10l5 5v15H5z"/>
+        <path d="M14 2v6h6M8 12h9M8 16h9M8 19h6"/>
+      </symbol>
+
+      <symbol id="cc-icon-bell" viewBox="0 0 24 24">
+        <path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10"/>
+        <path d="M10 22h4"/>
+      </symbol>
+
+      <symbol id="cc-icon-list" viewBox="0 0 24 24">
+        <path d="M9 5h12M9 12h12M9 19h12"/>
+        <path d="m2 5 2 2 3-4M2 12l2 2 3-4M2 19l2 2 3-4"/>
+      </symbol>
+
+      <symbol id="cc-icon-ai" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="3"/>
+        <rect x="9" y="9" width="6" height="6" rx="1"/>
+        <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>
+      </symbol>
+
+      <symbol id="cc-icon-assistant" viewBox="0 0 24 24">
+        <rect x="3" y="7" width="18" height="14" rx="4"/>
+        <path d="M12 3v4M9 16h6M1 12v4M23 12v4"/>
+        <circle cx="8" cy="12" r="1"/>
+        <circle cx="16" cy="12" r="1"/>
+      </symbol>
+
+      <symbol id="cc-icon-calculator" viewBox="0 0 24 24">
+        <rect x="4" y="2" width="16" height="20" rx="3"/>
+        <rect x="7" y="5" width="10" height="4" rx="1"/>
+        <path d="M8 13h1M15 13h1M8 16h1M15 16h1M8 19h1M15 19h1"/>
+      </symbol>
+
+      <symbol id="cc-icon-project" viewBox="0 0 24 24">
+        <path d="M3 3h18v18H3zM3 10h10V3M13 10v11M13 15h8"/>
+        <path d="M7 10v5M7 15h6"/>
+      </symbol>
+
+      <symbol id="cc-icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 6v6l4 2"/>
+      </symbol>
+
+      <symbol id="cc-icon-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="2"/>
+        <path d="M7 2v6M17 2v6M3 10h18M7 14h2M12 14h2M17 14h1M7 17h2M12 17h2"/>
+      </symbol>
+
+      <symbol id="cc-icon-history" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 1 3 7"/>
+        <path d="M3 5v7h7M12 7v5l4 3"/>
+      </symbol>
+
+    </defs>
+
+  </svg>
+
+  <!-- INDICATORI RIEPILOGATIVI -->
+
+  <div class="cc-stats-grid">
+
+    <div class="cc-stat-card">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-users"></use>
+      </svg>
+      <strong id="ccClientiCount">—</strong>
+      <span>Clienti registrati</span>
+    </div>
+
+    <div class="cc-stat-card">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-building"></use>
+      </svg>
+      <strong id="ccMandantiCount">—</strong>
+      <span>Aziende mandanti</span>
+    </div>
+
+    <div class="cc-stat-card">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-folder"></use>
+      </svg>
+      <strong id="ccDocumentiCount">—</strong>
+      <span>Documenti</span>
+    </div>
+
+    <div class="cc-stat-card">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-document"></use>
+      </svg>
+      <strong id="ccPreventiviCount">—</strong>
+      <span>Preventivi</span>
+    </div>
+
+    <div class="cc-stat-card">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-bell"></use>
+      </svg>
+      <strong id="ccNotificheCount">—</strong>
+      <span>Notifiche</span>
+    </div>
+
+    <div class="cc-stat-card">
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-list"></use>
+      </svg>
+      <strong id="ccAttivitaCount">—</strong>
+      <span>Attività aperte</span>
+    </div>
+
+  </div>
+
+  <!-- CENTRO IA -->
+
+  <div class="cc-panel">
+
+    <div class="cc-panel-header">
+
+      <svg class="cc-icon" aria-hidden="true">
+        <use href="#cc-icon-ai"></use>
+      </svg>
+
+      <h2>Centro IA</h2>
+
+    </div>
+
+    <div class="cc-ai-grid">
+
+      <div class="cc-ai-card">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-assistant"></use>
+        </svg>
+
+        <h3>Assistente Tecnico IA</h3>
+
+        <span class="cc-module-status">
+          In sviluppo
+        </span>
+
+      </div>
+
+      <div class="cc-ai-card">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-calculator"></use>
+        </svg>
+
+        <h3>Preventivatore IA</h3>
+
+        <span class="cc-module-status">
+          In sviluppo
+        </span>
+
+      </div>
+
+      <div class="cc-ai-card">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-project"></use>
+        </svg>
+
+        <h3>Progettazione IA</h3>
+
+        <span class="cc-module-status">
+          In sviluppo
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ATTIVITA RECENTI E MONITORAGGIO -->
+
+  <div class="cc-bottom-grid">
+
+    <!-- ATTIVITA RECENTI -->
+
+    <div class="cc-panel">
+
+      <div class="cc-panel-header">
+        <h2>Attività recenti</h2>
+      </div>
+
+      <div class="cc-panel-body" id="ccAttivitaRecenti">
+
+        <div class="cc-list-row">
+          <svg class="cc-icon" aria-hidden="true">
+            <use href="#cc-icon-users"></use>
+          </svg>
+          <span>Registrazioni clienti</span>
+        </div>
+
+        <div class="cc-list-row">
+          <svg class="cc-icon" aria-hidden="true">
+            <use href="#cc-icon-building"></use>
+          </svg>
+          <span>Aggiornamenti mandanti</span>
+        </div>
+
+        <div class="cc-list-row">
+          <svg class="cc-icon" aria-hidden="true">
+            <use href="#cc-icon-document"></use>
+          </svg>
+          <span>Note interne</span>
+        </div>
+
+        <div class="cc-list-row">
+          <svg class="cc-icon" aria-hidden="true">
+            <use href="#cc-icon-history"></use>
+          </svg>
+          <span>Modifiche commerciali</span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- DA MONITORARE -->
+
+    <div class="cc-panel">
+
+      <div class="cc-panel-header">
+        <h2>Da monitorare</h2>
+      </div>
+
+      <div class="cc-panel-body cc-monitor"
+           id="ccMonitoraggio">
+
+        <div class="cc-list-row">
+          <svg class="cc-icon" aria-hidden="true">
+            <use href="#cc-icon-clock"></use>
+          </svg>
+          <span>Condizioni in scadenza</span>
+        </div>
+
+        <div class="cc-list-row">
+          <svg class="cc-icon" aria-hidden="true">
+            <use href="#cc-icon-document"></use>
+          </svg>
+          <span>Documenti da aggiornare</span>
+        </div>
+
+        <div class="cc-list-row">
+          <svg class="cc-icon" aria-hidden="true">
+            <use href="#cc-icon-calendar"></use>
+          </svg>
+          <span>Promemoria</span>
+        </div>
+
+        <div class="cc-list-row">
+          <svg class="cc-icon" aria-hidden="true">
+            <use href="#cc-icon-list"></use>
+          </svg>
+          <span>Attività commerciali</span>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
 </div>
+
+<!-- FINE CONTROL CENTER -->
+
   
 <section id="gestione-clienti" class="panel workspace-page">
 
