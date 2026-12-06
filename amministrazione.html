@@ -3429,6 +3429,97 @@ document.getElementById('ccInfrastructureRefresh')
   
 // FINE MONITORAGGIO INFRASTRUTTURA
 
+// =========================================
+// CONTATORE PROMEMORIA CONTROL CENTER
+// =========================================
+
+let ccPromemoriaRichiesta = 0;
+
+async function loadPromemoriaCount() {
+
+  const richiesta = ++ccPromemoriaRichiesta;
+
+  const contatore =
+    document.getElementById('ccPromemoriaCount');
+
+  const selettore =
+    document.getElementById('ccOperativaPeriodo');
+
+  if (!contatore || !selettore) return;
+
+  try {
+
+    const periodo = selettore.value;
+
+    const oggi = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Rome',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+
+    let query = supabase
+      .from('mandanti_note_interne')
+      .select('id', {
+        count: 'exact',
+        head: true
+      })
+      .not('data_promemoria', 'is', null)
+      .eq('promemoria_completato', false);
+
+    if (periodo !== 'tutte') {
+
+      const inizio = new Date();
+      inizio.setHours(0, 0, 0, 0);
+
+      if (periodo === '7') {
+
+        inizio.setDate(inizio.getDate() - 6);
+
+      } else if (periodo === '30') {
+
+        inizio.setDate(inizio.getDate() - 29);
+
+      } else if (periodo === 'anno') {
+
+        inizio.setMonth(0, 1);
+
+      }
+
+      query = query.or(
+        'data_promemoria.lte.' + oggi +
+        ',created_at.gte.' + inizio.toISOString()
+      );
+
+    }
+
+    const { count, error } = await query;
+
+    if (richiesta !== ccPromemoriaRichiesta) return;
+
+    if (error) throw error;
+
+    contatore.textContent = count ?? '—';
+
+  } catch (error) {
+
+    if (richiesta !== ccPromemoriaRichiesta) return;
+
+    console.error(
+      'Errore contatore promemoria:',
+      error
+    );
+
+    contatore.textContent = '—';
+
+  }
+
+}
+document.getElementById('ccOperativaPeriodo')
+  .addEventListener('change', loadPromemoriaCount);
+  
+// FINE CONTATORE PROMEMORIA CONTROL CENTER
+
   // CONTATORE DOCUMENTI CONTROL CENTER
 
 async function loadDocumentCount() {
@@ -5444,6 +5535,7 @@ function mostraNoteInterne() {
   function aggiornaElenco() {
 
     elenco.innerHTML = '';
+        aggiornaContatoriPromemoria();
 
     const testoRicerca =
       ricerca.value.trim().toLocaleLowerCase('it-IT');
@@ -5560,15 +5652,66 @@ function mostraNoteInterne() {
 
       scheda.appendChild(testoNota);
 
+     
+      // STATO DEL PROMEMORIA
+
       if (elemento.data_promemoria) {
+
+        const oggi = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Europe/Rome',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+
+        let statoPromemoria;
+        let colorePromemoria;
+
+        if (elemento.promemoria_completato === true) {
+
+          statoPromemoria = 'Completato';
+          colorePromemoria = '#16834B';
+
+        } else if (elemento.data_promemoria < oggi) {
+
+          statoPromemoria = 'Scaduto';
+          colorePromemoria = '#B42318';
+
+        } else if (elemento.data_promemoria === oggi) {
+
+          statoPromemoria = 'In scadenza';
+          colorePromemoria = '#F07824';
+
+        } else {
+
+          statoPromemoria = 'Programmato';
+          colorePromemoria = '#286A96';
+
+        }
 
         aggiungiRiga(
           'Promemoria: ' +
-          formattaData(elemento.data_promemoria),
-          '#F07824'
-        ).style.fontWeight = '600';
+          formattaData(elemento.data_promemoria) +
+          ' — ' + statoPromemoria,
+          colorePromemoria
+        ).style.fontWeight = '700';
+
+        if (elemento.promemoria_completato === true) {
+
+          aggiungiRiga(
+            'Completato il: ' +
+            formattaDataOra(
+              elemento.promemoria_completato_il
+            ),
+            '#16834B'
+          ).style.fontSize = '12px';
+
+        }
 
       }
+
+      // FINE STATO DEL PROMEMORIA
+
 
       aggiungiRiga(
         'Creata il: ' +
@@ -5680,6 +5823,111 @@ function mostraNoteInterne() {
 
       scheda.appendChild(modifica);
       scheda.appendChild(elimina);
+
+      // GESTIONE COMPLETAMENTO PROMEMORIA
+
+      if (elemento.data_promemoria) {
+
+        const completato =
+          elemento.promemoria_completato === true;
+
+        const gestisciPromemoria = creaBottone(
+          completato
+            ? 'Riapri promemoria'
+            : 'Segna come completato',
+          completato
+            ? '#16834B'
+            : '#286A96'
+        );
+
+        gestisciPromemoria.addEventListener(
+          'click',
+          async () => {
+
+            aggiungi.disabled = true;
+
+            filtri.querySelectorAll('input, select').forEach(
+              campo => campo.disabled = true
+            );
+
+            elenco.querySelectorAll('button').forEach(
+              bottone => bottone.disabled = true
+            );
+
+            gestisciPromemoria.textContent =
+              'Aggiornamento...';
+
+            try {
+
+              const { data, error } = await supabase
+                .from('mandanti_note_interne')
+                .update({
+                  promemoria_completato: !completato
+                })
+                .eq('id', elemento.id)
+                .eq('azienda_id', aziendaId)
+                .eq('data_promemoria', elemento.data_promemoria)
+                .eq('promemoria_completato', completato)
+                .select()
+                .single();
+
+              if (error) throw error;
+
+              const indice = note.findIndex(
+                nota => nota.id === elemento.id
+              );
+
+              if (indice !== -1) {
+                note[indice] = data;
+              }
+
+              aggiornaElenco();
+
+              mostraMessaggio(
+                completato
+                  ? 'Promemoria riaperto correttamente.'
+                  : 'Promemoria completato correttamente.'
+              );
+
+            } catch (error) {
+
+              console.error(
+                'Errore aggiornamento promemoria:',
+                error
+              );
+
+              mostraMessaggio(
+                'Impossibile aggiornare il promemoria. Riapri la scheda e riprova.',
+                true
+              );
+
+              gestisciPromemoria.textContent =
+                completato
+                  ? 'Riapri promemoria'
+                  : 'Segna come completato';
+
+            } finally {
+
+              aggiungi.disabled = false;
+
+              filtri.querySelectorAll('input, select').forEach(
+                campo => campo.disabled = false
+              );
+
+              elenco.querySelectorAll('button').forEach(
+                bottone => bottone.disabled = false
+              );
+
+            }
+
+          }
+        );
+
+        scheda.appendChild(gestisciPromemoria);
+
+      }
+
+      // FINE GESTIONE COMPLETAMENTO PROMEMORIA
 
       elenco.appendChild(scheda);
 
@@ -5809,8 +6057,95 @@ function mostraNoteInterne() {
 
   });
 
+  
+  // RIEPILOGO PROMEMORIA
+
+  const riepilogoPromemoria = document.createElement('div');
+
+  Object.assign(riepilogoPromemoria.style, {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gap: '15px',
+    marginTop: '15px',
+    marginBottom: '18px'
+  });
+
+  function creaContatorePromemoria(etichetta, colore) {
+
+    const scheda = document.createElement('div');
+
+    Object.assign(scheda.style, {
+      background: '#FFFFFF',
+      border: '1px solid #D9E7F0',
+      borderRadius: '10px',
+      padding: '20px 10px',
+      textAlign: 'center',
+      cursor: 'default'
+    });
+
+    const numero = document.createElement('div');
+
+    numero.textContent = '—';
+
+    Object.assign(numero.style, {
+      color: colore,
+      fontSize: '30px',
+      fontWeight: '800',
+      marginBottom: '8px'
+    });
+
+    const titolo = document.createElement('div');
+
+    titolo.textContent = etichetta;
+
+    Object.assign(titolo.style, {
+      color: '#173F60',
+      fontSize: '13px',
+      fontWeight: '600'
+    });
+
+    scheda.appendChild(numero);
+    scheda.appendChild(titolo);
+
+    riepilogoPromemoria.appendChild(scheda);
+
+    return numero;
+
+  }
+
+  const promemoriaDaGestire = creaContatorePromemoria(
+    'Promemoria da gestire',
+    '#F07824'
+  );
+
+  const promemoriaCompletati = creaContatorePromemoria(
+    'Promemoria completati',
+    '#16834B'
+  );
+
+  function aggiornaContatoriPromemoria() {
+
+    const promemoria = note.filter(
+      elemento => elemento.data_promemoria
+    );
+
+    promemoriaDaGestire.textContent =
+      promemoria.filter(
+        elemento => elemento.promemoria_completato !== true
+      ).length;
+
+    promemoriaCompletati.textContent =
+      promemoria.filter(
+        elemento => elemento.promemoria_completato === true
+      ).length;
+
+  }
+
+  // FINE RIEPILOGO PROMEMORIA
+
   area.appendChild(aggiungi);
   area.appendChild(messaggio);
+  area.appendChild(riepilogoPromemoria);
   area.appendChild(filtri);
   area.appendChild(modulo);
   area.appendChild(elenco);
@@ -5818,6 +6153,7 @@ function mostraNoteInterne() {
   aggiornaElenco();
 
 }
+
 
     function mostraElenco(dati, campi) {
       if (!dati.length) {
@@ -6779,6 +7115,7 @@ async function updateRequest(id, newStatus) {
   await loadDocumentCount();
        await loadRecentActivity();
        await loadInfrastructure();
+       await loadPromemoriaCount();
 }
     } catch (error) {
       console.error(error);
@@ -6813,6 +7150,7 @@ if (authorized) {
   await loadDocumentCount();
   await loadRecentActivity();
   await loadInfrastructure();
+  await loadPromemoriaCount();
 }
   } catch (error) {
     console.error(error);
@@ -6835,9 +7173,10 @@ function openWorkspace(targetId) {
     );
   });
   
-  // AGGIORNAMENTO MONITORAGGIO INFRASTRUTTURA
+    // AGGIORNAMENTO DATI CONTROL CENTER
   if (targetId === 'pagina-control-center') {
     loadInfrastructure();
+    loadPromemoriaCount();
   }
   
   // Riporta la pagina all'inizio
