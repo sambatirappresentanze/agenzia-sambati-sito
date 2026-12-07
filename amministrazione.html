@@ -7003,7 +7003,7 @@ function renderCategory(clients, category, tableId, countId) {
 
 // APERTURA SCHEDA ANAGRAFICA CLIENTE
 
-function openClientDetail(client) {
+function openClientDetail(client, scorriInAlto = true) {
   currentClient = client;
 
   const fields = {
@@ -7107,7 +7107,9 @@ deleteButton.classList.toggle(
   'hidden',
   client.origine === 'registrazione'
 );
+if (scorriInAlto) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 }
   // ELIMINAZIONE DEFINITIVA CLIENTE MANUALE
 
@@ -7365,7 +7367,7 @@ SambatiConferme.mostra(
       );
 
       if (updatedClient) {
-        openClientDetail(updatedClient);
+        openClientDetail(updatedClient, false);
         const updatedMessage =
           document.getElementById('clientDetailMessage');
 
