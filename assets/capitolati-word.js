@@ -213,8 +213,8 @@
                 new Paragraph({
 
                     spacing: {
-                        after: 140
-                    },
+    after: 80
+},
 
                     children: [
 
@@ -538,11 +538,11 @@
                 "dei professionisti incaricati.",
 
                 {
-                    dimensione: 18,
-                    colore: COLORI.grigio,
-                    prima: 500,
-                    dopo: 200
-                }
+    dimensione: 18,
+    colore: COLORI.grigio,
+    prima: 240,
+    dopo: 100
+}
 
             )
 
