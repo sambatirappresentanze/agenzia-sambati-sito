@@ -4668,8 +4668,13 @@ if (campo.nome === 'tipologia') {
   modulo.appendChild(salva);
   modulo.appendChild(annulla);
   modulo.appendChild(messaggio);
-
+  
+const confermaReferenti = document.createElement('div');
+  
   function apriModulo(elemento = null) {
+    
+    SambatiConferme.rimuovi(confermaReferenti);
+    
     campi.forEach(campo => {
       campiInput[campo.nome].value =
         elemento?.[campo.nome] || '';
@@ -4874,6 +4879,17 @@ elimina.addEventListener('mouseleave', () => {
 
       chiudiModulo();
       aggiornaElenco();
+
+      elenco.before(confermaReferenti);
+
+      SambatiConferme.rimuovi(confermaReferenti);
+
+SambatiConferme.mostra(
+    confermaReferenti,
+    id
+        ? 'Modifiche salvate correttamente.'
+        : 'Referente creato correttamente.'
+);
 
     } catch (error) {
       console.error('Errore salvataggio referente:', error);
