@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Collaudo Word - Agenzia Sambati</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            font-family: Arial, sans-serif;
+            background: #F0F5F9;
+            color: #173F60;
+        }
+
+        .contenitore {
+            max-width: 760px;
+            margin: 40px auto;
+            padding: 35px;
+            background: #FFFFFF;
+            border-radius: 14px;
+            border: 1px solid #DCE7EF;
+        }
+
+        .marchio {
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #286A96;
+        }
+
+        .linea {
+            width: 70px;
+            height: 4px;
+            background: #F07824;
+            margin: 20px 0;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        p {
+            line-height: 1.7;
+        }
+
+        .dati {
+            background: #F0F5F9;
+            padding: 22px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 20px;
+            background: #286A96;
+            color: #FFFFFF;
+            border: 2px solid transparent;
+            border-radius: 9px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: #F07824;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #risultato {
+            margin-top: 20px;
+            padding: 18px;
+            background: #F0F5F9;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .successo {
+            color: #15803D;
+        }
+
+        .errore {
+            color: #B42318;
+        }
+
+        .nota {
+            font-size: 13px;
+            color: #64748B;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="contenitore">
+
+        <div class="marchio">
+            AGENZIA SAMBATI
+        </div>
+
+        <div class="linea"></div>
+
+        <h1>Collaudo Generatore Capitolati</h1>
+
+        <p>
+            Verifica del motore di generazione
+            dei documenti Word direttamente
+            nel browser.
+        </p>
+
+        <div class="dati">
+
+            <strong>Capitolato dimostrativo</strong>
+
+            <p>
+                Numero: 000001<br>
+                Revisione: 01<br>
+                Progetto: Villa residenziale<br>
+                Voci tecniche: 3<br>
+                Formato: Word (.docx)
+            </p>
+
+        </div>
+
+        <button id="generaWord" disabled>
+
+            GENERA CAPITOLATO WORD
+
+        </button>
+
+        <div id="risultato"
+             role="status"
+             aria-live="polite">
+
+            Verifica delle librerie in corso...
+
+        </div>
+
+        <p class="nota">
+            Pagina temporanea di collaudo.
+            Tutti i dati sono dimostrativi.
+            Nessuna informazione viene salvata
+            su Supabase.
+        </p>
+
+    </main>
+
+
+    <!-- LIBRERIA WORD -->
+
+    <script src="assets/docx-9.15.4.js"></script>
+
+
+    <!-- MOTORE WORD AGENZIA SAMBATI -->
+
+    <script src="assets/capitolati-word.js"></script>
+
+
+    <!-- COLLAUDO -->
+
+    <script>
+
+        const pulsante =
+            document.getElementById("generaWord");
+
+        const risultato =
+            document.getElementById("risultato");
+
+
+        const datiCollaudo = {
+
+            versione_schema_esportazione: 1,
+
+            numero: 1,
+
+            numero_revisione: 1,
+
+            titolo:
+                "Riqualificazione energetica villa residenziale",
+
+            descrizione:
+                "Capitolato dimostrativo relativo a un " +
+                "intervento di riqualificazione energetica " +
+                "e miglioramento del comfort abitativo. " +
+                "I contenuti sono utilizzati esclusivamente " +
+                "per il collaudo del sistema documentale.",
+
+            nome_progetto:
+                "Villa residenziale",
+
+            tipologia_intervento:
+                "Riqualificazione energetica",
+
+            indirizzo_cantiere:
+                "Cantiere dimostrativo",
+
+            committente:
+                "Committente di prova",
+
+            progettista:
+                "Studio tecnico dimostrativo",
+
+            confermato_il:
+                "2026-12-07T10:00:00+01:00",
+
+            modello: {
+
+                nome: "Capitolato integrato",
+
+                numero_versione: 1
+
+            },
+
+            voci: [
+
+                {
+
+                    posizione: 1,
+
+                    sezione:
+                        "Impianto di climatizzazione",
+
+                    codice_voce:
+                        "TEST-001",
+
+                    marchio:
+                        "MAXA",
+
+                    titolo:
+                        "Pompa di calore",
+
+                    descrizione_estesa:
+                        "Fornitura di una pompa di calore " +
+                        "destinata alla climatizzazione " +
+                        "dell'edificio. La configurazione " +
+                        "e il dimensionamento saranno " +
+                        "definiti dal progettista incaricato.",
+
+                    quantita: 1,
+
+                    unita_misura: "pz",
+
+                    norme_certificazioni: null
+
+                },
+
+                {
+
+                    posizione: 2,
+
+                    sezione:
+                        "Produzione acqua calda sanitaria",
+
+                    codice_voce:
+                        "TEST-002",
+
+                    marchio:
+                        "SUNERG",
+
+                    titolo:
+                        "Sistema solare termico",
+
+                    descrizione_estesa:
+                        "Fornitura di un sistema solare " +
+                        "termico per la produzione di " +
+                        "acqua calda sanitaria.\n\n" +
+                        "Il dimensionamento sarà effettuato " +
+                        "in funzione del fabbisogno " +
+                        "effettivo dell'edificio.",
+
+                    quantita: 1,
+
+                    unita_misura: "sistema",
+
+                    norme_certificazioni: null
+
+                },
+
+                {
+
+                    posizione: 3,
+
+                    sezione:
+                        "Fonti rinnovabili",
+
+                    codice_voce:
+                        "TEST-003",
+
+                    marchio:
+                        "WESTERN CO",
+
+                    titolo:
+                        "Sistema fotovoltaico con accumulo",
+
+                    descrizione_estesa:
+                        "Fornitura di un sistema per la " +
+                        "produzione e la gestione " +
+                        "dell'energia elettrica da fonte " +
+                        "rinnovabile. Configurazione da " +
+                        "definire in sede progettuale.",
+
+                    quantita: 1,
+
+                    unita_misura: "sistema",
+
+                    norme_certificazioni: null
+
+                }
+
+            ]
+
+        };
+
+
+        // VERIFICA CARICAMENTO LIBRERIE
+
+        if (
+            !window.docx ||
+            !window.docx.Packer
+        ) {
+
+            risultato.textContent =
+                "ERRORE: libreria docx non disponibile.";
+
+            risultato.className = "errore";
+
+        } else if (
+
+            !window.SambatiCapitolatiWord ||
+            typeof window.SambatiCapitolatiWord
+                .scaricaWord !== "function"
+
+        ) {
+
+            risultato.textContent =
+                "ERRORE: motore Word non disponibile.";
+
+            risultato.className = "errore";
+
+        } else {
+
+            risultato.textContent =
+                "Libreria e motore Word caricati correttamente.";
+
+            risultato.className = "successo";
+
+            pulsante.disabled = false;
+
+        }
+
+
+        // GENERAZIONE DOCUMENTO
+
+        pulsante.addEventListener(
+            "click",
+            async function () {
+
+                pulsante.disabled = true;
+
+                risultato.className = "";
+
+                risultato.textContent =
+                    "Generazione documento in corso...";
+
+                try {
+
+                    const nomeFile =
+                        await window.SambatiCapitolatiWord
+                            .scaricaWord(datiCollaudo);
+
+                    risultato.className = "successo";
+
+                    risultato.textContent =
+                        "Documento generato. " +
+                        "Download avviato: " +
+                        nomeFile;
+
+                } catch (errore) {
+
+                    risultato.className = "errore";
+
+                    risultato.textContent =
+                        "ERRORE: " + errore.message;
+
+                    console.error(errore);
+
+                } finally {
+
+                    pulsante.disabled = false;
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
