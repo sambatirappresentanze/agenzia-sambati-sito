@@ -4515,9 +4515,15 @@ azione.appendChild(messaggio);
       }
 
       mostraVisualizzazione();
-     messaggio.textContent = sezione + ': dati salvati correttamente.';
-      messaggio.style.color = '#16803C';
+      
+messaggio.textContent = '';
+messaggio.style.color = '';
 
+SambatiConferme.mostra(
+    messaggio,
+    sezione + ': dati salvati correttamente.'
+);
+      
     } catch (error) {
       console.error('Errore salvataggio ' + sezione + ':', error);
       messaggio.textContent =
