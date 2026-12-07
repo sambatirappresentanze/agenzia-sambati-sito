@@ -193,7 +193,7 @@
 
                 fontSize: 11,
 
-                margin: [0, 0, 0, 4]
+                margin: [0, 0, 0, 2]
 
             });
 
@@ -482,11 +482,11 @@
                 "dei professionisti incaricati.",
 
                 {
-                    dimensione: 9,
-                    colore: COLORI.grigio,
-                    prima: 12,
-                    dopo: 5
-                }
+    dimensione: 9,
+    colore: COLORI.grigio,
+    prima: 8,
+    dopo: 3
+}
 
             )
 
