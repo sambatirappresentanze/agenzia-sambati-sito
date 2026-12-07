@@ -9092,30 +9092,11 @@ if (modello.stato === 'bozza') {
 
                 ) {
 
-                   const conferma =
-    document.createElement('div');
-
-conferma.style.cssText =
-    'background:#E0F5E9;' +
-    'color:#16834B;' +
-    'border:1px solid #16834B;' +
-    'border-radius:8px;' +
-    'padding:14px;' +
-    'margin:12px 0;' +
-    'font-weight:600;';
-
-conferma.textContent =
-    '✓ Modifiche salvate correttamente.';
-
-messaggio.appendChild(conferma);
-
-conferma.scrollIntoView({
-
-    behavior: 'smooth',
-
-    block: 'center'
-
-});
+                  SambatiConferme.rimuovi(messaggio);
+SambatiConferme.mostra(
+    messaggio,
+    'Modifiche salvate correttamente.'
+);
 
                 }
 
