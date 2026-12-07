@@ -7514,9 +7514,13 @@ document.getElementById('newStatoCliente').value = 'prospect';
 
       document.getElementById('newClientForm').classList.add('hidden');
       document.getElementById('clientCategoriesOverview').classList.remove('hidden');
-      message.textContent = 'Cliente salvato correttamente.';
+     message.textContent = '';
 message.classList.remove('hidden');
 
+SambatiConferme.mostra(
+    message,
+    'Cliente salvato correttamente.'
+);
     } catch (error) {
   console.error('Errore salvataggio cliente:', error);
 
