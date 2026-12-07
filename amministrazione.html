@@ -8321,7 +8321,166 @@ inizializzaIconeCapitolati();
   // NAVIGAZIONE TRA LE SEZIONI DEL CONTROL CENTER
 const menuLinks = document.querySelectorAll('.admin-sidebar a');
 const workspacePages = document.querySelectorAll('.workspace-page');
+// ============================================
+// CONTATORI GENERATORE CAPITOLATI
+// ============================================
 
+const contatoriCapitolati = {
+
+    generati: 'capitolatiTotaliCount',
+
+    bozze: 'capitolatiBozzeCount',
+
+    prodotti: 'capitolatiProdottiCount',
+
+    clienti: 'capitolatiClientiCount',
+
+    mandanti: 'capitolatiMandantiCount',
+
+    esportazioni: 'capitolatiEsportazioniCount'
+
+};
+
+
+let richiestaStatisticheCapitolati = 0;
+
+
+function azzeraVisualizzazioneCapitolati() {
+
+    Object.values(contatoriCapitolati)
+        .forEach(id => {
+
+            const elemento =
+                document.getElementById(id);
+
+            if (elemento) {
+
+                elemento.textContent = '—';
+
+                elemento.removeAttribute('title');
+
+            }
+
+        });
+
+}
+
+
+async function aggiornaContatoriCapitolati() {
+
+    const richiesta =
+        ++richiestaStatisticheCapitolati;
+
+    azzeraVisualizzazioneCapitolati();
+
+    try {
+
+        const { data, error } =
+
+            await supabase.rpc(
+                'statistiche_capitolati_admin'
+            );
+
+        if (error) throw error;
+
+        if (
+            richiesta !==
+            richiestaStatisticheCapitolati
+        ) return;
+
+
+        // VALIDAZIONE DEI VALORI
+
+        for (
+            const chiave of
+            Object.keys(contatoriCapitolati)
+        ) {
+
+            if (
+                !Number.isSafeInteger(
+                    data?.[chiave]
+                ) ||
+                data[chiave] < 0
+            ) {
+
+                throw new Error(
+                    'Contatore non valido: ' +
+                    chiave
+                );
+
+            }
+
+        }
+
+
+        // AGGIORNAMENTO GRAFICO
+
+        for (
+            const [chiave, id] of
+            Object.entries(contatoriCapitolati)
+        ) {
+
+            const elemento =
+                document.getElementById(id);
+
+            if (elemento) {
+
+                elemento.textContent =
+                    data[chiave].toLocaleString(
+                        'it-IT'
+                    );
+
+            }
+
+        }
+
+    } catch (errore) {
+
+        if (
+            richiesta !==
+            richiestaStatisticheCapitolati
+        ) return;
+
+        console.error(
+            'Errore statistiche capitolati:',
+            errore
+        );
+
+        Object.values(contatoriCapitolati)
+            .forEach(id => {
+
+                const elemento =
+                    document.getElementById(id);
+
+                if (elemento) {
+
+                    elemento.textContent = '—';
+
+                    elemento.title =
+                        'Dato temporaneamente non disponibile';
+
+                }
+
+            });
+
+    }
+
+}
+
+
+// PULIZIA CONTATORI AL LOGOUT
+
+document.getElementById('logoutButton')
+    .addEventListener('click', () => {
+
+        richiestaStatisticheCapitolati++;
+
+        azzeraVisualizzazioneCapitolati();
+
+    }, true);
+
+
+// FINE CONTATORI GENERATORE CAPITOLATI
 function openWorkspace(targetId) {
   workspacePages.forEach(page => {
     page.classList.toggle('active', page.id === targetId);
@@ -8341,7 +8500,13 @@ function openWorkspace(targetId) {
     loadAttivitaCompletareCount();
     loadAttivitaGeneraliCount();
   }
-  
+  // AGGIORNAMENTO CONTATORI GENERATORE CAPITOLATI
+
+if (targetId === 'generatore-capitolati') {
+
+    aggiornaContatoriCapitolati();
+
+}
   // Riporta la pagina all'inizio
   window.scrollTo({
     top: 0,
