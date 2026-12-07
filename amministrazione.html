@@ -7346,8 +7346,13 @@ document.getElementById('saveClientChangesButton')
         if (integratedError) throw integratedError;
       }
 
-      message.textContent = 'Modifiche salvate correttamente.';
-      message.classList.remove('hidden');
+      message.textContent = '';
+message.classList.remove('hidden');
+
+SambatiConferme.mostra(
+    message,
+    'Modifiche salvate correttamente.'
+);
 
       await loadClients();
 
@@ -7364,10 +7369,13 @@ document.getElementById('saveClientChangesButton')
         const updatedMessage =
           document.getElementById('clientDetailMessage');
 
-        updatedMessage.textContent =
-          'Modifiche salvate correttamente.';
+       updatedMessage.textContent = '';
+updatedMessage.classList.remove('hidden');
 
-        updatedMessage.classList.remove('hidden');
+SambatiConferme.mostra(
+    updatedMessage,
+    'Modifiche salvate correttamente.'
+);
       }
 
     } catch (error) {
