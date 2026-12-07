@@ -8830,7 +8830,321 @@ inizializzaIconeCapitolati();
                     dettagli,
                     stato
                 );
+// ============================================
+// MODIFICA MODELLO IN BOZZA
+// ============================================
 
+if (modello.stato === 'bozza') {
+
+    const modificaBtn =
+        document.createElement('button');
+
+    modificaBtn.type = 'button';
+
+    modificaBtn.className = 'primary';
+
+    modificaBtn.style.cssText =
+        'display:block;margin-top:16px;';
+
+    modificaBtn.textContent =
+        'MODIFICA MODELLO';
+
+
+    const modificaForm =
+        document.createElement('form');
+
+    modificaForm.className = 'hidden';
+
+    modificaForm.style.cssText =
+        'border:1px solid #D9E7F0;' +
+        'border-radius:10px;' +
+        'padding:16px;' +
+        'margin-top:16px;';
+
+
+    modificaForm.innerHTML = `
+
+        <h3>Modifica modello</h3>
+
+        <label>
+            Codice modello
+
+            <input name="codice" readonly>
+        </label>
+
+        <label>
+            Nome modello *
+
+            <input name="nome"
+                maxlength="200"
+                required>
+        </label>
+
+        <label>
+            Categoria *
+
+            <select name="categoria"
+                required
+                style="width:100%;
+                       padding:12px;
+                       border:1px solid #D9E7F0;
+                       border-radius:8px;">
+
+                ${opzioniCategorie}
+
+            </select>
+        </label>
+
+        <label>
+            Descrizione
+
+            <textarea name="descrizione"
+                maxlength="5000"
+                rows="5"
+                style="width:100%;
+                       padding:12px;
+                       border:1px solid #D9E7F0;
+                       border-radius:8px;
+                       font-family:inherit;
+                       font-size:14px;
+                       resize:vertical;">
+            </textarea>
+
+        </label>
+
+        <div class="actions"
+            style="margin-top:16px;">
+
+            <button type="submit"
+                class="primary">
+
+                SALVA MODIFICHE
+
+            </button>
+
+            <button type="button"
+                class="primary"
+                data-annulla>
+
+                ANNULLA
+
+            </button>
+
+        </div>
+
+        <p data-esito
+            role="status"
+            aria-live="polite">
+        </p>
+
+    `;
+
+
+    const campi =
+        modificaForm.elements;
+
+    const salvaModifica =
+        modificaForm.querySelector(
+            'button[type="submit"]'
+        );
+
+    const annullaModifica =
+        modificaForm.querySelector(
+            '[data-annulla]'
+        );
+
+    const esitoModifica =
+        modificaForm.querySelector(
+            '[data-esito]'
+        );
+
+
+    // APERTURA SCHEDA MODIFICA
+
+    modificaBtn.addEventListener(
+        'click',
+        () => {
+
+            campi.codice.value =
+                modello.codice;
+
+            campi.nome.value =
+                modello.nome;
+
+            campi.categoria.value =
+                modello.categoria;
+
+            campi.descrizione.value =
+                modello.descrizione || '';
+
+            esitoModifica.textContent = '';
+
+            modificaBtn.disabled = true;
+
+            modificaForm.classList.remove(
+                'hidden'
+            );
+
+            campi.nome.focus();
+
+        }
+    );
+
+
+    // ANNULLAMENTO MODIFICA
+
+    annullaModifica.addEventListener(
+        'click',
+        () => {
+
+            modificaForm.classList.add(
+                'hidden'
+            );
+
+            esitoModifica.textContent = '';
+
+            modificaBtn.disabled = false;
+
+        }
+    );
+
+
+    // SALVATAGGIO MODIFICHE
+
+    modificaForm.addEventListener(
+        'submit',
+        async evento => {
+
+            evento.preventDefault();
+
+            if (salvaModifica.disabled) return;
+
+            const ciclo = cicloPannello;
+
+            const richiesta =
+                richiestaCorrente;
+
+
+            salvaModifica.disabled = true;
+
+            annullaModifica.disabled = true;
+
+            esitoModifica.style.color =
+                '#173F60';
+
+            esitoModifica.textContent =
+                'Salvataggio modifiche...';
+
+
+            try {
+
+                await modulo.modificaModelloCapitolato(
+
+                    modello.id,
+
+                    modello.updated_at,
+
+                    {
+
+                        nome: campi.nome.value,
+
+                        categoria:
+                            campi.categoria.value,
+
+                        descrizione:
+                            campi.descrizione.value
+
+                    }
+
+                );
+
+
+                if (
+
+                    ciclo !== cicloPannello ||
+
+                    richiesta !== richiestaCorrente ||
+
+                    !scheda.isConnected
+
+                ) return;
+
+
+                const aggiornamento =
+                    richiestaCorrente + 1;
+
+                await aggiornaModelli(
+                    paginaCorrente,
+                    false
+                );
+
+
+                if (
+
+                    ciclo === cicloPannello &&
+
+                    aggiornamento ===
+                        richiestaCorrente &&
+
+                    messaggio.textContent.startsWith(
+                        'Modelli trovati:'
+                    )
+
+                ) {
+
+                    messaggio.textContent +=
+                        ' — Modello modificato correttamente.';
+
+                }
+
+
+            } catch (errore) {
+
+                if (
+
+                    ciclo !== cicloPannello ||
+
+                    richiesta !== richiestaCorrente ||
+
+                    !scheda.isConnected
+
+                ) return;
+
+
+                console.error(errore);
+
+                esitoModifica.style.color =
+                    '#B94343';
+
+                esitoModifica.textContent =
+
+                    errore instanceof Error
+
+                        ? errore.message
+
+                        : 'Errore durante la modifica del modello.';
+
+
+            } finally {
+
+                salvaModifica.disabled = false;
+
+                annullaModifica.disabled = false;
+
+            }
+
+        }
+    );
+
+
+    scheda.append(
+        modificaBtn,
+        modificaForm
+    );
+
+}
+
+// FINE MODIFICA MODELLO IN BOZZA
                 elenco.appendChild(scheda);
 
             }
