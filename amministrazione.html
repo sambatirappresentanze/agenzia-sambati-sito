@@ -5814,7 +5814,7 @@ function mostraNoteInterne() {
     '#286A96'
   );
 
-  const messaggio = document.createElement('p');
+  const messaggio = document.createElement('div');
   messaggio.setAttribute('role', 'status');
 
   function mostraMessaggio(testo, errore = false) {
@@ -6534,9 +6534,14 @@ function mostraNoteInterne() {
       chiudiModulo();
       aggiornaElenco();
 
-      mostraMessaggio(
-        'Nota salvata correttamente.'
-      );
+      mostraMessaggio('');
+
+SambatiConferme.mostra(
+    messaggio,
+    id
+        ? 'Modifiche salvate correttamente.'
+        : 'Nota interna creata correttamente.'
+);
 
     } catch (error) {
 
