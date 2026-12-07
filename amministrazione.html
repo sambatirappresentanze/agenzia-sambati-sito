@@ -8318,6 +8318,823 @@ inizializzaIconeCapitolati();
 }
 
 // FINE ARCHIVIO CAPITOLATI AMMINISTRATIVO
+  // ============================================
+// INTERFACCIA GESTIONE MODELLI DI CAPITOLATO
+// ============================================
+
+{
+    const pulsanteModelli =
+        document.getElementById('capitolatiModelliBtn');
+
+    const areaCapitolati =
+        document.getElementById('capitolatiWorkspace');
+
+    const pannelloModelli =
+        document.createElement('div');
+
+    pannelloModelli.id =
+        'capitolatiModelliPanel';
+
+    pannelloModelli.className =
+        'capitolati-recent-panel hidden';
+
+
+    const categorie = {
+
+        edilizia: 'Edilizia',
+
+        impiantistica: 'Impiantistica',
+
+        fonti_rinnovabili: 'Fonti rinnovabili',
+
+        integrato: 'Integrato',
+
+        personalizzato: 'Personalizzato'
+
+    };
+
+
+    const opzioniCategorie =
+        Object.entries(categorie)
+            .map(([valore, nome]) =>
+
+                `<option value="${valore}">
+                    ${nome}
+                </option>`
+
+            ).join('');
+
+
+    pannelloModelli.innerHTML = `
+
+        <div class="capitolati-panel-header">
+            MODELLI DI CAPITOLATO
+        </div>
+
+        <div class="capitolati-recent-content">
+
+            <button type="button"
+                id="capModelliChiudi"
+                class="primary">
+                CHIUDI MODELLI
+            </button>
+
+
+            <button type="button"
+                id="capModelliNuovo"
+                class="primary"
+                style="width:100%;margin-top:20px;">
+
+                + CREA NUOVO MODELLO
+
+            </button>
+
+
+            <form id="capModelliForm"
+                class="hidden"
+                style="border:1px solid #D9E7F0;
+                       border-radius:10px;
+                       padding:16px;
+                       margin-top:16px;">
+
+                <h3>Nuovo modello di capitolato</h3>
+
+                <label for="capModelloCodice">
+                    Codice modello *
+                </label>
+
+                <input id="capModelloCodice"
+                    maxlength="50"
+                    required
+                    placeholder="Es. CAP-INTEGRATO">
+
+                <label for="capModelloNome">
+                    Nome modello *
+                </label>
+
+                <input id="capModelloNome"
+                    maxlength="200"
+                    required
+                    placeholder="Nome del modello">
+
+                <label for="capModelloCategoria">
+                    Categoria *
+                </label>
+
+                <select id="capModelloCategoria"
+                    required
+                    style="width:100%;padding:12px;
+                           border:1px solid #D9E7F0;
+                           border-radius:8px;">
+
+                    <option value="">
+                        Seleziona categoria
+                    </option>
+
+                    ${opzioniCategorie}
+
+                </select>
+
+
+                <label for="capModelloDescrizione">
+                    Descrizione
+                </label>
+
+                <textarea id="capModelloDescrizione"
+                    maxlength="5000"
+                    rows="5"
+                    style="width:100%;
+                           padding:12px;
+                           border:1px solid #D9E7F0;
+                           border-radius:8px;
+                           font-family:inherit;
+                           font-size:14px;
+                           resize:vertical;">
+                </textarea>
+
+
+                <p class="subtitle">
+                    Il modello verrà salvato in bozza.
+                    Non sarà ancora visibile ai clienti.
+                </p>
+
+
+                <div class="actions">
+
+                    <button type="submit"
+                        id="capModelloSalva"
+                        class="primary">
+
+                        SALVA BOZZA
+
+                    </button>
+
+                    <button type="button"
+                        id="capModelloAnnulla"
+                        class="primary">
+
+                        ANNULLA
+
+                    </button>
+
+                </div>
+
+                <p id="capModelloEsito"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+            </form>
+
+
+            <label for="capModelliRicerca">
+                Cerca per nome
+            </label>
+
+            <input id="capModelliRicerca"
+                type="search"
+                maxlength="200"
+                placeholder="Cerca modello...">
+
+
+            <label for="capModelliCategoriaFiltro">
+                Categoria
+            </label>
+
+            <select id="capModelliCategoriaFiltro"
+                style="width:100%;padding:12px;
+                       border:1px solid #D9E7F0;
+                       border-radius:8px;">
+
+                <option value="">
+                    Tutte le categorie
+                </option>
+
+                ${opzioniCategorie}
+
+            </select>
+
+
+            <label for="capModelliStato">
+                Stato modello
+            </label>
+
+            <select id="capModelliStato"
+                style="width:100%;padding:12px;
+                       border:1px solid #D9E7F0;
+                       border-radius:8px;">
+
+                <option value="">
+                    Tutti gli stati
+                </option>
+
+                <option value="bozza">
+                    Bozza
+                </option>
+
+                <option value="attivo">
+                    Pubblicato
+                </option>
+
+                <option value="ritirato">
+                    Ritirato
+                </option>
+
+            </select>
+
+
+            <button type="button"
+                id="capModelliCerca"
+                class="primary"
+                style="width:100%;margin:16px 0;">
+
+                CERCA / AGGIORNA
+
+            </button>
+
+
+            <p id="capModelliMessaggio"
+                class="subtitle"
+                role="status"
+                aria-live="polite">
+            </p>
+
+            <div id="capModelliElenco"></div>
+
+
+            <div style="display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        flex-wrap:wrap;
+                        gap:10px;
+                        margin-top:20px;">
+
+                <button type="button"
+                    class="primary"
+                    id="capModelliPrecedente"
+                    disabled>
+
+                    Precedente
+
+                </button>
+
+                <span id="capModelliPagina">
+                    Pagina 1 di 1
+                </span>
+
+                <button type="button"
+                    class="primary"
+                    id="capModelliSuccessiva"
+                    disabled>
+
+                    Successiva
+
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    areaCapitolati.appendChild(pannelloModelli);
+
+
+    const elemento = id =>
+        pannelloModelli.querySelector('#' + id);
+
+
+    const form =
+        elemento('capModelliForm');
+
+    const elenco =
+        elemento('capModelliElenco');
+
+    const messaggio =
+        elemento('capModelliMessaggio');
+
+    const esito =
+        elemento('capModelloEsito');
+
+    const precedente =
+        elemento('capModelliPrecedente');
+
+    const successiva =
+        elemento('capModelliSuccessiva');
+
+    const cerca =
+        elemento('capModelliCerca');
+
+    const salva =
+        elemento('capModelloSalva');
+
+    const annulla =
+        elemento('capModelloAnnulla');
+
+    const chiudi =
+        elemento('capModelliChiudi');
+
+
+    let paginaCorrente = 1;
+
+    let totalePagine = 1;
+
+    let richiestaCorrente = 0;
+
+    let cicloPannello = 0;
+
+    let salvataggioInCorso = false;
+
+    let filtriApplicati = {};
+
+
+    // CARICAMENTO ELENCO MODELLI
+
+    async function aggiornaModelli(
+        pagina = 1,
+        nuoviFiltri = true
+    ) {
+
+        const richiesta =
+            ++richiestaCorrente;
+
+
+        if (nuoviFiltri) {
+
+            filtriApplicati = {
+
+                ricerca:
+                    elemento('capModelliRicerca').value,
+
+                categoria:
+                    elemento('capModelliCategoriaFiltro').value,
+
+                stato:
+                    elemento('capModelliStato').value
+
+            };
+
+        }
+
+
+        elenco.replaceChildren();
+
+        messaggio.textContent =
+            'Caricamento modelli...';
+
+        precedente.disabled = true;
+
+        successiva.disabled = true;
+
+        cerca.disabled = true;
+
+
+        try {
+
+            const modulo = await import(
+                './assets/capitolati-admin.js'
+            );
+
+
+            const risultato =
+                await modulo.caricaModelliCapitolati({
+
+                    ...filtriApplicati,
+
+                    pagina: pagina
+
+                });
+
+
+            if (
+                richiesta !== richiestaCorrente
+            ) return;
+
+
+            paginaCorrente = risultato.pagina;
+
+            totalePagine = risultato.totalePagine;
+
+
+            messaggio.textContent =
+                'Modelli trovati: ' +
+                risultato.totale;
+
+
+            elemento('capModelliPagina')
+                .textContent =
+
+                'Pagina ' +
+                paginaCorrente +
+                ' di ' +
+                totalePagine;
+
+
+            if (risultato.modelli.length === 0) {
+
+                const vuoto =
+                    document.createElement('p');
+
+                vuoto.className = 'empty';
+
+                vuoto.textContent =
+                    'Nessun modello presente.';
+
+                elenco.appendChild(vuoto);
+
+            }
+
+
+            for (const modello of risultato.modelli) {
+
+                const scheda =
+                    document.createElement('div');
+
+                scheda.style.cssText =
+                    'border:1px solid #D9E7F0;' +
+                    'border-radius:10px;' +
+                    'padding:16px;' +
+                    'margin-top:12px;' +
+                    'overflow-wrap:anywhere;';
+
+
+                const codice =
+                    document.createElement('small');
+
+                codice.style.color = '#F07824';
+
+                codice.textContent =
+                    modello.codice;
+
+
+                const nome =
+                    document.createElement('h3');
+
+                nome.textContent =
+                    modello.nome;
+
+
+                const descrizione =
+                    document.createElement('p');
+
+                descrizione.textContent =
+                    modello.descrizione ||
+                    'Nessuna descrizione';
+
+
+                const dettagli =
+                    document.createElement('p');
+
+                dettagli.className = 'subtitle';
+
+                dettagli.textContent =
+
+                    (
+                        categorie[modello.categoria] ||
+                        modello.categoria
+                    ) +
+
+                    ' | Versione ' +
+
+                    modulo.formattaRevisione(
+                        modello.numero_versione
+                    );
+
+
+                const stato =
+                    document.createElement('strong');
+
+                stato.textContent =
+
+                    modello.stato === 'attivo'
+                        ? 'Pubblicato'
+                        : modello.stato === 'ritirato'
+                            ? 'Ritirato'
+                            : 'Bozza';
+
+
+                stato.style.color =
+
+                    modello.stato === 'attivo'
+                        ? '#16834B'
+                        : modello.stato === 'ritirato'
+                            ? '#637D90'
+                            : '#F07824';
+
+
+                scheda.append(
+                    codice,
+                    nome,
+                    descrizione,
+                    dettagli,
+                    stato
+                );
+
+                elenco.appendChild(scheda);
+
+            }
+
+
+            precedente.disabled =
+                paginaCorrente <= 1;
+
+            successiva.disabled =
+                paginaCorrente >= totalePagine;
+
+
+        } catch (errore) {
+
+            if (
+                richiesta !== richiestaCorrente
+            ) return;
+
+            console.error(errore);
+
+            messaggio.textContent =
+                'Errore durante il caricamento dei modelli.';
+
+
+        } finally {
+
+            if (
+                richiesta === richiestaCorrente
+            ) {
+
+                cerca.disabled = false;
+
+            }
+
+        }
+
+    }
+
+
+    // CREAZIONE NUOVO MODELLO
+
+    form.addEventListener(
+        'submit',
+        async evento => {
+
+            evento.preventDefault();
+
+            if (salvataggioInCorso) return;
+
+            const ciclo = cicloPannello;
+
+            salvataggioInCorso = true;
+
+            salva.disabled = true;
+
+            annulla.disabled = true;
+
+            chiudi.disabled = true;
+
+            esito.textContent =
+                'Salvataggio in corso...';
+
+
+            try {
+
+                const modulo = await import(
+                    './assets/capitolati-admin.js'
+                );
+
+
+                await modulo.creaModelloCapitolato({
+
+                    codice:
+                        elemento('capModelloCodice').value,
+
+                    nome:
+                        elemento('capModelloNome').value,
+
+                    categoria:
+                        elemento('capModelloCategoria').value,
+
+                    descrizione:
+                        elemento('capModelloDescrizione').value
+
+                });
+
+
+                if (ciclo !== cicloPannello) return;
+
+
+                form.reset();
+
+                esito.textContent =
+                    'Modello salvato correttamente in bozza.';
+
+                esito.style.color = '#16834B';
+
+
+                elemento('capModelliRicerca').value = '';
+
+                elemento('capModelliCategoriaFiltro')
+                    .value = '';
+
+                elemento('capModelliStato').value =
+                    'bozza';
+
+
+                await aggiornaModelli(1);
+
+
+            } catch (errore) {
+
+                if (ciclo !== cicloPannello) return;
+
+                console.error(errore);
+
+                esito.style.color = '#B94343';
+
+                esito.textContent =
+
+                    errore instanceof Error
+
+                        ? errore.message
+
+                        : 'Errore durante il salvataggio.';
+
+
+            } finally {
+
+                salvataggioInCorso = false;
+
+                salva.disabled = false;
+
+                annulla.disabled = false;
+
+                chiudi.disabled = false;
+
+            }
+
+        }
+    );
+
+
+    // APERTURA E CHIUSURA PANNELLO
+
+    function chiudiModelli() {
+
+        cicloPannello++;
+
+        richiestaCorrente++;
+
+        elenco.replaceChildren();
+
+        form.reset();
+
+        form.classList.add('hidden');
+
+        esito.textContent = '';
+
+        messaggio.textContent = '';
+
+        elemento('capModelliRicerca').value = '';
+
+        elemento('capModelliCategoriaFiltro').value = '';
+
+        elemento('capModelliStato').value = '';
+
+        paginaCorrente = 1;
+
+        totalePagine = 1;
+
+        filtriApplicati = {};
+
+        precedente.disabled = true;
+
+        successiva.disabled = true;
+
+        cerca.disabled = false;
+
+        elemento('capModelliPagina').textContent =
+            'Pagina 1 di 1';
+
+        pannelloModelli.classList.add('hidden');
+
+    }
+
+
+    pulsanteModelli.addEventListener(
+        'click',
+        () => {
+
+            document.getElementById(
+                'capArchivioChiudi'
+            )?.click();
+
+            pannelloModelli.classList.remove('hidden');
+
+            aggiornaModelli(1);
+
+            pannelloModelli.scrollIntoView({
+
+                behavior: 'smooth',
+
+                block: 'start'
+
+            });
+
+        }
+    );
+
+
+    elemento('capModelliNuovo')
+        .addEventListener('click', () => {
+
+            if (salvataggioInCorso) return;
+
+            form.classList.remove('hidden');
+
+            esito.textContent = '';
+
+            elemento('capModelloCodice').focus();
+
+        });
+
+
+    annulla.addEventListener(
+        'click',
+        () => {
+
+            form.reset();
+
+            esito.textContent = '';
+
+            form.classList.add('hidden');
+
+        }
+    );
+
+
+    chiudi.addEventListener(
+        'click',
+        chiudiModelli
+    );
+
+
+    cerca.addEventListener(
+        'click',
+        () => aggiornaModelli(1)
+    );
+
+
+    precedente.addEventListener(
+        'click',
+        () => {
+
+            if (paginaCorrente > 1) {
+
+                aggiornaModelli(
+                    paginaCorrente - 1,
+                    false
+                );
+
+            }
+
+        }
+    );
+
+
+    successiva.addEventListener(
+        'click',
+        () => {
+
+            if (paginaCorrente < totalePagine) {
+
+                aggiornaModelli(
+                    paginaCorrente + 1,
+                    false
+                );
+
+            }
+
+        }
+    );
+
+
+    document.getElementById(
+        'capitolatiArchivioBtn'
+    ).addEventListener(
+        'click',
+        chiudiModelli
+    );
+
+
+    document.getElementById(
+        'logoutButton'
+    ).addEventListener(
+        'click',
+        chiudiModelli,
+        true
+    );
+
+}
+
+// FINE INTERFACCIA GESTIONE MODELLI DI CAPITOLATO
   // NAVIGAZIONE TRA LE SEZIONI DEL CONTROL CENTER
 const menuLinks = document.querySelectorAll('.admin-sidebar a');
 const workspacePages = document.querySelectorAll('.workspace-page');
