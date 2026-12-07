@@ -5676,9 +5676,14 @@ function mostraCondizioni() {
       chiudiModulo();
       aggiornaElenco();
 
-      mostraMessaggio(
-        'Condizione salvata correttamente.'
-      );
+      mostraMessaggio('');
+
+SambatiConferme.mostra(
+    messaggio,
+    id
+        ? 'Modifiche salvate correttamente.'
+        : 'Condizione commerciale creata correttamente.'
+);
 
     } catch (error) {
 
