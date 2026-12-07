@@ -7790,6 +7790,534 @@ function inizializzaIconeCapitolati() {
 inizializzaIconeCapitolati();
 
 // FINE ICONE GENERATORE CAPITOLATI
+  // ============================================
+// ARCHIVIO CAPITOLATI AMMINISTRATIVO
+// ============================================
+
+{
+    const pulsanteArchivio =
+        document.getElementById(
+            'capitolatiArchivioBtn'
+        );
+
+    const areaCapitolati =
+        document.getElementById(
+            'capitolatiWorkspace'
+        );
+
+    const pannelloArchivio =
+        document.createElement('div');
+
+    pannelloArchivio.id =
+        'capitolatiArchivioPanel';
+
+    pannelloArchivio.className =
+        'capitolati-recent-panel hidden';
+
+    pannelloArchivio.innerHTML = `
+
+        <div class="capitolati-panel-header">
+            ARCHIVIO CAPITOLATI
+        </div>
+
+        <div class="capitolati-recent-content">
+
+            <button type="button"
+                id="capArchivioChiudi"
+                class="primary">
+                CHIUDI ARCHIVIO
+            </button>
+
+            <label for="capArchivioRicerca">
+                Cerca per titolo
+            </label>
+
+            <input id="capArchivioRicerca"
+                type="search"
+                maxlength="200"
+                placeholder="Cerca capitolato...">
+
+            <label for="capArchivioStato">
+                Stato capitolato
+            </label>
+
+            <select id="capArchivioStato"
+                style="width:100%;
+                       padding:12px;
+                       border:1px solid #D9E7F0;
+                       border-radius:8px;
+                       color:#173F60;
+                       background:white;">
+
+                <option value="">
+                    Tutti gli stati
+                </option>
+
+                <option value="bozza">
+                    Bozze
+                </option>
+
+                <option value="generato">
+                    Generati
+                </option>
+
+            </select>
+
+            <label style="display:flex;
+                          align-items:center;
+                          gap:10px;">
+
+                <input type="checkbox"
+                    id="capArchivioArchiviati"
+                    style="width:18px;
+                           min-height:18px;
+                           padding:0;">
+
+                Mostra capitolati archiviati
+
+            </label>
+
+            <button type="button"
+                id="capArchivioCerca"
+                class="primary"
+                style="width:100%;
+                       margin:12px 0 20px;">
+
+                CERCA / AGGIORNA
+
+            </button>
+
+            <div id="capArchivioMessaggio"
+                role="status"
+                aria-live="polite"
+                class="subtitle">
+            </div>
+
+            <div id="capArchivioElenco"></div>
+
+            <div style="display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        gap:10px;
+                        flex-wrap:wrap;
+                        margin-top:20px;">
+
+                <button type="button"
+                    class="primary"
+                    id="capArchivioPrecedente"
+                    disabled>
+                    Precedente
+                </button>
+
+                <span id="capArchivioPagina">
+                    Pagina 1 di 1
+                </span>
+
+                <button type="button"
+                    class="primary"
+                    id="capArchivioSuccessiva"
+                    disabled>
+                    Successiva
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+    areaCapitolati.appendChild(
+        pannelloArchivio
+    );
+
+
+    const ricerca =
+        document.getElementById(
+            'capArchivioRicerca'
+        );
+
+    const stato =
+        document.getElementById(
+            'capArchivioStato'
+        );
+
+    const archiviati =
+        document.getElementById(
+            'capArchivioArchiviati'
+        );
+
+    const elenco =
+        document.getElementById(
+            'capArchivioElenco'
+        );
+
+    const messaggio =
+        document.getElementById(
+            'capArchivioMessaggio'
+        );
+
+    const precedente =
+        document.getElementById(
+            'capArchivioPrecedente'
+        );
+
+    const successiva =
+        document.getElementById(
+            'capArchivioSuccessiva'
+        );
+
+    const indicatorePagina =
+        document.getElementById(
+            'capArchivioPagina'
+        );
+
+    const cerca =
+        document.getElementById(
+            'capArchivioCerca'
+        );
+
+
+    let paginaCorrente = 1;
+
+    let totalePagine = 1;
+
+    let richiestaCorrente = 0;
+
+
+    // CARICAMENTO ARCHIVIO
+
+    async function aggiornaArchivio(pagina = 1) {
+
+        const richiesta =
+            ++richiestaCorrente;
+
+        elenco.replaceChildren();
+
+        messaggio.textContent =
+            'Caricamento capitolati...';
+
+        precedente.disabled = true;
+
+        successiva.disabled = true;
+
+        cerca.disabled = true;
+
+        try {
+
+            const modulo = await import(
+                './assets/capitolati-admin.js'
+            );
+
+            const risultato =
+                await modulo.caricaArchivio({
+
+                    pagina: pagina,
+
+                    ricerca: ricerca.value,
+
+                    stato: stato.value,
+
+                    archiviati: archiviati.checked
+
+                });
+
+            if (
+                richiesta !== richiestaCorrente
+            ) return;
+
+
+            paginaCorrente =
+                risultato.pagina;
+
+            totalePagine =
+                risultato.totalePagine;
+
+
+            messaggio.textContent =
+                'Capitolati trovati: ' +
+                risultato.totale;
+
+
+            indicatorePagina.textContent =
+                'Pagina ' +
+                paginaCorrente +
+                ' di ' +
+                totalePagine;
+
+
+            if (
+                risultato.capitolati.length === 0
+            ) {
+
+                const vuoto =
+                    document.createElement('p');
+
+                vuoto.className =
+                    'empty';
+
+                vuoto.textContent =
+                    'Nessun capitolato trovato.';
+
+                elenco.appendChild(vuoto);
+
+            }
+
+
+            for (
+                const capitolato of
+                risultato.capitolati
+            ) {
+
+                const scheda =
+                    document.createElement('div');
+
+                scheda.style.cssText =
+                    'border:1px solid #D9E7F0;' +
+                    'border-radius:10px;' +
+                    'padding:16px;' +
+                    'margin-top:12px;' +
+                    'overflow-wrap:anywhere;';
+
+
+                const numero =
+                    document.createElement('small');
+
+                numero.style.color =
+                    '#F07824';
+
+                numero.textContent =
+                    'CAPITOLATO N. ' +
+                    modulo.formattaNumero(
+                        capitolato.numero
+                    );
+
+
+                const titolo =
+                    document.createElement('h3');
+
+                titolo.textContent =
+                    capitolato.titolo;
+
+
+                const progetto =
+                    document.createElement('p');
+
+                progetto.textContent =
+                    'Progetto: ' +
+                    (
+                        capitolato.nome_progetto ||
+                        'Non specificato'
+                    );
+
+
+                const informazioni =
+                    document.createElement('p');
+
+                informazioni.className =
+                    'subtitle';
+
+                informazioni.textContent =
+
+                    (
+                        capitolato.stato === 'bozza'
+                            ? 'Bozza'
+                            : 'Generato'
+                    ) +
+
+                    ' | Revisione ' +
+
+                    modulo.formattaRevisione(
+                        capitolato.numero_revisione
+                    ) +
+
+                    ' | Ultima modifica: ' +
+
+                    modulo.formattaData(
+                        capitolato.updated_at
+                    );
+
+
+                scheda.append(
+                    numero,
+                    titolo,
+                    progetto,
+                    informazioni
+                );
+
+                elenco.appendChild(scheda);
+
+            }
+
+
+            precedente.disabled =
+                paginaCorrente <= 1;
+
+            successiva.disabled =
+                paginaCorrente >= totalePagine;
+
+
+        } catch (errore) {
+
+            if (
+                richiesta !== richiestaCorrente
+            ) return;
+
+            console.error(errore);
+
+            messaggio.textContent =
+                'Errore durante il caricamento ' +
+                'dell’archivio capitolati.';
+
+        } finally {
+
+            if (
+                richiesta === richiestaCorrente
+            ) {
+
+                cerca.disabled = false;
+
+            }
+
+        }
+
+    }
+
+
+    // CHIUSURA E PULIZIA ARCHIVIO
+
+    function chiudiArchivio() {
+
+        richiestaCorrente++;
+
+        elenco.replaceChildren();
+
+        messaggio.textContent = '';
+
+        ricerca.value = '';
+
+        stato.value = '';
+
+        archiviati.checked = false;
+
+        cerca.disabled = false;
+
+        precedente.disabled = true;
+
+        successiva.disabled = true;
+
+        paginaCorrente = 1;
+
+        totalePagine = 1;
+
+        indicatorePagina.textContent =
+            'Pagina 1 di 1';
+
+        pannelloArchivio.classList.add(
+            'hidden'
+        );
+
+    }
+
+
+    // COLLEGAMENTO PULSANTI
+
+    pulsanteArchivio.addEventListener(
+        'click',
+        () => {
+
+            pannelloArchivio.classList.remove(
+                'hidden'
+            );
+
+            aggiornaArchivio(1);
+
+            pannelloArchivio.scrollIntoView({
+
+                behavior: 'smooth',
+
+                block: 'start'
+
+            });
+
+        }
+    );
+
+
+    cerca.addEventListener(
+        'click',
+        () => aggiornaArchivio(1)
+    );
+
+
+    ricerca.addEventListener(
+        'keydown',
+        evento => {
+
+            if (evento.key === 'Enter') {
+
+                evento.preventDefault();
+
+                aggiornaArchivio(1);
+
+            }
+
+        }
+    );
+
+
+    precedente.addEventListener(
+        'click',
+        () => {
+
+            if (paginaCorrente > 1) {
+
+                aggiornaArchivio(
+                    paginaCorrente - 1
+                );
+
+            }
+
+        }
+    );
+
+
+    successiva.addEventListener(
+        'click',
+        () => {
+
+            if (
+                paginaCorrente < totalePagine
+            ) {
+
+                aggiornaArchivio(
+                    paginaCorrente + 1
+                );
+
+            }
+
+        }
+    );
+
+
+    document.getElementById(
+        'capArchivioChiudi'
+    ).addEventListener(
+        'click',
+        chiudiArchivio
+    );
+
+
+    document.getElementById(
+        'logoutButton'
+    ).addEventListener(
+        'click',
+        chiudiArchivio,
+        true
+    );
+
+}
+
+// FINE ARCHIVIO CAPITOLATI AMMINISTRATIVO
   // NAVIGAZIONE TRA LE SEZIONI DEL CONTROL CENTER
 const menuLinks = document.querySelectorAll('.admin-sidebar a');
 const workspacePages = document.querySelectorAll('.workspace-page');
