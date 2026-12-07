@@ -6385,11 +6385,14 @@ function mostraNoteInterne() {
 
               aggiornaElenco();
 
-              mostraMessaggio(
-                completato
-                  ? 'Promemoria riaperto correttamente.'
-                  : 'Promemoria completato correttamente.'
-              );
+              mostraMessaggio('');
+
+SambatiConferme.mostra(
+    messaggio,
+    completato
+        ? 'Promemoria riaperto correttamente.'
+        : 'Promemoria completato correttamente.'
+);
 
             } catch (error) {
 
@@ -7221,9 +7224,16 @@ document.getElementById('archiveClientButton')
 
       currentClient = null;
 
-      alert('Cliente archiviato correttamente.');
+      const confermaArchivio =
+    document.getElementById('newClientMessage');
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+confermaArchivio.textContent = '';
+confermaArchivio.classList.remove('hidden');
+
+SambatiConferme.mostra(
+    confermaArchivio,
+    'Cliente archiviato correttamente.'
+);
 
     } catch (error) {
       console.error('Errore archiviazione cliente:', error);
@@ -7271,10 +7281,16 @@ document.getElementById('restoreClientButton')
 
       currentClient = null;
 
-      alert('Cliente ripristinato correttamente.');
+      const confermaRipristino =
+    document.getElementById('newClientMessage');
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+confermaRipristino.textContent = '';
+confermaRipristino.classList.remove('hidden');
 
+SambatiConferme.mostra(
+    confermaRipristino,
+    'Cliente ripristinato correttamente.'
+);
     } catch (error) {
       console.error('Errore ripristino cliente:', error);
       alert('Errore durante il ripristino: ' + error.message);
@@ -7581,10 +7597,15 @@ async function updateRequest(id, newStatus) {
         throw new Error(data?.error || 'Approvazione non completata.');
       }
 
-      showMessage(
-        requestMessage,
-        'Cliente approvato. Invito email inviato correttamente.'
-      );
+      await loadRequests();
+
+requestMessage.textContent = '';
+requestMessage.classList.remove('hidden');
+
+SambatiConferme.mostra(
+    requestMessage,
+    'Cliente approvato. Invito email inviato correttamente.'
+);
 
     } else {
       const { error } = await supabase
@@ -7594,10 +7615,16 @@ async function updateRequest(id, newStatus) {
 
       if (error) throw error;
 
-      showMessage(requestMessage, 'Richiesta rifiutata correttamente.');
-    }
+      await loadRequests();
 
-    await loadRequests();
+requestMessage.textContent = '';
+requestMessage.classList.remove('hidden');
+
+SambatiConferme.mostra(
+    requestMessage,
+    'Richiesta rifiutata correttamente.'
+);
+    }
 
   } catch (error) {
     console.error(error);
