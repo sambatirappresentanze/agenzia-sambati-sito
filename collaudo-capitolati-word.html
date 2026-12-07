@@ -151,6 +151,26 @@
 
         </button>
 
+        <button id="generaPdf"
+        style="margin-top: 12px;"
+        disabled>
+
+    GENERA CAPITOLATO PDF
+
+</button>
+
+<div id="risultatoPdf"
+     role="status"
+     aria-live="polite"
+     style="margin-top: 20px;
+            padding: 18px;
+            background: #F0F5F9;
+            border-radius: 8px;">
+
+    Verifica libreria PDF in corso...
+
+</div>
+
         <div id="risultato"
              role="status"
              aria-live="polite">
@@ -417,7 +437,122 @@
         );
 
     </script>
+<!-- LIBRERIE PDF -->
 
+<script src="assets/pdfmake-0.3.16.js"></script>
+
+<script src="assets/pdfmake-0.3.16-vfs_fonts.js"></script>
+
+
+<!-- MOTORE PDF AGENZIA SAMBATI -->
+
+<script src="assets/capitolati-pdf.js"></script>
+
+
+<!-- COLLAUDO PDF -->
+
+<script>
+
+    const pulsantePdf =
+        document.getElementById("generaPdf");
+
+    const risultatoPdf =
+        document.getElementById("risultatoPdf");
+
+
+    // VERIFICA LIBRERIA PDF
+
+    if (
+
+        !window.pdfMake ||
+
+        typeof window.pdfMake.createPdf
+            !== "function"
+
+    ) {
+
+        risultatoPdf.textContent =
+            "ERRORE: libreria PDF non disponibile.";
+
+        risultatoPdf.className = "errore";
+
+    } else if (
+
+        !window.SambatiCapitolatiPdf ||
+
+        typeof window.SambatiCapitolatiPdf
+            .scaricaPdf !== "function"
+
+    ) {
+
+        risultatoPdf.textContent =
+            "ERRORE: motore PDF non disponibile.";
+
+        risultatoPdf.className = "errore";
+
+    } else {
+
+        risultatoPdf.textContent =
+            "Libreria e motore PDF caricati correttamente.";
+
+        risultatoPdf.className = "successo";
+
+        pulsantePdf.disabled = false;
+
+    }
+
+
+    // GENERAZIONE DOCUMENTO PDF
+
+    pulsantePdf.addEventListener(
+
+        "click",
+
+        async function () {
+
+            pulsantePdf.disabled = true;
+
+            risultatoPdf.className = "";
+
+            risultatoPdf.textContent =
+                "Generazione PDF in corso...";
+
+            try {
+
+                const nomeFile =
+                    await window.SambatiCapitolatiPdf
+                        .scaricaPdf(datiCollaudo);
+
+                risultatoPdf.className =
+                    "successo";
+
+                risultatoPdf.textContent =
+                    "Documento PDF generato. " +
+                    "Download avviato: " +
+                    nomeFile;
+
+            } catch (errore) {
+
+                risultatoPdf.className =
+                    "errore";
+
+                risultatoPdf.textContent =
+                    "ERRORE PDF: " + errore.message;
+
+                console.error(errore);
+
+            } finally {
+
+                pulsantePdf.disabled = false;
+
+            }
+
+        }
+
+    );
+
+</script>
+    
 </body>
 
 </html>
