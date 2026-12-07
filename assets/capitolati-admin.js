@@ -253,7 +253,351 @@ async function caricaArchivio(opzioni = {}) {
     };
 
 }
+// ============================================
+// GESTIONE MODELLI DI CAPITOLATO
+// ============================================
 
+const CATEGORIE_MODELLI_CAPITOLATI =
+    Object.freeze([
+
+        'edilizia',
+
+        'impiantistica',
+
+        'fonti_rinnovabili',
+
+        'integrato',
+
+        'personalizzato'
+
+    ]);
+
+
+// CARICAMENTO MODELLI
+
+export async function caricaModelliCapitolati(
+    opzioni = {}
+) {
+
+    await verificaAmministratore();
+
+
+    const paginaRichiesta =
+        Number(opzioni.pagina ?? 1);
+
+    const pagina =
+
+        Number.isSafeInteger(paginaRichiesta)
+        && paginaRichiesta > 0
+
+            ? paginaRichiesta
+
+            : 1;
+
+
+    const dimensione =
+        CONFIGURAZIONE.elementiPerPagina;
+
+    const inizio =
+        (pagina - 1) * dimensione;
+
+    const fine =
+        inizio + dimensione - 1;
+
+
+    let query = supabase
+
+        .from('capitolati_modelli')
+
+        .select(
+
+            `
+            id,
+            codice,
+            nome,
+            descrizione,
+            categoria,
+            numero_versione,
+            stato,
+            created_at,
+            updated_at
+            `,
+
+            { count: 'exact' }
+
+        );
+
+
+    // FILTRO CATEGORIA
+
+    if (
+
+        CATEGORIE_MODELLI_CAPITOLATI
+            .includes(opzioni.categoria)
+
+    ) {
+
+        query = query.eq(
+
+            'categoria',
+
+            opzioni.categoria
+
+        );
+
+    }
+
+
+    // FILTRO STATO
+
+    if (
+
+        ['bozza', 'attivo', 'ritirato']
+            .includes(opzioni.stato)
+
+    ) {
+
+        query = query.eq(
+
+            'stato',
+
+            opzioni.stato
+
+        );
+
+    }
+
+
+    // RICERCA PER NOME
+
+    const ricerca = String(
+        opzioni.ricerca ?? ''
+    ).trim().slice(0, 200);
+
+
+    if (ricerca) {
+
+        query = query.ilike(
+
+            'nome',
+
+            '%' + ricerca + '%'
+
+        );
+
+    }
+
+
+    // ORDINAMENTO E PAGINAZIONE
+
+    const { data, error, count } =
+
+        await query
+
+            .order(
+                'nome',
+                { ascending: true }
+            )
+
+            .order(
+                'numero_versione',
+                { ascending: false }
+            )
+
+            .order(
+                'id',
+                { ascending: true }
+            )
+
+            .range(inizio, fine);
+
+
+    if (error) throw error;
+
+
+    const totale = count ?? 0;
+
+
+    return {
+
+        modelli: data ?? [],
+
+        totale: totale,
+
+        pagina: pagina,
+
+        elementiPerPagina: dimensione,
+
+        totalePagine: Math.max(
+
+            1,
+
+            Math.ceil(totale / dimensione)
+
+        )
+
+    };
+
+}
+
+
+// CREAZIONE NUOVO MODELLO IN BOZZA
+
+export async function creaModelloCapitolato(
+    dati = {}
+) {
+
+    await verificaAmministratore();
+
+
+    const codice = String(
+        dati.codice ?? ''
+    ).trim().toUpperCase();
+
+
+    const nome = String(
+        dati.nome ?? ''
+    ).trim();
+
+
+    const descrizione = String(
+        dati.descrizione ?? ''
+    ).trim();
+
+
+    const categoria =
+        dati.categoria;
+
+
+    // VALIDAZIONE DATI
+
+    if (
+
+        !/^[A-Z0-9_-]{1,50}$/
+            .test(codice)
+
+    ) {
+
+        throw new Error(
+
+            'Inserire un codice valido ' +
+            'di massimo 50 caratteri. ' +
+            'Utilizzare lettere, numeri, ' +
+            'trattini o underscore.'
+
+        );
+
+    }
+
+
+    if (!nome || nome.length > 200) {
+
+        throw new Error(
+
+            'Inserire un nome valido ' +
+            'di massimo 200 caratteri.'
+
+        );
+
+    }
+
+
+    if (descrizione.length > 5000) {
+
+        throw new Error(
+
+            'La descrizione non può ' +
+            'superare 5000 caratteri.'
+
+        );
+
+    }
+
+
+    if (
+
+        !CATEGORIE_MODELLI_CAPITOLATI
+            .includes(categoria)
+
+    ) {
+
+        throw new Error(
+
+            'Categoria modello non valida.'
+
+        );
+
+    }
+
+
+    // SALVATAGGIO MODELLO
+
+    const { data, error } =
+
+        await supabase
+
+            .from('capitolati_modelli')
+
+            .insert({
+
+                codice: codice,
+
+                nome: nome,
+
+                descrizione:
+                    descrizione || null,
+
+                categoria: categoria,
+
+                numero_versione: 1,
+
+                configurazione: {},
+
+                stato: 'bozza'
+
+            })
+
+            .select(
+
+                `
+                id,
+                codice,
+                nome,
+                descrizione,
+                categoria,
+                numero_versione,
+                stato
+                `
+
+            )
+
+            .single();
+
+
+    if (error) {
+
+        if (error.code === '23505') {
+
+            throw new Error(
+
+                'Esiste già un modello ' +
+                'con questo codice.'
+
+            );
+
+        }
+
+        throw error;
+
+    }
+
+
+    return data;
+
+}
+
+
+// FINE GESTIONE MODELLI DI CAPITOLATO
 
 // ============================================
 // FUNZIONI ESPORTATE DAL MODULO
