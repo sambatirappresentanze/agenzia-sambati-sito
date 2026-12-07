@@ -3619,6 +3619,51 @@ document.getElementById('ccOperativaPeriodo')
   
 // FINE CONTATORE ATTIVITA DA COMPLETARE
 
+// =========================================
+// CONTATORE GENERALE ATTIVITA CONTROL CENTER
+// =========================================
+
+async function loadAttivitaGeneraliCount() {
+
+  const contatore = document.getElementById(
+    'ccAttivitaCount'
+  );
+
+  if (!contatore) return;
+
+  try {
+
+    const { count, error } = await supabase
+      .from('attivita_agenzia')
+      .select('id', {
+        count: 'exact',
+        head: true
+      })
+      .in('stato', [
+        'da_svolgere',
+        'in_lavorazione',
+        'in_attesa'
+      ]);
+
+    if (error) throw error;
+
+    contatore.textContent = count ?? '—';
+
+  } catch (error) {
+
+    console.error(
+      'Errore contatore generale attività:',
+      error
+    );
+
+    contatore.textContent = '—';
+
+  }
+
+}
+
+// FINE CONTATORE GENERALE ATTIVITA
+
   // CONTATORE DOCUMENTI CONTROL CENTER
 
 async function loadDocumentCount() {
@@ -7216,6 +7261,7 @@ async function updateRequest(id, newStatus) {
        await loadInfrastructure();
        await loadPromemoriaCount();
        await loadAttivitaCompletareCount();
+       await loadAttivitaGeneraliCount();
 }
     } catch (error) {
       console.error(error);
@@ -7252,6 +7298,7 @@ if (authorized) {
   await loadInfrastructure();
   await loadPromemoriaCount();
   await loadAttivitaCompletareCount();
+  await loadAttivitaGeneraliCount();
 }
   } catch (error) {
     console.error(error);
@@ -7274,11 +7321,12 @@ function openWorkspace(targetId) {
     );
   });
   
-     // AGGIORNAMENTO DATI CONTROL CENTER
+      // AGGIORNAMENTO DATI CONTROL CENTER
   if (targetId === 'pagina-control-center') {
     loadInfrastructure();
     loadPromemoriaCount();
     loadAttivitaCompletareCount();
+    loadAttivitaGeneraliCount();
   }
   
   // Riporta la pagina all'inizio
