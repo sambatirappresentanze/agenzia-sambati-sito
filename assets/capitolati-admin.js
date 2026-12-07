@@ -596,7 +596,177 @@ export async function creaModelloCapitolato(
 
 }
 
+// ============================================
+// MODIFICA MODELLO IN BOZZA
+// ============================================
 
+export async function modificaModelloCapitolato(
+    modelloId,
+    ultimaModifica,
+    dati = {}
+) {
+
+    await verificaAmministratore();
+
+
+    // VERIFICA IDENTIFICATIVO
+
+    if (
+
+        typeof modelloId !== 'string' ||
+
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+            .test(modelloId)
+
+    ) {
+
+        throw new Error(
+            'Identificativo modello non valido.'
+        );
+
+    }
+
+
+    // VERIFICA VERSIONE DEI DATI
+
+    if (
+
+        !ultimaModifica ||
+
+        Number.isNaN(
+            Date.parse(ultimaModifica)
+        )
+
+    ) {
+
+        throw new Error(
+            'Ricaricare il modello prima di modificarlo.'
+        );
+
+    }
+
+
+    // PREPARAZIONE DATI
+
+    const nome = String(
+        dati.nome ?? ''
+    ).trim();
+
+    const descrizione = String(
+        dati.descrizione ?? ''
+    ).trim();
+
+    const categoria =
+        dati.categoria;
+
+
+    // VALIDAZIONE NOME
+
+    if (!nome || nome.length > 200) {
+
+        throw new Error(
+
+            'Inserire un nome valido ' +
+            'di massimo 200 caratteri.'
+
+        );
+
+    }
+
+
+    // VALIDAZIONE DESCRIZIONE
+
+    if (descrizione.length > 5000) {
+
+        throw new Error(
+
+            'La descrizione non può ' +
+            'superare 5000 caratteri.'
+
+        );
+
+    }
+
+
+    // VALIDAZIONE CATEGORIA
+
+    if (
+
+        !CATEGORIE_MODELLI_CAPITOLATI
+            .includes(categoria)
+
+    ) {
+
+        throw new Error(
+            'Categoria modello non valida.'
+        );
+
+    }
+
+
+    // AGGIORNAMENTO MODELLO
+
+    const { data, error } =
+
+        await supabase
+
+            .from('capitolati_modelli')
+
+            .update({
+
+                nome: nome,
+
+                descrizione:
+                    descrizione || null,
+
+                categoria: categoria
+
+            })
+
+            .eq('id', modelloId)
+
+            .eq('stato', 'bozza')
+
+            .eq('updated_at', ultimaModifica)
+
+            .select(`
+
+                id,
+                codice,
+                nome,
+                descrizione,
+                categoria,
+                numero_versione,
+                stato,
+                created_at,
+                updated_at
+
+            `)
+
+            .maybeSingle();
+
+
+    if (error) throw error;
+
+
+    if (!data) {
+
+        throw new Error(
+
+            'Il modello non è più modificabile ' +
+            'oppure è stato aggiornato. ' +
+            'Ricaricare l’elenco e riprovare.'
+
+        );
+
+    }
+
+
+    return data;
+
+}
+
+// FINE MODIFICA MODELLO IN BOZZA
 // FINE GESTIONE MODELLI DI CAPITOLATO
 
 // ============================================
