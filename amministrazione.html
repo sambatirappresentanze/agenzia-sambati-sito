@@ -10162,6 +10162,19 @@ document.getElementById('logoutButton')
 
 // FINE CONTATORI GENERATORE CAPITOLATI
 function openWorkspace(targetId) {
+
+  // RIMOZIONE CONFERME AL CAMBIO DI SEZIONE
+
+  const paginaAttiva = document.querySelector(
+    '.workspace-page.active'
+  );
+
+  if (paginaAttiva && paginaAttiva.id !== targetId) {
+
+    window.SambatiConferme?.rimuoviTutte?.();
+
+  }
+
   workspacePages.forEach(page => {
     page.classList.toggle('active', page.id === targetId);
   });
