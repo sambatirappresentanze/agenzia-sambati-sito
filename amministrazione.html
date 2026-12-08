@@ -1690,7 +1690,9 @@ header strong {
 
 #saveClientChangesButton,
 #archiveClientButton,
-#closeClientDetailButton {
+#closeClientDetailButton,
+#saveNewClientButton,
+#cancelNewClientButton {
   background: #F07824;
   color: #000000;
   border: 2px solid #F07824;
@@ -1707,9 +1709,13 @@ header strong {
 #saveClientChangesButton:hover,
 #archiveClientButton:hover,
 #closeClientDetailButton:hover,
+#saveNewClientButton:hover,
+#cancelNewClientButton:hover,
 #saveClientChangesButton:focus-visible,
 #archiveClientButton:focus-visible,
-#closeClientDetailButton:focus-visible {
+#closeClientDetailButton:focus-visible,
+#saveNewClientButton:focus-visible,
+#cancelNewClientButton:focus-visible {
   background: #F07824;
   color: #000000;
   border-color: #173F60;
@@ -1718,10 +1724,15 @@ header strong {
 }
 
 /* FINE PULSANTI OPERATIVI SCHEDA CLIENTE */
-  /* MENU A TENDINA E NOTE SCHEDA CLIENTE */
+  
+ /* MENU A TENDINA E NOTE SCHEDA CLIENTE */
 
 #detailStatoCliente,
-#detailNoteRiservate {
+#detailNoteRiservate,
+#newStatoCliente,
+#newProvenienza,
+#newNoteRiservate {
+  display: block;
   width: 100%;
   min-height: 44px;
   padding: 10px;
@@ -1734,7 +1745,8 @@ header strong {
   margin-bottom: 10px;
 }
 
-#detailNoteRiservate {
+#detailNoteRiservate,
+#newNoteRiservate {
   min-height: 90px;
   resize: vertical;
 }
