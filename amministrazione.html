@@ -1648,6 +1648,44 @@ header strong {
 
 /* FINE GENERATORE CAPITOLATI */
   
+  /* RIQUADRI CLIENTI ARCHIVIATI */
+
+.archived-client-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  color: #173F60;
+  border: 1px solid #D9E7F0;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.archived-client-row strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.archived-client-row span {
+  font-size: 14px;
+  color: #637D90;
+}
+
+.archived-client-row:hover,
+.archived-client-row:focus-visible {
+  border-color: #F07824;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(23, 63, 96, 0.12);
+}
 </style>
 
 </head>
@@ -6957,20 +6995,26 @@ function openArchivedClients() {
     return;
   }
 
-  archivedClients.forEach(client => {
-    const row = document.createElement('div');
+ archivedClients.forEach(client => {
+    const row = document.createElement('button');
+    row.type = 'button';
     row.className = 'archived-client-row';
 
     const name = document.createElement('strong');
-    name.textContent = client.ragione_sociale || 'Cliente senza ragione sociale';
-    name.style.cursor = 'pointer';
-    name.addEventListener('click', () => openClientDetail(client));
+    name.textContent =
+      client.ragione_sociale || 'Cliente senza ragione sociale';
 
     const details = document.createElement('span');
-    details.textContent = client.referente || client.email || '';
+    details.textContent =
+      client.referente || client.email || '';
 
     row.appendChild(name);
     row.appendChild(details);
+
+    row.addEventListener('click', () => {
+      openClientDetail(client);
+    });
+
     list.appendChild(row);
   });
 }
