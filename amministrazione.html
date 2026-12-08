@@ -8046,10 +8046,13 @@ async function updateRequest(id, newStatus) {
 
       if (error) throw error;
       if (!data?.success) {
-        throw new Error(data?.error || 'Approvazione non completata.');
-      }
+  throw new Error(data?.error || 'Approvazione non completata.');
+}
 
-      await loadRequests();
+// AGGIORNAMENTO RICHIESTE E ARCHIVIO CLIENTI
+
+await loadRequests();
+await loadClients();
 
 requestMessage.textContent = '';
 requestMessage.classList.remove('hidden');
