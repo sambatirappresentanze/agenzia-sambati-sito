@@ -74,7 +74,16 @@
 
     }
 
+    // RIMOZIONE UNIVERSALE DI TUTTE LE CONFERME
 
+    function rimuoviTutteConferme() {
+
+        document.querySelectorAll(
+            '.sambati-conferma-salvataggio'
+        ).forEach(elemento => elemento.remove());
+
+    }
+    
     // VISUALIZZAZIONE CONFERMA SALVATAGGIO
 
     function mostraConferma(
@@ -236,11 +245,13 @@
     // FUNZIONI PUBBLICHE DEL COMPONENTE
     // ========================================
 
-    window.SambatiConferme = Object.freeze({
+       window.SambatiConferme = Object.freeze({
 
         mostra: mostraConferma,
 
-        rimuovi: rimuoviConferma
+        rimuovi: rimuoviConferma,
+
+        rimuoviTutte: rimuoviTutteConferme
 
     });
 
