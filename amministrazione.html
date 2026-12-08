@@ -873,8 +873,9 @@ header strong {
 }
 
 #pagina-control-center .cc-ai-card {
-  background: #EFF5FA;
-  border: 1px solid #D9E7F0;
+  background: #F07824;
+  color: #000000;
+  border: 2px solid #F07824;
   border-radius: 10px;
   padding: 20px 10px;
   min-width: 0;
@@ -884,30 +885,31 @@ header strong {
   justify-content: center;
   text-align: center;
   gap: 10px;
-  transition: transform 0.25s ease,
-              border-color 0.25s ease,
-              box-shadow 0.25s ease;
+  transition: transform 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
 }
 
 #pagina-control-center .cc-ai-card .cc-icon {
-  width: 34px;
-  height: 34px;
+  width: 48px;
+  height: 48px;
+  color: #000000;
 }
 
 #pagina-control-center .cc-ai-card h3 {
-  color: #173F60;
-  font-size: 14px;
+  color: #000000;
+  font-size: 20px;
   line-height: 1.4;
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-#pagina-control-center .cc-module-status {
-  color: #607789;
-  font-size: 11px;
+#pagina-control-center .cc-ai-card .cc-module-status {
+  color: #000000;
+  font-size: 16px;
   font-weight: 600;
 }
-
+  
 /* ATTIVITA RECENTI E MONITORAGGIO */
 
 #pagina-control-center .cc-bottom-grid {
@@ -950,14 +952,21 @@ header strong {
 
 @media (hover: hover) and (pointer: fine) {
 
-  #pagina-control-center .cc-stat-card:hover,
-  #pagina-control-center .cc-ai-card:hover {
+  #pagina-control-center .cc-stat-card:hover {
     transform: translateY(-3px);
     border-color: #F07824;
     box-shadow:
       0 0 0 1px #F07824,
       0 0 16px rgba(240, 120, 36, 0.25),
       0 8px 20px rgba(23, 63, 96, 0.08);
+  }
+
+  #pagina-control-center .cc-ai-card:hover {
+    transform: translateY(-4px);
+    border-color: #173F60;
+    box-shadow:
+      0 0 0 1px #173F60,
+      0 8px 20px rgba(23, 63, 96, 0.18);
   }
 
 }
