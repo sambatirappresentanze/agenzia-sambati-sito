@@ -1694,7 +1694,8 @@ header strong {
 #saveNewClientButton,
 #cancelNewClientButton,
 #createClientButton,
-#showArchivedClientsButton {
+#showArchivedClientsButton,
+#closeArchivedClientsButton {
   background: #F07824;
   color: #000000;
   border: 2px solid #F07824;
@@ -1721,7 +1722,9 @@ header strong {
 #createClientButton:hover,
 #createClientButton:focus-visible,
 #showArchivedClientsButton:hover,
-#showArchivedClientsButton:focus-visible {
+#showArchivedClientsButton:focus-visible,
+#closeArchivedClientsButton:hover,
+#closeArchivedClientsButton:focus-visible {
   background: #F07824;
   color: #000000;
   border-color: #173F60;
@@ -1730,6 +1733,15 @@ header strong {
 }
 #createClientButton span {
   color: #000000;
+}
+  #closeArchivedClientsButton {
+  margin-top: 16px;
+}
+  
+  .archived-clients-empty {
+  color: #173F60;
+  font-size: 15px;
+  margin: 0;
 }
   
 /* FINE PULSANTI OPERATIVI SCHEDA CLIENTE */
@@ -2998,9 +3010,10 @@ textarea::placeholder {
     <div id="archivedClientsView" class="hidden">
     <h3>CLIENTI ARCHIVIATI</h3>
     <div id="archivedClientsList"></div>
-    <button type="button" onclick="closeArchivedClients()">
-      Torna alle categorie
-    </button>
+    <button type="button" id="closeArchivedClientsButton"
+  onclick="closeArchivedClients()">
+  Torna alle categorie
+</button>
   </div>
 </div>
 
@@ -7202,10 +7215,10 @@ function openArchivedClients() {
     Boolean(client.archiviato_at)
   );
 
-  if (archivedClients.length === 0) {
-    list.textContent = 'Non ci sono clienti archiviati.';
+ if (archivedClients.length === 0) {
+    list.innerHTML = '<p class="archived-clients-empty">Non ci sono clienti archiviati.</p>';
     return;
-  }
+}
 
  archivedClients.forEach(client => {
     const row = document.createElement('button');
