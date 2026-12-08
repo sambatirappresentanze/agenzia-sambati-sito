@@ -5061,7 +5061,7 @@ elimina.addEventListener('mouseleave', () => {
   elimina.style.background = '#F07824';
 });
 
-      elimina.addEventListener('click', async () => {
+            elimina.addEventListener('click', async () => {
         if (!confirm('Vuoi eliminare questo referente?')) return;
 
         try {
@@ -5069,7 +5069,9 @@ elimina.addEventListener('mouseleave', () => {
             .from('mandanti_referenti')
             .delete()
             .eq('id', elemento.id)
-            .eq('azienda_id', aziendaId);
+            .eq('azienda_id', aziendaId)
+            .select('id')
+            .single();
 
           if (error) throw error;
 
@@ -5077,6 +5079,16 @@ elimina.addEventListener('mouseleave', () => {
           if (indice !== -1) referenti.splice(indice, 1);
 
           aggiornaElenco();
+
+          elenco.before(confermaReferenti);
+
+          SambatiConferme.rimuovi(confermaReferenti);
+
+          SambatiConferme.mostra(
+            confermaReferenti,
+            'Referente eliminato correttamente.'
+          );
+
         } catch (error) {
           console.error('Errore eliminazione referente:', error);
           alert('Non è stato possibile eliminare il referente.');
@@ -5786,8 +5798,11 @@ function mostraCondizioni() {
 
           aggiornaElenco();
 
-          mostraMessaggio(
-            'Condizione eliminata correttamente.'
+                    mostraMessaggio('');
+
+          SambatiConferme.mostra(
+            messaggio,
+            'Condizione commerciale eliminata correttamente.'
           );
 
         } catch (error) {
@@ -6561,8 +6576,11 @@ function mostraNoteInterne() {
 
           aggiornaElenco();
 
-          mostraMessaggio(
-            'Nota eliminata correttamente.'
+                    mostraMessaggio('');
+
+          SambatiConferme.mostra(
+            messaggio,
+            'Nota interna eliminata correttamente.'
           );
 
         } catch (error) {
