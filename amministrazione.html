@@ -1693,7 +1693,8 @@ header strong {
 #closeClientDetailButton,
 #saveNewClientButton,
 #cancelNewClientButton,
-#createClientButton {
+#createClientButton,
+#showArchivedClientsButton {
   background: #F07824;
   color: #000000;
   border: 2px solid #F07824;
@@ -1718,7 +1719,9 @@ header strong {
 #saveNewClientButton:focus-visible,
 #cancelNewClientButton:focus-visible,
 #createClientButton:hover,
-#createClientButton:focus-visible {
+#createClientButton:focus-visible,
+#showArchivedClientsButton:hover,
+#showArchivedClientsButton:focus-visible {
   background: #F07824;
   color: #000000;
   border-color: #173F60;
@@ -1795,6 +1798,14 @@ header strong {
 }
 
 /* FINE CASELLE SELEZIONE CATEGORIE CLIENTE */
+  
+  /* DISTANZIAMENTO PULSANTE CLIENTI ARCHIVIATI */
+
+.archived-clients-access {
+  margin-top: 15px;
+}
+
+/* FINE DISTANZIAMENTO PULSANTE CLIENTI ARCHIVIATI */
   
 </style>
 
@@ -2867,6 +2878,7 @@ header strong {
 </div>
 
 <!-- FINE SCHEDA ANAGRAFICA CLIENTE -->
+  
 <!-- QUADRO DELLE CATEGORIE -->
 <div id="clientCategoriesOverview">
   <div class="archived-clients-access">
