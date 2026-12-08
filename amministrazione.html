@@ -7228,10 +7228,17 @@ document.getElementById('deleteClientButton')
 
       currentClient = null;
 
-      alert('Cliente eliminato definitivamente.');
+      const confermaEliminazione =
+    document.getElementById('newClientMessage');
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+confermaEliminazione.textContent = '';
+confermaEliminazione.classList.remove('hidden');
 
+SambatiConferme.mostra(
+    confermaEliminazione,
+    'Cliente eliminato correttamente.'
+);
+      
     } catch (error) {
       console.error('Errore eliminazione cliente:', error);
       alert('Errore durante l’eliminazione: ' + error.message);
