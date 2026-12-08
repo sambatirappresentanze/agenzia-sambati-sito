@@ -1740,6 +1740,44 @@ header strong {
 }
 
 /* FINE MENU A TENDINA E NOTE SCHEDA CLIENTE */
+  
+ /* CASELLE SELEZIONE CATEGORIE CLIENTE */
+
+#detailCategorie,
+#newCategorieContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+
+#detailCategorie label,
+#newCategorieContainer label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #173F60;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#detailCategorie input[type="checkbox"],
+#newCategorieContainer input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  min-height: 0;
+  min-width: 21px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: #286A96;
+  cursor: pointer;
+}
+
+/* FINE CASELLE SELEZIONE CATEGORIE CLIENTE */
+  
 </style>
 
 </head>
@@ -2653,10 +2691,29 @@ header strong {
 
   <h4>03 — CATEGORIE CLIENTE</h4>
 
-  <label><input type="checkbox" name="newCategorie" value="edilizia"> Edilizia</label>
-  <label><input type="checkbox" name="newCategorie" value="impiantistica_fonti_rinnovabili"> Impiantistica e fonti rinnovabili</label>
-  <label><input type="checkbox" name="newCategorie" value="studi_progettazione"> Studi di progettazione</label>
-  <label><input type="checkbox" name="newCategorie" value="costruttori"> Costruttori</label>
+<div id="newCategorieContainer">
+
+  <label>
+    <input type="checkbox" name="newCategorie" value="edilizia">
+    Edilizia
+  </label>
+
+  <label>
+    <input type="checkbox" name="newCategorie" value="impiantistica_fonti_rinnovabili">
+    Impiantistica e fonti rinnovabili
+  </label>
+
+  <label>
+    <input type="checkbox" name="newCategorie" value="studi_progettazione">
+    Studi di progettazione
+  </label>
+
+  <label>
+    <input type="checkbox" name="newCategorie" value="costruttori">
+    Costruttori
+  </label>
+
+</div>
 
   <h4>04 — GESTIONE INTERNA AGENZIA</h4>
 
