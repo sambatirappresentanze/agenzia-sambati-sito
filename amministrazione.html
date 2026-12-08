@@ -3523,35 +3523,18 @@ document.getElementById('createClientButton')
     document.getElementById('clientCategoriesOverview')
       .classList.add('hidden');
 
+    // MEMORIZZAZIONE STATO INIZIALE NUOVO CLIENTE
+    newClientInitialState =
+      getClientFormState('newClientForm');
+
     document.getElementById('newClientForm')
       .scrollIntoView({ behavior: 'smooth' });
   });
+
 document.getElementById('cancelNewClientButton')
-  .addEventListener('click', () => {
-    document.getElementById('newClientForm')
-      .classList.add('hidden');
+  .addEventListener('click', returnToClientsOverview);
 
-    document.getElementById('clientCategoriesOverview')
-      .classList.remove('hidden');
-  });
-  // RITORNO ALLA SCHERMATA PRINCIPALE GESTIONE CLIENTI
-
-document.querySelectorAll('.sidebar-group a').forEach(link => {
-  if (link.getAttribute('href') === '#gestione-clienti') {
-    link.addEventListener('click', () => {
-
-      document.getElementById('newClientForm')
-        .classList.add('hidden');
-
-      document.getElementById('clientCategoriesOverview')
-        .classList.remove('hidden');
-
-      document.getElementById('newClientMessage')
-        .classList.add('hidden');
-
-    });
-  }
-});
+// FINE APERTURA E CHIUSURA MODULO NUOVO CLIENTE
 // CARICAMENTO CLIENTI DA SUPABASE
 
 async function loadClients() {
@@ -7369,7 +7352,34 @@ function renderCategory(clients, category, tableId, countId) {
     table.appendChild(row);
   });
 }
+// CONTROLLO MODIFICHE NON SALVATE CLIENTI
 
+let clientDetailInitialState = null;
+let newClientInitialState = null;
+
+function getClientFormState(containerId) {
+  const container = document.getElementById(containerId);
+
+  if (!container) return null;
+
+  const fields = container.querySelectorAll(
+    'input:not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea'
+  );
+
+  return JSON.stringify(
+    Array.from(fields).map(field => ({
+      id: field.id,
+      value: field.value,
+      checked:
+        field.type === 'checkbox' || field.type === 'radio'
+          ? field.checked
+          : null
+    }))
+  );
+}
+
+// FINE CONTROLLO MODIFICHE NON SALVATE CLIENTI
+  
 // APERTURA SCHEDA ANAGRAFICA CLIENTE
 
 function openClientDetail(client, scorriInAlto = true) {
@@ -7476,6 +7486,11 @@ deleteButton.classList.toggle(
   'hidden',
   client.origine === 'registrazione'
 );
+// MEMORIZZAZIONE STATO INIZIALE SCHEDA CLIENTE
+
+clientDetailInitialState =
+  getClientFormState('clientDetailView');
+
 if (scorriInAlto) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -7639,19 +7654,78 @@ SambatiConferme.mostra(
   });
 // RITORNO ALL'ELENCO CLIENTI
 
-document.getElementById('closeClientDetailButton')
-  .addEventListener('click', () => {
-    document.getElementById('clientDetailView')
-      .classList.add('hidden');
+function returnToClientsOverview() {
 
-    document.getElementById('clientCategoriesOverview')
-      .classList.remove('hidden');
+  // CONTROLLO MODIFICHE NON SALVATE
 
-    currentClient = null;
+  const detailView =
+    document.getElementById('clientDetailView');
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const newForm =
+    document.getElementById('newClientForm');
+
+  const detailModified =
+    !detailView.classList.contains('hidden') &&
+    clientDetailInitialState !== null &&
+    getClientFormState('clientDetailView') !==
+      clientDetailInitialState;
+
+  const newFormModified =
+    !newForm.classList.contains('hidden') &&
+    newClientInitialState !== null &&
+    getClientFormState('newClientForm') !==
+      newClientInitialState;
+
+  if (detailModified || newFormModified) {
+    const conferma = window.confirm(
+      'Sono presenti modifiche non salvate. Vuoi tornare all’elenco clienti senza salvarle?'
+    );
+
+    if (!conferma) return false;
+  }
+
+  // FINE CONTROLLO MODIFICHE NON SALVATE
+  
+  // PULIZIA MODULO E MESSAGGI PRECEDENTI
+
+  resetNewClientForm();
+
+  clientDetailInitialState = null;
+
+  document.getElementById('newClientMessage')
+    .classList.add('hidden');
+  
+  const viewsToClose = [
+    'clientDetailView',
+    'newClientForm',
+    'archivedClientsView',
+    'categoryViewEdilizia',
+    'categoryViewImpiantistica',
+    'categoryViewStudi',
+    'categoryViewCostruttori'
+  ];
+
+  viewsToClose.forEach(id => {
+    document.getElementById(id)?.classList.add('hidden');
   });
 
+   document.getElementById('clientCategoriesOverview')
+    .classList.remove('hidden');
+
+  // RIPRISTINO GRIGLIA DELLE QUATTRO CATEGORIE
+  closeArchivedClients();
+
+  document.getElementById('clientSearch').value = '';
+
+  currentClient = null;
+
+  renderClients();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('closeClientDetailButton')
+  .addEventListener('click', returnToClientsOverview);
 // SALVATAGGIO MODIFICHE SCHEDA CLIENTE
 
 document.getElementById('saveClientChangesButton')
@@ -7837,7 +7911,36 @@ document
   .getElementById('clientSearch')
   .addEventListener('input', renderClients);
 // SALVATAGGIO NUOVO CLIENTE
+// FUNZIONE CONDIVISA PULIZIA MODULO NUOVO CLIENTE
 
+function resetNewClientForm() {
+
+  document.querySelectorAll('#newClientForm input')
+    .forEach(input => {
+      if (input.type === 'checkbox' || input.type === 'radio') {
+        input.checked = false;
+      } else {
+        input.value = '';
+      }
+    });
+
+  document.querySelectorAll('#newClientForm select')
+    .forEach(select => {
+      select.selectedIndex = 0;
+    });
+
+  document.querySelectorAll('#newClientForm textarea')
+    .forEach(textarea => {
+      textarea.value = '';
+    });
+
+  document.getElementById('newStatoCliente').value =
+    'prospect';
+
+  newClientInitialState = null;
+}
+
+// FINE FUNZIONE CONDIVISA PULIZIA MODULO NUOVO CLIENTE
 document.getElementById('saveNewClientButton')
   .addEventListener('click', async () => {
 
@@ -7881,24 +7984,10 @@ document.getElementById('saveNewClientButton')
 
       if (error) throw error;
 
-           // PULIZIA CAMPI DOPO IL SALVATAGGIO
+          // PULIZIA CAMPI DOPO IL SALVATAGGIO
 
-document.querySelectorAll('#newClientForm input').forEach(input => {
-  if (input.type === 'checkbox') {
-    input.checked = false;
-  } else {
-    input.value = '';
-  }
-});
-
-document.querySelectorAll('#newClientForm select').forEach(select => {
-  select.selectedIndex = 0;
-});
-
-document.querySelector('#newClientForm textarea').value = '';
-
-document.getElementById('newStatoCliente').value = 'prospect';
-
+resetNewClientForm();
+      
       await loadClients();
 
       document.getElementById('newClientForm').classList.add('hidden');
@@ -10067,6 +10156,12 @@ menuLinks.forEach(link => {
 
     if (document.getElementById(targetId)?.classList.contains('workspace-page')) {
       event.preventDefault();
+
+      // RIPRISTINO SCHERMATA PRINCIPALE GESTIONE CLIENTI
+      if (targetId === 'gestione-clienti') {
+        if (returnToClientsOverview() === false) return;
+      }
+
       openWorkspace(targetId);
     }
   });
