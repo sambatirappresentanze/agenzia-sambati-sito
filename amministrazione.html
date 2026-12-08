@@ -1686,6 +1686,60 @@ header strong {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(23, 63, 96, 0.12);
 }
+  /* PULSANTI OPERATIVI SCHEDA CLIENTE */
+
+#saveClientChangesButton,
+#archiveClientButton,
+#closeClientDetailButton {
+  background: #F07824;
+  color: #000000;
+  border: 2px solid #F07824;
+  border-radius: 7px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+#saveClientChangesButton:hover,
+#archiveClientButton:hover,
+#closeClientDetailButton:hover,
+#saveClientChangesButton:focus-visible,
+#archiveClientButton:focus-visible,
+#closeClientDetailButton:focus-visible {
+  background: #F07824;
+  color: #000000;
+  border-color: #173F60;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(23, 63, 96, 0.18);
+}
+
+/* FINE PULSANTI OPERATIVI SCHEDA CLIENTE */
+  /* MENU A TENDINA E NOTE SCHEDA CLIENTE */
+
+#detailStatoCliente,
+#detailNoteRiservate {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid #D9E7F0;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #173F60;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+#detailNoteRiservate {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* FINE MENU A TENDINA E NOTE SCHEDA CLIENTE */
 </style>
 
 </head>
