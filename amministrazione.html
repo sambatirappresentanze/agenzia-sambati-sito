@@ -7475,11 +7475,23 @@ SambatiConferme.mostra(
   mostraNoteInterne();
   break;
 
-        case 'storico':
+               case 'storico':
   titoloSezione('Storico modifiche');
   mostraStoricoModifiche();
   break;
       }
+
+      // SCORRIMENTO AUTOMATICO ALLA SCHEDA SELEZIONATA
+
+      contenuto.style.scrollMarginTop = '20px';
+
+      contenuto.scrollIntoView({
+        behavior: window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches ? 'auto' : 'smooth',
+        block: 'start'
+      });
+
     }
 
     } catch (error) {
