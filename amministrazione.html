@@ -3733,10 +3733,7 @@ const registeredList = (registered || []).map(client => {
 
    clientCount.textContent = registeredClients.length;
 
-// ATTIVAZIONE RICERCA AUTOMATICA CLIENTI
-document
-  .getElementById('clientSearch')
-  .addEventListener('input', renderClients);
+// AGGIORNAMENTO VISUALIZZAZIONE CLIENTI
 
 renderClients();
 
@@ -7958,12 +7955,26 @@ if (scorriInAlto) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 }
+  
   // ELIMINAZIONE DEFINITIVA CLIENTE MANUALE
 
 document.getElementById('deleteClientButton')
   .addEventListener('click', async () => {
 
     if (!currentClient) return;
+
+    // PROTEZIONE SALVATAGGIO IN CORSO
+
+    const pulsanteSalvaCliente =
+      document.getElementById('saveClientChangesButton');
+
+    if (pulsanteSalvaCliente?.disabled) {
+
+      alert('Attendi il completamento del salvataggio.');
+
+      return;
+
+    }
 
     if (currentClient.origine !== 'manuale') {
       alert('I clienti registrati tramite il sito non possono essere eliminati.');
@@ -7979,12 +7990,23 @@ document.getElementById('deleteClientButton')
     }
 
     try {
-      const { error } = await supabase
+            const {
+        data: clienteEliminato,
+        error
+      } = await supabase
         .from('clienti_agenzia')
         .delete()
-        .eq('id', currentClient.id);
+        .eq('id', currentClient.id)
+        .select('id')
+        .single();
 
       if (error) throw error;
+
+      if (!clienteEliminato) {
+        throw new Error(
+          'Eliminazione del cliente non confermata dal database.'
+        );
+      }
 
       await loadClients();
 
@@ -8012,6 +8034,7 @@ SambatiConferme.mostra(
       alert('Errore durante l’eliminazione: ' + error.message);
     }
   });
+  
 // ARCHIVIAZIONE CLIENTE
 
 document.getElementById('archiveClientButton')
@@ -8019,19 +8042,42 @@ document.getElementById('archiveClientButton')
 
     if (!currentClient) return;
 
-    if (!confirm('Vuoi archiviare questo cliente?')) return;
+    // PROTEZIONE SALVATAGGIO IN CORSO
 
+    const pulsanteSalvaCliente =
+      document.getElementById('saveClientChangesButton');
+
+    if (pulsanteSalvaCliente?.disabled) {
+
+      alert('Attendi il completamento del salvataggio.');
+
+      return;
+
+    }
+
+    if (!confirm('Vuoi archiviare questo cliente?')) return;
     const table = currentClient.origine === 'manuale'
       ? 'clienti_agenzia'
       : 'richieste_registrazione';
 
     try {
-      const { error } = await supabase
+            const {
+        data: clienteArchiviato,
+        error
+      } = await supabase
         .from(table)
         .update({ archiviato_at: new Date().toISOString() })
-        .eq('id', currentClient.id);
+        .eq('id', currentClient.id)
+        .select('id')
+        .single();
 
       if (error) throw error;
+
+      if (!clienteArchiviato) {
+        throw new Error(
+          'Archiviazione del cliente non confermata dal database.'
+        );
+      }
 
       await loadClients();
 
@@ -8067,20 +8113,42 @@ document.getElementById('restoreClientButton')
 
     if (!currentClient) return;
 
-    if (!confirm('Vuoi ripristinare questo cliente?')) return;
+    // PROTEZIONE SALVATAGGIO IN CORSO
 
+    const pulsanteSalvaCliente =
+      document.getElementById('saveClientChangesButton');
+
+    if (pulsanteSalvaCliente?.disabled) {
+
+      alert('Attendi il completamento del salvataggio.');
+
+      return;
+
+    }
+
+    if (!confirm('Vuoi ripristinare questo cliente?')) return;
     const table = currentClient.origine === 'manuale'
       ? 'clienti_agenzia'
       : 'richieste_registrazione';
 
     try {
-      const { error } = await supabase
+            const {
+        data: clienteRipristinato,
+        error
+      } = await supabase
         .from(table)
         .update({ archiviato_at: null })
-        .eq('id', currentClient.id);
+        .eq('id', currentClient.id)
+        .select('id')
+        .single();
 
       if (error) throw error;
 
+      if (!clienteRipristinato) {
+        throw new Error(
+          'Ripristino del cliente non confermato dal database.'
+        );
+      }
       await loadClients();
 
       document.getElementById('clientDetailView')
@@ -8115,9 +8183,23 @@ SambatiConferme.mostra(
       alert('Errore durante il ripristino: ' + error.message);
     }
   });
+  
 // RITORNO ALL'ELENCO CLIENTI
 
 function returnToClientsOverview() {
+
+  // PROTEZIONE SALVATAGGIO IN CORSO
+
+  const pulsanteSalvaCliente =
+    document.getElementById('saveClientChangesButton');
+
+  if (pulsanteSalvaCliente?.disabled) {
+
+    alert('Attendi il completamento del salvataggio.');
+
+    return false;
+
+  }
 
   // CONTROLLO MODIFICHE NON SALVATE
 
@@ -8189,17 +8271,29 @@ function returnToClientsOverview() {
 
 document.getElementById('closeClientDetailButton')
   .addEventListener('click', returnToClientsOverview);
+  // INIZIALIZZAZIONE RICERCA AUTOMATICA CLIENTI
+
+document
+  .getElementById('clientSearch')
+  .addEventListener('input', () => renderClients());
+  
 // SALVATAGGIO MODIFICHE SCHEDA CLIENTE
 
 document.getElementById('saveClientChangesButton')
   .addEventListener('click', async () => {
 
-    if (!currentClient) return;
+    const pulsanteSalva =
+      document.getElementById('saveClientChangesButton');
 
-    const message = document.getElementById('clientDetailMessage');
+    if (!currentClient || pulsanteSalva.disabled) return;
 
+    const message =
+      document.getElementById('clientDetailMessage');
+
+    SambatiConferme.rimuovi(message);
+
+    message.textContent = '';
     message.classList.add('hidden');
-
     const getValue = id =>
       document.getElementById(id).value.trim();
 
@@ -8219,9 +8313,43 @@ document.getElementById('saveClientChangesButton')
       categorie
     };
 
-    try {
-      if (currentClient.origine === 'manuale') {
+           const testoOriginale = pulsanteSalva.textContent;
 
+    // INDIVIDUAZIONE CAMPI MODIFICABILI
+
+    const campiBloccati = Array.from(
+      document.querySelectorAll(
+        '#clientDetailView input:not(:disabled), ' +
+        '#clientDetailView textarea:not(:disabled), ' +
+        '#clientDetailView select:not(:disabled)'
+      )
+    );
+
+    const sbloccaCampi = () => {
+      campiBloccati.forEach(campo => {
+        campo.disabled = false;
+      });
+
+      campiBloccati.length = 0;
+    };
+
+        pulsanteSalva.disabled = true;
+    pulsanteSalva.textContent = 'Salvataggio...';
+
+    // MONITORAGGIO SALVATAGGIO PARZIALE
+
+    let salvataggioParziale = false;
+
+    try {
+
+      // BLOCCO CAMPI DURANTE IL SALVATAGGIO
+
+      campiBloccati.forEach(campo => {
+        campo.disabled = true;
+      });
+
+      if (currentClient.origine === 'manuale') {
+        
         Object.assign(dati, {
           indirizzo_sede_legale: getValue('detailIndirizzoSede'),
           indirizzo_destinazione_merci: getValue('detailIndirizzoMerci'),
@@ -8236,21 +8364,44 @@ document.getElementById('saveClientChangesButton')
           note_riservate: getValue('detailNoteRiservate')
         });
 
-        const { error } = await supabase
+                const { data: clienteSalvato, error } = await supabase
           .from('clienti_agenzia')
           .update(dati)
-          .eq('id', currentClient.id);
+          .eq('id', currentClient.id)
+          .select('id')
+          .single();
 
         if (error) throw error;
 
+        if (!clienteSalvato) {
+          throw new Error(
+            'Nessun cliente aggiornato nel database.'
+          );
+        }
+
       } else {
 
-        const { error: registeredError } = await supabase
+                const {
+          data: clienteRegistratoSalvato,
+          error: registeredError
+        } = await supabase
           .from('richieste_registrazione')
           .update(dati)
-          .eq('id', currentClient.id);
+          .eq('id', currentClient.id)
+          .select('id')
+          .single();
 
         if (registeredError) throw registeredError;
+
+                if (!clienteRegistratoSalvato) {
+          throw new Error(
+            'Nessun cliente registrato aggiornato nel database.'
+          );
+        }
+
+        // PRIMA TABELLA SALVATA CORRETTAMENTE
+
+        salvataggioParziale = true;
         
               const datiIntegrativi = {
           richiesta_id: currentClient.id,
@@ -8267,50 +8418,100 @@ document.getElementById('saveClientChangesButton')
           note_riservate: getValue('detailNoteRiservate')
         };
 
-        const { error: integratedError } = await supabase
+                const {
+          data: datiIntegrativiSalvati,
+          error: integratedError
+        } = await supabase
           .from('clienti_dati_integrativi')
-          .upsert(datiIntegrativi, { onConflict: 'richiesta_id' });
+          .upsert(datiIntegrativi, { onConflict: 'richiesta_id' })
+          .select('richiesta_id')
+          .single();
 
         if (integratedError) throw integratedError;
+
+                if (!datiIntegrativiSalvati) {
+          throw new Error(
+            'Salvataggio dei dati integrativi non confermato dal database.'
+          );
+        }
+
+        // ENTRAMBE LE TABELLE SALVATE CORRETTAMENTE
+
+               salvataggioParziale = false;
       }
 
-      message.textContent = '';
-message.classList.remove('hidden');
-
-SambatiConferme.mostra(
-    message,
-    'Modifiche salvate correttamente.'
-);
-
-      await loadClients();
+      // AGGIORNAMENTO ARCHIVIO E CONFERMA UNICA
 
       const clientId = currentClient.id;
       const clientOrigin = currentClient.origine;
+
+      await loadClients();
 
       const updatedClient = registeredClients.find(client =>
         client.id === clientId &&
         client.origine === clientOrigin
       );
 
-      if (updatedClient) {
+            if (updatedClient) {
+
+        // SBLOCCO CAMPI PRIMA DELLA RIAPERTURA
+
+        sbloccaCampi();
+
         openClientDetail(updatedClient, false);
+
         const updatedMessage =
           document.getElementById('clientDetailMessage');
+        updatedMessage.textContent = '';
+        updatedMessage.classList.remove('hidden');
 
-       updatedMessage.textContent = '';
-updatedMessage.classList.remove('hidden');
+        SambatiConferme.mostra(
+          updatedMessage,
+          'Modifiche salvate correttamente.'
+        );
 
-SambatiConferme.mostra(
-    updatedMessage,
-    'Modifiche salvate correttamente.'
-);
+      } else {
+
+        message.textContent =
+          'Dati inviati senza errori, ma non è stato possibile ricaricare la scheda cliente.';
+
+        message.classList.remove('hidden');
+
       }
 
-    } catch (error) {
+           } catch (error) {
       console.error('Errore salvataggio scheda cliente:', error);
-      message.textContent =
-        'Errore durante il salvataggio: ' + error.message;
+
+      SambatiConferme.rimuovi(message);
+
+      if (salvataggioParziale) {
+
+        message.textContent =
+          'ATTENZIONE: i dati anagrafici principali sono stati salvati, ' +
+          'ma il salvataggio dei dati integrativi non è stato confermato. ' +
+          'Verifica i dati e riprova il salvataggio. ' +
+          'Dettaglio: ' + error.message;
+
+      } else {
+
+        message.textContent =
+          'Errore durante il salvataggio: ' + error.message;
+
+      }
+
       message.classList.remove('hidden');
+
+    } finally {
+
+      // SBLOCCO AUTOMATICO DEI CAMPI
+
+      sbloccaCampi();
+
+      // RIATTIVAZIONE PULSANTE SALVATAGGIO
+
+      pulsanteSalva.disabled = false;
+      pulsanteSalva.textContent = testoOriginale;
+
     }
   });
 
@@ -10591,7 +10792,23 @@ function openWorkspace(targetId) {
     '.workspace-page.active'
   );
 
-    // VERIFICA USCITA DA AZIENDE MANDANTI
+  // PROTEZIONE SALVATAGGIO SCHEDA CLIENTE
+
+  const pulsanteSalvaCliente =
+    document.getElementById('saveClientChangesButton');
+
+  if (
+    paginaAttiva?.id === 'gestione-clienti' &&
+    pulsanteSalvaCliente?.disabled
+  ) {
+
+    alert('Attendi il completamento del salvataggio.');
+
+    return;
+
+  }
+
+  // VERIFICA USCITA DA AZIENDE MANDANTI
 
   const uscitaMandanti =
     paginaAttiva?.id === 'aziende-mandanti' &&
