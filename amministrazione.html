@@ -1695,10 +1695,19 @@ header strong {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(23, 63, 96, 0.12);
 }
-  /* PULSANTI OPERATIVI SCHEDA CLIENTE */
+  /* DISTANZA UNIFORME PULSANTI SCHEDA CLIENTE */
+
+.client-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+ /* PULSANTI OPERATIVI SCHEDA CLIENTE */
 
 #saveClientChangesButton,
 #archiveClientButton,
+#restoreClientButton,
 #closeClientDetailButton,
 #saveNewClientButton,
 #cancelNewClientButton,
@@ -1720,11 +1729,13 @@ header strong {
 
 #saveClientChangesButton:hover,
 #archiveClientButton:hover,
+#restoreClientButton:hover,
 #closeClientDetailButton:hover,
 #saveNewClientButton:hover,
 #cancelNewClientButton:hover,
 #saveClientChangesButton:focus-visible,
 #archiveClientButton:focus-visible,
+#restoreClientButton:focus-visible,
 #closeClientDetailButton:focus-visible,
 #saveNewClientButton:focus-visible,
 #cancelNewClientButton:focus-visible,
@@ -1740,10 +1751,12 @@ header strong {
   transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(23, 63, 96, 0.18);
 }
+
 #createClientButton span {
   color: #000000;
 }
-  #closeArchivedClientsButton {
+
+#closeArchivedClientsButton {
   margin-top: 16px;
 }
   
@@ -2953,7 +2966,7 @@ textarea::placeholder {
 
   </div>
 
-  <div>
+    <div class="client-detail-actions">
     <button type="button" id="saveClientChangesButton">
       Salva modifiche
     </button>
