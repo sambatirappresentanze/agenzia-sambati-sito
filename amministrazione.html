@@ -7973,13 +7973,17 @@ function iniziaOperazioneCliente(pulsante, testoAttesa) {
 
   const testoOriginale = pulsante.textContent;
 
-  const elementiBloccati = Array.from(new Set([
+    const elementiBloccati = Array.from(new Set([
     pulsante,
     pulsanteSalva,
     ...document.querySelectorAll(
       '#clientDetailView input:not(:disabled), ' +
       '#clientDetailView textarea:not(:disabled), ' +
-      '#clientDetailView select:not(:disabled)'
+      '#clientDetailView select:not(:disabled), ' +
+      '#archiveClientButton:not(:disabled), ' +
+      '#restoreClientButton:not(:disabled), ' +
+      '#deleteClientButton:not(:disabled), ' +
+      '#closeClientDetailButton:not(:disabled)'
     )
   ]));
 
@@ -8401,13 +8405,15 @@ document.getElementById('saveClientChangesButton')
 
            const testoOriginale = pulsanteSalva.textContent;
 
-    // INDIVIDUAZIONE CAMPI MODIFICABILI
-
     const campiBloccati = Array.from(
       document.querySelectorAll(
         '#clientDetailView input:not(:disabled), ' +
         '#clientDetailView textarea:not(:disabled), ' +
-        '#clientDetailView select:not(:disabled)'
+        '#clientDetailView select:not(:disabled), ' +
+        '#archiveClientButton:not(:disabled), ' +
+        '#restoreClientButton:not(:disabled), ' +
+        '#deleteClientButton:not(:disabled), ' +
+        '#closeClientDetailButton:not(:disabled)'
       )
     );
 
