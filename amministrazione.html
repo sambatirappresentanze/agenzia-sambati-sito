@@ -1703,6 +1703,76 @@ header strong {
   align-items: center;
   gap: 12px;
 }
+  /* =========================================
+   STANDARD UNIVERSALE RIGHE CLICCABILI
+   ========================================= */
+
+.sambati-clickable-row {
+  cursor: pointer;
+  position: relative;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition: background-color 0.2s ease,
+              outline-color 0.2s ease,
+              transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.sambati-clickable-row:hover,
+.sambati-clickable-row:focus-within {
+  background-color: #FFF1E5;
+  outline-color: #F07824;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(23, 63, 96, 0.12);
+  z-index: 1;
+}
+
+.sambati-clickable-row:hover td,
+.sambati-clickable-row:focus-within td {
+  background-color: #FFF1E5;
+  color: #173F60;
+}
+
+/* TESTO CLICCABILE DELLA PRIMA COLONNA */
+
+button.sambati-row-link {
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  padding: 0;
+  min-height: 0;
+  font: inherit;
+  font-weight: 600;
+  color: #286A96;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.sambati-row-link:hover,
+button.sambati-row-link:focus-visible {
+  background: transparent;
+  color: #173F60;
+  transform: none;
+  box-shadow: none;
+}
+
+.sambati-clickable-row:hover .sambati-row-link,
+.sambati-clickable-row:focus-within .sambati-row-link {
+  color: #173F60;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sambati-clickable-row {
+    transition: none;
+  }
+
+  .sambati-clickable-row:hover,
+  .sambati-clickable-row:focus-within {
+    transform: none;
+  }
+}
+
+/* FINE STANDARD UNIVERSALE RIGHE CLICCABILI */
  /* PULSANTI OPERATIVI SCHEDA CLIENTE */
 
 #saveClientChangesButton,
@@ -7677,15 +7747,15 @@ function renderClientSearchResults(clients, search) {
 }
 
 // FINE VISUALIZZAZIONE RISULTATI RICERCA CLIENTI
- // COSTRUZIONE DELLE SINGOLE TABELLE
+// COSTRUZIONE DELLE SINGOLE TABELLE
 function renderCategory(clients, category, tableId, countId) {
   const table = document.getElementById(tableId);
   const count = document.getElementById(countId);
 
   const categoryClients = clients.filter(client =>
-  (client.categorie || []).includes(category) &&
-  !client.archiviato_at
-);
+    (client.categorie || []).includes(category) &&
+    !client.archiviato_at
+  );
 
   count.textContent = categoryClients.length + ' clienti';
   table.innerHTML = '';
@@ -7697,7 +7767,16 @@ function renderCategory(clients, category, tableId, countId) {
   }
 
   categoryClients.forEach(client => {
+
     const row = document.createElement('tr');
+
+    // STANDARD UNIVERSALE RIGHE CLICCABILI
+
+    row.classList.add('sambati-clickable-row');
+
+    row.addEventListener('click', () => {
+      openClientDetail(client);
+    });
 
     const values = [
       client.ragione_sociale,
@@ -7708,24 +7787,33 @@ function renderCategory(clients, category, tableId, countId) {
     ];
 
     values.forEach((value, index) => {
+
       const cell = document.createElement('td');
-      cell.textContent = value || '—';
 
       if (index === 0) {
-        cell.style.cursor = 'pointer';
-        cell.style.fontWeight = '600';
-        cell.style.color = '#286A96';
 
-        cell.addEventListener('click', () => {
-          openClientDetail(client);
-        });
+        const pulsante = document.createElement('button');
+
+        pulsante.type = 'button';
+        pulsante.className = 'sambati-row-link';
+        pulsante.textContent = value || '—';
+
+        cell.appendChild(pulsante);
+
+      } else {
+
+        cell.textContent = value || '—';
+
       }
 
       row.appendChild(cell);
+
     });
 
     table.appendChild(row);
+
   });
+
 }
 // CONTROLLO MODIFICHE NON SALVATE CLIENTI
 
