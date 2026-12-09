@@ -5936,16 +5936,17 @@ function mostraCondizioni() {
 
         // REGISTRAZIONE STATO INIZIALE CONDIZIONE COMMERCIALE
 
-    registraEditorMandante(
+       registraEditorMandante(
       modulo,
       Object.values(campiInput),
       () => gruppoCampi.disabled
     );
 
-    function chiudiModulo() {
+  }
+
+  function chiudiModulo() {
 
     chiudiEditorMandante(modulo);
-
     modulo.style.display = 'none';
     aggiungi.style.display = 'inline-block';
     elenco.style.display = 'block';
@@ -6606,9 +6607,7 @@ function mostraNoteInterne() {
 
   }
 
-  function chiudiModulo() {
-
-      function chiudiModulo() {
+   function chiudiModulo() {
 
     chiudiEditorMandante(modulo);
 
