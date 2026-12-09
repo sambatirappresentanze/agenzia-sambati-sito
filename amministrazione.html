@@ -1773,6 +1773,51 @@ button.sambati-row-link:focus-visible {
 }
 
 /* FINE STANDARD UNIVERSALE RIGHE CLICCABILI */
+  /* =========================================
+   STANDARD UNIVERSALE PULSANTI ELIMINA
+   ========================================= */
+
+button.sambati-delete-button {
+  background: #EF4444;
+  color: #000000;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease,
+              border-color 0.2s ease,
+              transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+button.sambati-delete-button:not(:disabled):hover,
+button.sambati-delete-button:not(:disabled):focus-visible {
+  background: #EF4444;
+  color: #000000;
+  border-color: #000000;
+  transform: translateY(-4px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+button.sambati-delete-button:disabled {
+  background: #F7B4B4;
+  color: #555555;
+  border-color: transparent;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.sambati-delete-button {
+    transition: none;
+  }
+
+  button.sambati-delete-button:not(:disabled):hover,
+  button.sambati-delete-button:not(:disabled):focus-visible {
+    transform: none;
+  }
+}
+
+/* FINE STANDARD UNIVERSALE PULSANTI ELIMINA */
  /* PULSANTI OPERATIVI SCHEDA CLIENTE */
 
 #saveClientChangesButton,
@@ -3049,7 +3094,8 @@ textarea::placeholder {
   Ripristina cliente
 </button>
 
-<button type="button" id="deleteClientButton">
+<button type="button" id="deleteClientButton"
+        class="sambati-delete-button">
   Elimina definitivamente
 </button>
 
@@ -5371,26 +5417,15 @@ modifica.addEventListener('mouseleave', () => {
 modifica.addEventListener('click', () => apriModulo(elemento));
 
 const elimina = document.createElement('button');
+const elimina = document.createElement('button');
 elimina.type = 'button';
 elimina.textContent = 'Elimina';
+elimina.classList.add('sambati-delete-button');
 
 Object.assign(elimina.style, {
-  background: '#F07824',
-  color: '#FFFFFF',
-  border: 'none',
   padding: '10px 20px',
   borderRadius: '7px',
-  cursor: 'pointer',
-  marginLeft: '12px',
-  transition: 'background 0.2s ease'
-});
-
-elimina.addEventListener('mouseenter', () => {
-  elimina.style.background = '#D65E15';
-});
-
-elimina.addEventListener('mouseleave', () => {
-  elimina.style.background = '#F07824';
+  marginLeft: '12px'
 });
 
             elimina.addEventListener('click', async () => {
@@ -5764,24 +5799,35 @@ function mostraCondizioni() {
   const area = document.createElement('div');
   contenuto.appendChild(area);
 
-  function creaBottone(testo, colore) {
-    const bottone = document.createElement('button');
-    bottone.type = 'button';
-    bottone.textContent = testo;
+  function creaBottone(testo, colore, eliminazione = false) {
+  const bottone = document.createElement('button');
+  bottone.type = 'button';
+  bottone.textContent = testo;
+
+  Object.assign(bottone.style, {
+    padding: '12px 20px',
+    borderRadius: '7px',
+    marginRight: '10px',
+    marginBottom: '8px'
+  });
+
+  if (eliminazione) {
+
+    bottone.classList.add('sambati-delete-button');
+
+  } else {
 
     Object.assign(bottone.style, {
       background: colore,
       color: '#FFFFFF',
       border: 'none',
-      padding: '12px 20px',
-      borderRadius: '7px',
-      cursor: 'pointer',
-      marginRight: '10px',
-      marginBottom: '8px'
+      cursor: 'pointer'
     });
 
-    return bottone;
   }
+
+  return bottone;
+}
 
   const aggiungi = creaBottone(
     '+ Aggiungi condizione',
@@ -6109,9 +6155,10 @@ function mostraCondizioni() {
       });
 
       const elimina = creaBottone(
-        'Elimina',
-        '#F07824'
-      );
+  'Elimina',
+  '#EF4444',
+  true
+);
 
       elimina.addEventListener('click', async () => {
 
@@ -6385,24 +6432,35 @@ function mostraNoteInterne() {
   const area = document.createElement('div');
   contenuto.appendChild(area);
 
-  function creaBottone(testo, colore) {
-    const bottone = document.createElement('button');
-    bottone.type = 'button';
-    bottone.textContent = testo;
+  function creaBottone(testo, colore, eliminazione = false) {
+  const bottone = document.createElement('button');
+  bottone.type = 'button';
+  bottone.textContent = testo;
+
+  Object.assign(bottone.style, {
+    padding: '12px 20px',
+    borderRadius: '7px',
+    marginRight: '10px',
+    marginBottom: '8px'
+  });
+
+  if (eliminazione) {
+
+    bottone.classList.add('sambati-delete-button');
+
+  } else {
 
     Object.assign(bottone.style, {
       background: colore,
       color: '#FFFFFF',
       border: 'none',
-      padding: '12px 20px',
-      borderRadius: '7px',
-      cursor: 'pointer',
-      marginRight: '10px',
-      marginBottom: '8px'
+      cursor: 'pointer'
     });
 
-    return bottone;
   }
+
+  return bottone;
+}
 
   function stileCampo(input) {
 
@@ -6904,10 +6962,11 @@ function mostraNoteInterne() {
         apriModulo(elemento);
       });
 
-      const elimina = creaBottone(
-        'Elimina',
-        '#F07824'
-      );
+const elimina = creaBottone(
+  'Elimina',
+  '#EF4444',
+  true
+);
 
       elimina.addEventListener('click', async () => {
 
