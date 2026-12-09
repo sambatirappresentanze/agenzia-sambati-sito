@@ -7630,6 +7630,11 @@ function renderClients() {
 // APERTURA ELENCO CLIENTI ARCHIVIATI
 
 function openArchivedClients() {
+
+  // RIMOZIONE CONFERME VERDI PRECEDENTI
+
+  window.SambatiConferme?.rimuoviTutte?.();
+
   const overview = document.getElementById('clientCategoriesOverview');
   const grid = overview.querySelector('.client-categories-grid');
   const archiveView = document.getElementById('archivedClientsView');
@@ -7955,7 +7960,48 @@ if (scorriInAlto) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 }
-  
+  // GESTIONE CONDIVISA OPERAZIONI CLIENTE IN CORSO
+
+function iniziaOperazioneCliente(pulsante, testoAttesa) {
+
+  const pulsanteSalva =
+    document.getElementById('saveClientChangesButton');
+
+  if (pulsante.disabled || pulsanteSalva.disabled) {
+    return null;
+  }
+
+  const testoOriginale = pulsante.textContent;
+
+  const elementiBloccati = Array.from(new Set([
+    pulsante,
+    pulsanteSalva,
+    ...document.querySelectorAll(
+      '#clientDetailView input:not(:disabled), ' +
+      '#clientDetailView textarea:not(:disabled), ' +
+      '#clientDetailView select:not(:disabled)'
+    )
+  ]));
+
+  elementiBloccati.forEach(elemento => {
+    elemento.disabled = true;
+  });
+
+  pulsante.textContent = testoAttesa;
+
+  return function terminaOperazioneCliente() {
+
+    elementiBloccati.forEach(elemento => {
+      elemento.disabled = false;
+    });
+
+    pulsante.textContent = testoOriginale;
+
+  };
+
+}
+
+// FINE GESTIONE CONDIVISA OPERAZIONI CLIENTE
   // ELIMINAZIONE DEFINITIVA CLIENTE MANUALE
 
 document.getElementById('deleteClientButton')
@@ -7985,9 +8031,16 @@ document.getElementById('deleteClientButton')
       return;
     }
 
-    if (!confirm('Confermi definitivamente? Questa operazione non può essere annullata.')) {
+        if (!confirm('Confermi definitivamente? Questa operazione non può essere annullata.')) {
       return;
     }
+
+    const terminaOperazione = iniziaOperazioneCliente(
+      document.getElementById('deleteClientButton'),
+      'Eliminazione...'
+    );
+
+    if (!terminaOperazione) return;
 
     try {
             const {
@@ -8029,9 +8082,14 @@ SambatiConferme.mostra(
     'Cliente eliminato correttamente.'
 );
       
-    } catch (error) {
+        } catch (error) {
       console.error('Errore eliminazione cliente:', error);
       alert('Errore durante l’eliminazione: ' + error.message);
+
+    } finally {
+
+      terminaOperazione();
+
     }
   });
   
@@ -8055,7 +8113,14 @@ document.getElementById('archiveClientButton')
 
     }
 
-    if (!confirm('Vuoi archiviare questo cliente?')) return;
+        if (!confirm('Vuoi archiviare questo cliente?')) return;
+
+    const terminaOperazione = iniziaOperazioneCliente(
+      document.getElementById('archiveClientButton'),
+      'Archiviazione...'
+    );
+
+    if (!terminaOperazione) return;
     const table = currentClient.origine === 'manuale'
       ? 'clienti_agenzia'
       : 'richieste_registrazione';
@@ -8100,9 +8165,14 @@ SambatiConferme.mostra(
     'Cliente archiviato correttamente.'
 );
 
-    } catch (error) {
+        } catch (error) {
       console.error('Errore archiviazione cliente:', error);
       alert('Errore durante l’archiviazione: ' + error.message);
+
+    } finally {
+
+      terminaOperazione();
+
     }
   });
 
@@ -8126,7 +8196,14 @@ document.getElementById('restoreClientButton')
 
     }
 
-    if (!confirm('Vuoi ripristinare questo cliente?')) return;
+       if (!confirm('Vuoi ripristinare questo cliente?')) return;
+
+    const terminaOperazione = iniziaOperazioneCliente(
+      document.getElementById('restoreClientButton'),
+      'Ripristino...'
+    );
+
+    if (!terminaOperazione) return;
     const table = currentClient.origine === 'manuale'
       ? 'clienti_agenzia'
       : 'richieste_registrazione';
@@ -8178,9 +8255,14 @@ SambatiConferme.mostra(
     confermaRipristino,
     'Cliente ripristinato correttamente.'
 );
-    } catch (error) {
+        } catch (error) {
       console.error('Errore ripristino cliente:', error);
       alert('Errore durante il ripristino: ' + error.message);
+
+    } finally {
+
+      terminaOperazione();
+
     }
   });
   
@@ -8229,8 +8311,12 @@ function returnToClientsOverview() {
     if (!conferma) return false;
   }
 
-  // FINE CONTROLLO MODIFICHE NON SALVATE
-  
+    // FINE CONTROLLO MODIFICHE NON SALVATE
+
+  // RIMOZIONE CONFERME VERDI PRECEDENTI
+
+  window.SambatiConferme?.rimuoviTutte?.();
+
   // PULIZIA MODULO E MESSAGGI PRECEDENTI
 
   resetNewClientForm();
