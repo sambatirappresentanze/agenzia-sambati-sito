@@ -4379,38 +4379,247 @@ document.getElementById('ccMandantiCount').textContent =
     message.classList.remove('hidden');
   }
 }
+  // ============================================
+// PROTEZIONE MODIFICHE NON SALVATE MANDANTI
+// ============================================
+
+let editorMandanteAttivo = null;
+
+function acquisisciStatoMandante(campi) {
+
+  return JSON.stringify(
+    Array.from(campi).map(campo => {
+
+      if (
+        campo.type === 'checkbox' ||
+        campo.type === 'radio'
+      ) {
+        return campo.checked;
+      }
+
+      return campo.value;
+
+    })
+  );
+
+}
+
+function registraEditorMandante(
+  contenitore,
+  campi,
+  salvataggioInCorso = () => false
+) {
+
+  const elementi = Array.from(campi);
+
+  editorMandanteAttivo = {
+
+    contenitore: contenitore,
+
+    campi: elementi,
+
+    statoIniziale:
+      acquisisciStatoMandante(elementi),
+
+    salvataggioInCorso: salvataggioInCorso
+
+  };
+
+}
+
+function chiudiEditorMandante(contenitore) {
+
+  if (
+    editorMandanteAttivo?.contenitore ===
+    contenitore
+  ) {
+
+    editorMandanteAttivo = null;
+
+  }
+
+}
+
+function autorizzaUscitaMandante() {
+
+  const editor = editorMandanteAttivo;
+
+  if (!editor) return true;
+
+  if (editor.salvataggioInCorso()) {
+
+    alert(
+      'Attendi il completamento del salvataggio.'
+    );
+
+    return false;
+
+  }
+
+  if (!editor.contenitore.isConnected) {
+
+    editorMandanteAttivo = null;
+
+    return true;
+
+  }
+
+  const statoAttuale =
+    acquisisciStatoMandante(editor.campi);
+
+  if (statoAttuale === editor.statoIniziale) {
+
+    return true;
+
+  }
+
+  return confirm(
+    'Sono presenti modifiche non salvate. ' +
+    'Vuoi uscire senza salvarle?'
+  );
+
+}
+
+// FINE PROTEZIONE MODIFICHE MANDANTI
   // APERTURA SCHEDA AZIENDA MANDANTE
+
+let selezioneMandanteCorrente = {
+  edilizia: '',
+  impiantistica: ''
+};
+
+let richiestaSchedaMandante = 0;
+// RIPRISTINO SCHERMATA INIZIALE AZIENDE MANDANTI
+
+function ripristinaSchermataMandanti() {
+
+  // INVALIDAZIONE CARICAMENTI PRECEDENTI
+
+  richiestaSchedaMandante++;
+
+  // DISATTIVAZIONE EDITOR CORRENTE
+
+  editorMandanteAttivo = null;
+
+  // RIPRISTINO MENU A TENDINA
+
+  document.getElementById(
+    'mandantiEdiliziaSelect'
+  ).value = '';
+
+  document.getElementById(
+    'mandantiImpiantisticaSelect'
+  ).value = '';
+
+  selezioneMandanteCorrente = {
+    edilizia: '',
+    impiantistica: ''
+  };
+
+  // CHIUSURA SCHEDA AZIENDALE
+
+  const view = document.getElementById(
+    'mandanteDetailView'
+  );
+
+  view.classList.add('hidden');
+  view.innerHTML = '';
+
+  // RIMOZIONE CONFERME PRECEDENTI
+
+  window.SambatiConferme?.rimuoviTutte?.();
+
+}
+
+// FINE RIPRISTINO SCHERMATA MANDANTI
+function gestisciSelezioneMandante(event) {
+
+  const edilizia = document.getElementById(
+    'mandantiEdiliziaSelect'
+  );
+
+  const impiantistica = document.getElementById(
+    'mandantiImpiantisticaSelect'
+  );
+
+  const aziendaId = event.target.value;
+
+  // PROTEZIONE MODIFICHE NON SALVATE
+
+  if (!autorizzaUscitaMandante()) {
+
+    edilizia.value =
+      selezioneMandanteCorrente.edilizia;
+
+    impiantistica.value =
+      selezioneMandanteCorrente.impiantistica;
+
+    return;
+
+  }
+
+  editorMandanteAttivo = null;
+
+  if (event.target === edilizia) {
+
+    impiantistica.value = '';
+
+  } else {
+
+    edilizia.value = '';
+
+  }
+
+  selezioneMandanteCorrente = {
+
+    edilizia: edilizia.value,
+
+    impiantistica: impiantistica.value
+
+  };
+
+  if (aziendaId) {
+
+    loadMandanteDetail(aziendaId);
+
+  } else {
+
+    richiestaSchedaMandante++;
+
+    const view = document.getElementById(
+      'mandanteDetailView'
+    );
+
+    view.classList.add('hidden');
+    view.innerHTML = '';
+
+  }
+
+}
+
 document
   .getElementById('mandantiEdiliziaSelect')
-  .addEventListener('change', event => {
-    const aziendaId = event.target.value;
-
-    if (aziendaId) {
-      document.getElementById('mandantiImpiantisticaSelect').value = '';
-      loadMandanteDetail(aziendaId);
-    } else {
-      document.getElementById('mandanteDetailView').classList.add('hidden');
-    }
-  });
+  .addEventListener(
+    'change',
+    gestisciSelezioneMandante
+  );
 
 document
   .getElementById('mandantiImpiantisticaSelect')
-  .addEventListener('change', event => {
-    const aziendaId = event.target.value;
-
-    if (aziendaId) {
-      document.getElementById('mandantiEdiliziaSelect').value = '';
-      loadMandanteDetail(aziendaId);
-    } else {
-      document.getElementById('mandanteDetailView').classList.add('hidden');
-    }
-  });
+  .addEventListener(
+    'change',
+    gestisciSelezioneMandante
+  );
  
 // SCHEDA DINAMICA AZIENDA MANDANTE
 async function loadMandanteDetail(aziendaId) {
+
+  // IDENTIFICATIVO UNIVOCO DEL CARICAMENTO
+
+  const richiesta = ++richiestaSchedaMandante;
+
   const view = document.getElementById('mandanteDetailView');
   const message = document.getElementById('mandantiMessage');
-
   view.classList.remove('hidden');
   view.innerHTML = '<p>Caricamento scheda azienda...</p>';
   message.classList.add('hidden');
@@ -4458,7 +4667,15 @@ async function loadMandanteDetail(aziendaId) {
       documenti,
       condizioni,
       note
-    ] = risultati.map(r => r.data || []);
+        ] = risultati.map(r => r.data || []);
+
+    // VERIFICA VALIDITA DEL CARICAMENTO
+
+    if (richiesta !== richiestaSchedaMandante) {
+
+      return;
+
+    }
 
     // CONTENITORE PRINCIPALE
     view.innerHTML = '';
@@ -4578,7 +4795,12 @@ let salva;
     );
   }
 
-  function mostraVisualizzazione() {
+    function mostraVisualizzazione() {
+
+    chiudiEditorMandante(tabella);
+
+    campiInput = {};
+
     tabella.innerHTML = '';
     azione.innerHTML = '';
     messaggio.textContent = '';
@@ -4696,12 +4918,27 @@ azione.appendChild(messaggio);
     annulla.style.borderRadius = '7px';
     annulla.style.cursor = 'pointer';
 
-    salva.addEventListener('click', salvaModifiche);
-    annulla.addEventListener('click', mostraVisualizzazione);
+        salva.addEventListener('click', salvaModifiche);
+        annulla.addEventListener('click', () => {
 
-   azione.appendChild(salva);
-azione.appendChild(annulla);
-azione.appendChild(messaggio);
+      if (!autorizzaUscitaMandante()) return;
+
+      mostraVisualizzazione();
+
+    });
+
+    azione.appendChild(salva);
+    azione.appendChild(annulla);
+    azione.appendChild(messaggio);
+
+    // REGISTRAZIONE STATO INIZIALE DEI CAMPI
+
+    registraEditorMandante(
+      tabella,
+      Object.values(campiInput),
+      () => salva.disabled
+    );
+
   }
 
   async function salvaModifiche() {
@@ -4941,10 +5178,12 @@ if (campo.nome === 'tipologia') {
   
 const confermaReferenti = document.createElement('div');
   
-  function apriModulo(elemento = null) {
-    
+    function apriModulo(elemento = null) {
+
+    if (!autorizzaUscitaMandante()) return;
+
     SambatiConferme.rimuovi(confermaReferenti);
-    
+
     campi.forEach(campo => {
       campiInput[campo.nome].value =
         elemento?.[campo.nome] || '';
@@ -4954,12 +5193,25 @@ const confermaReferenti = document.createElement('div');
     messaggio.textContent = '';
     modulo.style.display = 'block';
     pulsanteNuovo.style.display = 'none';
+
+        // REGISTRAZIONE STATO INIZIALE REFERENTE
+
+    registraEditorMandante(
+      modulo,
+      Object.values(campiInput),
+      () => salva.disabled
+    );
+
   }
 
   function chiudiModulo() {
+
+    chiudiEditorMandante(modulo);
+
     modulo.style.display = 'none';
     pulsanteNuovo.style.display = 'inline-block';
     messaggio.textContent = '';
+
   }
 
   function aggiornaElenco() {
@@ -5103,7 +5355,13 @@ elimina.addEventListener('mouseleave', () => {
 
   pulsanteNuovo.addEventListener('click', () => apriModulo());
 
-  annulla.addEventListener('click', chiudiModulo);
+    annulla.addEventListener('click', () => {
+
+    if (!autorizzaUscitaMandante()) return;
+
+    chiudiModulo();
+
+  });
 
   salva.addEventListener('click', async () => {
     const nome = campiInput.nome.value.trim();
@@ -5623,7 +5881,9 @@ function mostraCondizioni() {
     return valore.split('-').reverse().join('/');
   }
 
-  function apriModulo(elemento = null) {
+    function apriModulo(elemento = null) {
+
+    if (!autorizzaUscitaMandante()) return;
 
     modulo.reset();
 
@@ -5655,15 +5915,23 @@ function mostraCondizioni() {
 
     modulo.dataset.id = elemento?.id || '';
 
-    mostraMessaggio('');
+        mostraMessaggio('');
 
     modulo.style.display = 'block';
     aggiungi.style.display = 'none';
     elenco.style.display = 'none';
 
-  }
+        // REGISTRAZIONE STATO INIZIALE CONDIZIONE COMMERCIALE
 
-  function chiudiModulo() {
+    registraEditorMandante(
+      modulo,
+      Object.values(campiInput),
+      () => gruppoCampi.disabled
+    );
+
+    function chiudiModulo() {
+
+    chiudiEditorMandante(modulo);
 
     modulo.style.display = 'none';
     aggiungi.style.display = 'inline-block';
@@ -5673,7 +5941,7 @@ function mostraCondizioni() {
     modulo.dataset.id = '';
 
   }
-
+  
   function aggiornaElenco() {
 
     elenco.innerHTML = '';
@@ -5842,9 +6110,13 @@ function mostraCondizioni() {
     apriModulo();
   });
 
-  annulla.addEventListener('click', () => {
+    annulla.addEventListener('click', () => {
+
+    if (!autorizzaUscitaMandante()) return;
+
     chiudiModulo();
     mostraMessaggio('');
+
   });
 
   modulo.addEventListener('submit', async event => {
@@ -6282,6 +6554,8 @@ function mostraNoteInterne() {
 
   function apriModulo(elemento = null) {
 
+    if (!autorizzaUscitaMandante()) return;
+
     modulo.reset();
 
     titoloModulo.textContent = elemento
@@ -6296,16 +6570,34 @@ function mostraNoteInterne() {
 
     modulo.dataset.id = elemento?.id || '';
 
-    mostraMessaggio('');
+        mostraMessaggio('');
 
     modulo.style.display = 'block';
     aggiungi.style.display = 'none';
     filtri.style.display = 'none';
     elenco.style.display = 'none';
 
+    // REGISTRAZIONE STATO INIZIALE NOTA INTERNA
+
+    registraEditorMandante(
+      modulo,
+      [
+        inputTitolo,
+        inputCategoria,
+        inputPriorita,
+        inputContenuto,
+        inputPromemoria
+      ],
+      () => gruppoCampi.disabled
+    );
+
   }
 
   function chiudiModulo() {
+
+      function chiudiModulo() {
+
+    chiudiEditorMandante(modulo);
 
     modulo.style.display = 'none';
     aggiungi.style.display = 'inline-block';
@@ -6738,9 +7030,13 @@ SambatiConferme.mostra(
     apriModulo();
   });
 
-  annulla.addEventListener('click', () => {
+    annulla.addEventListener('click', () => {
+
+    if (!autorizzaUscitaMandante()) return;
+
     chiudiModulo();
     mostraMessaggio('');
+
   });
 
   // SALVATAGGIO SU SUPABASE
@@ -7007,10 +7303,16 @@ SambatiConferme.mostra(
       contenuto.appendChild(titolo);
     }
 
-    // APERTURA DELLA SCHEDA SELEZIONATA
+       // APERTURA DELLA SCHEDA SELEZIONATA
     function apriScheda(id) {
-      contenuto.innerHTML = '';
 
+      // PROTEZIONE MODIFICHE NON SALVATE
+
+      if (!autorizzaUscitaMandante()) return;
+
+      editorMandanteAttivo = null;
+
+      contenuto.innerHTML = '';
       Object.entries(pulsanti).forEach(([chiave, pulsante]) => {
         const attivo = chiave === id;
         pulsante.dataset.active = String(attivo);
@@ -7168,7 +7470,16 @@ SambatiConferme.mostra(
       }
     }
 
-  } catch (error) {
+    } catch (error) {
+
+    // IGNORA ERRORI DI CARICAMENTI SUPERATI
+
+    if (richiesta !== richiestaSchedaMandante) {
+
+      return;
+
+    }
+
     console.error('Errore apertura scheda mandante:', error);
 
     view.innerHTML =
@@ -10161,13 +10472,42 @@ document.getElementById('logoutButton')
 
 
 // FINE CONTATORI GENERATORE CAPITOLATI
+  
 function openWorkspace(targetId) {
-
-  // RIMOZIONE CONFERME AL CAMBIO DI SEZIONE
 
   const paginaAttiva = document.querySelector(
     '.workspace-page.active'
   );
+
+    // VERIFICA USCITA DA AZIENDE MANDANTI
+
+  const uscitaMandanti =
+    paginaAttiva?.id === 'aziende-mandanti' &&
+    targetId !== 'aziende-mandanti';
+
+  if (uscitaMandanti) {
+
+    if (!autorizzaUscitaMandante()) return;
+
+  }
+
+  // RIPRISTINO SCHERMATA PRINCIPALE GESTIONE CLIENTI
+
+  if (targetId === 'gestione-clienti') {
+
+    if (returnToClientsOverview() === false) return;
+
+  }
+
+  // RIPRISTINO AZIENDE MANDANTI DOPO LE VERIFICHE
+
+  if (uscitaMandanti) {
+
+    ripristinaSchermataMandanti();
+
+  }
+
+  // RIMOZIONE CONFERME AL CAMBIO DI SEZIONE
 
   if (paginaAttiva && paginaAttiva.id !== targetId) {
 
@@ -10213,12 +10553,8 @@ menuLinks.forEach(link => {
     if (document.getElementById(targetId)?.classList.contains('workspace-page')) {
       event.preventDefault();
 
-      // RIPRISTINO SCHERMATA PRINCIPALE GESTIONE CLIENTI
-      if (targetId === 'gestione-clienti') {
-        if (returnToClientsOverview() === false) return;
-      }
-
-      openWorkspace(targetId);
+           openWorkspace(targetId);
+  
     }
   });
 });
