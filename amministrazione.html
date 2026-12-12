@@ -2992,12 +2992,12 @@ textarea::placeholder {
       <div class="cc-threshold-grid">
 
         <div class="cc-threshold-card cc-threshold-warning">
-          <strong>80%</strong>
+          <strong>70%</strong>
           <span>Attenzione</span>
         </div>
 
         <div class="cc-threshold-card cc-threshold-prealarm">
-          <strong>90%</strong>
+          <strong>85%</strong>
           <span>Preallarme</span>
         </div>
 
@@ -4193,11 +4193,14 @@ function ccFormatBytes(bytes) {
 
 // CLASSIFICAZIONE DELLE SOGLIE
 
-function ccResourceStatus(percentuale) {
+function ccResourceStatus(
+  percentuale,
+  soglie = [70, 85, 95]
+) {
 
-  if (percentuale >= 95) return 'Critico';
-  if (percentuale >= 85) return 'Preallarme';
-  if (percentuale >= 70) return 'Attenzione';
+  if (percentuale >= soglie[2]) return 'Critico';
+  if (percentuale >= soglie[1]) return 'Preallarme';
+  if (percentuale >= soglie[0]) return 'Attenzione';
 
   return 'Regolare';
 
@@ -4209,7 +4212,8 @@ function ccUpdateResource(
   risorsa,
   utilizzato,
   limite,
-  informazioni = ''
+  informazioni = '',
+  soglie = [70, 85, 95]
 ) {
 
   const percentuale = utilizzato / limite * 100;
@@ -4237,15 +4241,15 @@ function ccUpdateResource(
     'cc-critical'
   );
 
-  if (percentuale >= 95) {
+  if (percentuale >= soglie[2]) {
 
     barra.classList.add('cc-critical');
 
-  } else if (percentuale >= 85) {
+  } else if (percentuale >= soglie[1]) {
 
     barra.classList.add('cc-prealarm');
 
-  } else if (percentuale >= 70) {
+  } else if (percentuale >= soglie[0]) {
 
     barra.classList.add('cc-warning');
 
@@ -4254,11 +4258,11 @@ function ccUpdateResource(
   dettagli.textContent =
     ccFormatBytes(utilizzato) + ' utilizzati / ' +
     ccFormatBytes(limite) + ' di riferimento' +
-    ' · ' + ccResourceStatus(percentuale) +
+    ' · ' + ccResourceStatus(percentuale, soglie) +
     (informazioni ? ' · ' + informazioni : '');
 
 }
-
+  
 // CARICAMENTO DATI INFRASTRUTTURA
 
 async function loadInfrastructure() {
@@ -4312,12 +4316,68 @@ async function loadInfrastructure() {
       ' (' + ccResourceStatus(storagePercentuale) + ')'
     );
 
-    // DATA E ORA DELL'ULTIMO AGGIORNAMENTO
+    // AGGIORNAMENTO MONITORAGGIO STORAGE
 
-    aggiornamento.textContent =
-      new Date(data.rilevato_il).toLocaleString('it-IT', {
-        timeZone: 'Europe/Rome'
-      });
+if (
+  data.storage_bytes == null ||
+  !Number.isFinite(storageTotale) ||
+  storageTotale < 0
+) {
+  throw new Error('Dati storage non validi');
+}
+
+ccUpdateResource(
+  'StorageSupabase',
+  storageTotale,
+  ccStorageLimit
+);
+
+// RIEPILOGO STORAGE ATTIVO
+
+document.getElementById(
+  'ccStorageCapacity'
+).textContent =
+  (ccStorageLimit / 1000000000)
+    .toLocaleString('it-IT') + ' GB';
+
+document.getElementById(
+  'ccStorageUsed'
+).textContent =
+  ccFormatBytes(storageTotale);
+
+document.getElementById(
+  'ccStorageAvailable'
+).textContent =
+  ccFormatBytes(
+    Math.max(0, ccStorageLimit - storageTotale)
+  );
+
+document.getElementById(
+  'ccStorageTotalPercent'
+).textContent =
+  storagePercentuale.toLocaleString('it-IT', {
+    maximumFractionDigits: 1
+  }) + '%';
+
+document.getElementById(
+  'ccStorageStatus'
+).textContent =
+  'Stato Supabase Storage: ' +
+  ccResourceStatus(storagePercentuale) +
+  ' · Cloudflare R2 non ancora attivo.' +
+  ' Protezione preventiva dei costi in fase di configurazione.';
+
+// DATA E ORA DELL'ULTIMO AGGIORNAMENTO
+
+aggiornamento.textContent =
+  new Date(data.rilevato_il).toLocaleString('it-IT', {
+    timeZone: 'Europe/Rome'
+  });
+
+document.getElementById(
+  'ccStorageUpdated'
+).textContent =
+  aggiornamento.textContent;
 
   } catch (error) {
 
@@ -4326,7 +4386,7 @@ async function loadInfrastructure() {
       error
     );
 
-    ['Database', 'Archivio'].forEach(risorsa => {
+    ['Database', 'Archivio', 'StorageSupabase'].forEach(risorsa => {
 
       document.getElementById(
         'cc' + risorsa + 'Percent'
@@ -4350,8 +4410,33 @@ async function loadInfrastructure() {
 
     });
 
-    aggiornamento.textContent =
-      'Rilevazione non riuscita';
+   aggiornamento.textContent =
+  'Rilevazione non riuscita';
+
+// RIPRISTINO INDICATORI STORAGE
+
+[
+  'ccStorageCapacity',
+  'ccStorageUsed',
+  'ccStorageAvailable',
+  'ccStorageTotalPercent',
+  'ccStorageCurrentCost',
+  'ccStorageEstimatedCost'
+].forEach(id => {
+
+  document.getElementById(id).textContent = '—';
+
+});
+
+document.getElementById(
+  'ccStorageUpdated'
+).textContent =
+  'Rilevazione non riuscita';
+
+document.getElementById(
+  'ccStorageStatus'
+).textContent =
+  'Dati storage non disponibili. Riprovare tramite Aggiorna.';
 
   } finally {
 
