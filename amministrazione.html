@@ -2848,7 +2848,188 @@ textarea::placeholder {
 </div>
 
 <!-- FINE MONITORAGGIO INFRASTRUTTURA -->
+  
+<!-- INIZIO MONITORAGGIO STORAGE -->
 
+<div class="cc-panel cc-infrastructure-panel"
+     id="ccStoragePanel">
+
+  <div class="cc-panel-header cc-infrastructure-header">
+
+    <h2>MONITORAGGIO STORAGE</h2>
+
+  </div>
+
+  <div class="cc-infrastructure-body">
+
+    <!-- SUPABASE STORAGE -->
+
+    <div class="cc-resource-row">
+
+      <div class="cc-resource-header">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <ellipse cx="12" cy="5" rx="8" ry="3"/>
+          <path d="M4 5v14c0 4 16 4 16 0V5"/>
+          <path d="M4 12c0 4 16 4 16 0"/>
+        </svg>
+
+        <span>Supabase Storage</span>
+
+        <strong id="ccStorageSupabasePercent"
+                class="cc-resource-percent">—</strong>
+
+      </div>
+
+      <div class="cc-resource-track">
+        <div id="ccStorageSupabaseBar"
+             class="cc-resource-bar"></div>
+      </div>
+
+      <div id="ccStorageSupabaseDetails"
+           class="cc-resource-details">
+        Dato non ancora disponibile
+      </div>
+
+    </div>
+
+    <!-- CLOUDFLARE R2 -->
+
+    <div class="cc-resource-row">
+
+      <div class="cc-resource-header">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <ellipse cx="12" cy="5" rx="8" ry="3"/>
+          <path d="M4 5v14c0 4 16 4 16 0V5"/>
+          <path d="M4 12c0 4 16 4 16 0"/>
+        </svg>
+
+        <span>Cloudflare R2</span>
+
+        <strong id="ccStorageR2Percent"
+                class="cc-resource-percent">—</strong>
+
+      </div>
+
+      <div class="cc-resource-track">
+        <div id="ccStorageR2Bar"
+             class="cc-resource-bar"></div>
+      </div>
+
+      <div id="ccStorageR2Details"
+           class="cc-resource-details">
+        Non ancora attivo
+      </div>
+
+    </div>
+
+    <!-- RIEPILOGO STORAGE -->
+
+    <div class="cc-infrastructure-alerts">
+
+      <div class="cc-infrastructure-alerts-title">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-folder"></use>
+        </svg>
+
+        <span>RIEPILOGO STORAGE</span>
+
+      </div>
+
+      <div class="cc-threshold-grid"
+           style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+
+        <div class="cc-threshold-card cc-threshold-prealarm">
+          <strong id="ccStorageCapacity">—</strong>
+          <span>Capacità complessiva</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-prealarm">
+          <strong id="ccStorageUsed">—</strong>
+          <span>Spazio utilizzato</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-prealarm">
+          <strong id="ccStorageAvailable">—</strong>
+          <span>Spazio residuo</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-prealarm">
+          <strong id="ccStorageTotalPercent">—</strong>
+          <span>Percentuale occupata</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-prealarm">
+          <strong id="ccStorageCurrentCost">—</strong>
+          <span>Costo mensile maturato</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-prealarm">
+          <strong id="ccStorageEstimatedCost">—</strong>
+          <span>Costo mensile stimato</span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- SOGLIE DI AVVISO STORAGE -->
+
+    <div class="cc-infrastructure-alerts">
+
+      <div class="cc-infrastructure-alerts-title">
+
+        <svg class="cc-icon" aria-hidden="true">
+          <use href="#cc-icon-bell"></use>
+        </svg>
+
+        <span>SOGLIE DI AVVISO</span>
+
+      </div>
+
+      <div class="cc-threshold-grid">
+
+        <div class="cc-threshold-card cc-threshold-warning">
+          <strong>80%</strong>
+          <span>Attenzione</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-prealarm">
+          <strong>90%</strong>
+          <span>Preallarme</span>
+        </div>
+
+        <div class="cc-threshold-card cc-threshold-critical">
+          <strong>95%</strong>
+          <span>Critico</span>
+        </div>
+
+      </div>
+
+      <p class="cc-infrastructure-info"
+         id="ccStorageStatus">
+        Monitoraggio e protezione preventiva dei costi
+        in fase di configurazione.
+      </p>
+
+    </div>
+
+    <!-- ULTIMO AGGIORNAMENTO -->
+
+    <div class="cc-infrastructure-footer">
+
+      Ultimo aggiornamento:
+      <span id="ccStorageUpdated">—</span>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FINE MONITORAGGIO STORAGE -->
 </div>
 
 
