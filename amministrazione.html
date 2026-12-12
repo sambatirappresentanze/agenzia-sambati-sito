@@ -4177,17 +4177,32 @@ const ccStorageLimit = 1000000000;
 
 function ccFormatBytes(bytes) {
 
-  if (bytes === 0) return '0 MB';
-
-  if (bytes < 1000000) {
-    return (bytes / 1000).toLocaleString('it-IT', {
-      maximumFractionDigits: 1
-    }) + ' KB';
+  if (!Number.isFinite(bytes) || bytes < 0) {
+    return '—';
   }
 
-  return (bytes / 1000000).toLocaleString('it-IT', {
-    maximumFractionDigits: 1
-  }) + ' MB';
+  if (bytes === 0) return '0 MB';
+
+  const formato = {
+    maximumFractionDigits: 2
+  };
+
+  if (bytes >= 1000000000) {
+    return (bytes / 1000000000)
+      .toLocaleString('it-IT', formato) + ' GB';
+  }
+
+  if (bytes >= 1000000) {
+    return (bytes / 1000000)
+      .toLocaleString('it-IT', formato) + ' MB';
+  }
+
+  if (bytes >= 1000) {
+    return (bytes / 1000)
+      .toLocaleString('it-IT', formato) + ' KB';
+  }
+
+  return bytes.toLocaleString('it-IT') + ' B';
 
 }
 
