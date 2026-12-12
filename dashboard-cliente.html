@@ -442,7 +442,7 @@
         .single();
 
       if (profileError || !profile || profile.ruolo !== 'cliente') {
-        await supabase.auth.signOut();
+       await supabase.auth.signOut({ scope: 'local' });
         window.location.replace('area-riservata.html');
         return;
       }
@@ -454,7 +454,7 @@
       logoutButton.disabled = true;
       logoutButton.textContent = 'Uscita in corso...';
 
-      const { error } = await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
 
       if (error) {
         logoutButton.disabled = false;
