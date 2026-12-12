@@ -3502,7 +3502,7 @@ textarea::placeholder {
     if (error) throw error;
 
     if (isAdmin !== true) {
-      await supabase.auth.signOut();
+     await supabase.auth.signOut({ scope: 'local' });
       showLogin();
       showMessage(loginMessage, 'Accesso negato: questo account non è amministratore.');
       return false;
@@ -8924,7 +8924,7 @@ SambatiConferme.mostra(
   });
 
   logoutButton.addEventListener('click', async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
     showLogin();
   });
 
