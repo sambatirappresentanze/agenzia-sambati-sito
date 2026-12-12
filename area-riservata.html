@@ -300,7 +300,7 @@
       if (profileError) throw profileError;
 
       if (profile.ruolo !== 'cliente') {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
         throw new Error('Questo accesso è riservato agli account cliente.');
       }
 
