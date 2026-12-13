@@ -3749,10 +3749,12 @@ textarea::placeholder {
     element.classList.add('hidden');
   }
 
-  function showLogin() {
+    function showLogin() {
     loginSection.classList.remove('hidden');
     dashboardSection.classList.add('hidden');
     logoutButton.classList.add('hidden');
+
+    ccInvalidateInfrastructure();
   }
 
   function showDashboard() {
@@ -4361,8 +4363,67 @@ function ccUpdateResource(
 // CARICAMENTO DATI INFRASTRUTTURA
 
 let ccInfrastructureLoading = false;
+let ccInfrastructureLastSuccess = null;
+let ccInfrastructureGeneration = 0;
 
-async function loadInfrastructure() {
+const ccInfrastructureCacheTTL = 5 * 60 * 1000;
+
+// INVALIDAZIONE DATI DELLA SESSIONE
+
+function ccInvalidateInfrastructure() {
+
+  ccInfrastructureGeneration++;
+  ccInfrastructureLastSuccess = null;
+  ccInfrastructureLoading = false;
+
+  [
+    'Database',
+    'Archivio',
+    'StorageSupabase',
+    'StorageR2',
+    'StorageR2A',
+    'StorageR2B'
+  ].forEach(risorsa => {
+    ccUpdateResource(risorsa, NaN, 1);
+  });
+
+  [
+    'ccStorageUsed',
+    'ccStorageAvailable',
+    'ccStorageTotalPercent',
+    'ccStorageCurrentCost',
+    'ccStorageEstimatedCost',
+    'ccInfrastructureUpdated',
+    'ccStorageUpdated'
+  ].forEach(id => {
+
+    const elemento = document.getElementById(id);
+
+    if (elemento) {
+      elemento.textContent = '—';
+    }
+
+  });
+
+  const stato =
+    document.getElementById('ccStorageStatus');
+
+  if (stato) {
+    stato.textContent = 'In attesa di rilevazione.';
+  }
+
+  const pulsante =
+    document.getElementById('ccInfrastructureRefresh');
+
+  if (pulsante) {
+    pulsante.disabled = true;
+  }
+
+}
+
+// CARICAMENTO CON CACHE TEMPORANEA
+
+async function loadInfrastructure(forza = true) {
 
   const pulsante =
     document.getElementById('ccInfrastructureRefresh');
@@ -4373,12 +4434,22 @@ async function loadInfrastructure() {
   if (
     !pulsante ||
     !aggiornamento ||
+    dashboardSection.classList.contains('hidden') ||
     ccInfrastructureLoading
   ) return;
 
+  if (
+    forza === false &&
+    ccInfrastructureLastSuccess !== null &&
+    performance.now() - ccInfrastructureLastSuccess <
+      ccInfrastructureCacheTTL
+  ) return;
+
+  const generazione = ccInfrastructureGeneration;
+
+  ccInfrastructureLastSuccess = null;
   ccInfrastructureLoading = true;
   pulsante.disabled = true;
-
   const limiteR2 = 10000000000;
   const capacitaTotale = ccStorageLimit + limiteR2;
   const soglie = [70, 85, 95];
@@ -4424,7 +4495,12 @@ async function loadInfrastructure() {
           'r2-monitoraggio-storage',
           { body: {} }
         )
-      ]);
+            ]);
+
+    if (
+      generazione !== ccInfrastructureGeneration ||
+      dashboardSection.classList.contains('hidden')
+    ) return;
 
     const datiSupabase =
       risultatoSupabase.status === 'fulfilled' &&
@@ -4600,7 +4676,7 @@ async function loadInfrastructure() {
         ? formattaData(datiSupabase.rilevato_il)
         : 'Rilevazione non riuscita';
 
-    scrivi(
+        scrivi(
       'ccStorageUpdated',
       'Supabase: ' +
       formattaData(datiSupabase?.rilevato_il) +
@@ -4608,7 +4684,26 @@ async function loadInfrastructure() {
       formattaData(datiR2?.rilevato_il)
     );
 
-  } catch (error) {
+    // VALIDAZIONE CACHE TEMPORANEA
+
+    if (
+      datiDisponibili &&
+      valido(numero(datiSupabase?.database_bytes)) &&
+      valido(numero(datiSupabase?.archivio_bytes)) &&
+      operazioniValide &&
+      valido(operazioni?.classe_a) &&
+      valido(operazioni?.classe_b) &&
+      formattaData(datiSupabase?.rilevato_il) !== '—' &&
+      formattaData(datiR2?.rilevato_il) !== '—'
+    ) {
+
+      ccInfrastructureLastSuccess = performance.now();
+
+    }
+
+    } catch (error) {
+
+    if (generazione !== ccInfrastructureGeneration) return;
 
     console.error(
       'Errore monitoraggio infrastruttura:',
@@ -4647,10 +4742,14 @@ async function loadInfrastructure() {
       'Dati non disponibili. Riprovare tramite Aggiorna.'
     );
 
-  } finally {
+   } finally {
 
-    ccInfrastructureLoading = false;
-    pulsante.disabled = false;
+    if (generazione === ccInfrastructureGeneration) {
+
+      ccInfrastructureLoading = false;
+      pulsante.disabled = false;
+
+    }
 
   }
 
@@ -11519,7 +11618,7 @@ function openWorkspace(targetId) {
   
       // AGGIORNAMENTO DATI CONTROL CENTER
   if (targetId === 'pagina-control-center') {
-    loadInfrastructure();
+    loadInfrastructure(false);
     loadPromemoriaCount();
     loadAttivitaCompletareCount();
     loadAttivitaGeneraliCount();
