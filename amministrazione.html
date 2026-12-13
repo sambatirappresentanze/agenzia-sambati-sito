@@ -4286,10 +4286,9 @@ function ccUpdateResource(
   utilizzato,
   limite,
   informazioni = '',
-  soglie = [70, 85, 95]
+  soglie = [70, 85, 95],
+  unita = 'bytes'
 ) {
-
-  const percentuale = utilizzato / limite * 100;
 
   const valore =
     document.getElementById('cc' + risorsa + 'Percent');
@@ -4300,19 +4299,36 @@ function ccUpdateResource(
   const dettagli =
     document.getElementById('cc' + risorsa + 'Details');
 
-  valore.textContent =
-    percentuale.toLocaleString('it-IT', {
-      maximumFractionDigits: 1
-    }) + '%';
-
-  barra.style.width =
-    Math.min(percentuale, 100) + '%';
+  if (!valore || !barra || !dettagli) return;
 
   barra.classList.remove(
     'cc-warning',
     'cc-prealarm',
     'cc-critical'
   );
+
+  if (
+    !Number.isFinite(utilizzato) ||
+    utilizzato < 0 ||
+    !Number.isFinite(limite) ||
+    limite <= 0
+  ) {
+    valore.textContent = '—';
+    barra.style.width = '0%';
+    dettagli.textContent = 'Dato non disponibile';
+    return;
+  }
+
+  const percentuale = utilizzato / limite * 100;
+
+  valore.textContent =
+    percentuale.toLocaleString('it-IT', {
+      maximumFractionDigits:
+        percentuale > 0 && percentuale < 0.1 ? 6 : 1
+    }) + '%';
+
+  barra.style.width =
+    Math.min(percentuale, 100) + '%';
 
   if (percentuale >= soglie[2]) {
 
@@ -4328,15 +4344,23 @@ function ccUpdateResource(
 
   }
 
+  const descrizione = unita === 'operazioni'
+    ? utilizzato.toLocaleString('it-IT') +
+      ' / ' + limite.toLocaleString('it-IT') +
+      ' operazioni'
+    : ccFormatBytes(utilizzato) + ' utilizzati / ' +
+      ccFormatBytes(limite) + ' di riferimento';
+
   dettagli.textContent =
-    ccFormatBytes(utilizzato) + ' utilizzati / ' +
-    ccFormatBytes(limite) + ' di riferimento' +
+    descrizione +
     ' · ' + ccResourceStatus(percentuale, soglie) +
     (informazioni ? ' · ' + informazioni : '');
 
 }
   
 // CARICAMENTO DATI INFRASTRUTTURA
+
+let ccInfrastructureLoading = false;
 
 async function loadInfrastructure() {
 
@@ -4346,111 +4370,243 @@ async function loadInfrastructure() {
   const aggiornamento =
     document.getElementById('ccInfrastructureUpdated');
 
-  if (!pulsante || !aggiornamento) return;
+  if (
+    !pulsante ||
+    !aggiornamento ||
+    ccInfrastructureLoading
+  ) return;
 
+  ccInfrastructureLoading = true;
   pulsante.disabled = true;
+
+  const limiteR2 = 10000000000;
+  const capacitaTotale = ccStorageLimit + limiteR2;
+  const soglie = [70, 85, 95];
+
+  const scrivi = (id, valore) => {
+    const elemento = document.getElementById(id);
+    if (elemento) elemento.textContent = valore;
+  };
+
+  const valido = valore =>
+    typeof valore === 'number' &&
+    Number.isFinite(valore) &&
+    valore >= 0;
+
+  const numero = valore =>
+    valore == null ? NaN : Number(valore);
+
+  const formattaData = valore => {
+    const data = new Date(valore);
+    return valore && Number.isFinite(data.getTime())
+      ? data.toLocaleString('it-IT', {
+          timeZone: 'Europe/Rome'
+        })
+      : '—';
+  };
+
+  const formattaCosto = valore =>
+    valido(valore)
+      ? valore.toLocaleString('it-IT', {
+          style: 'currency',
+          currency: 'USD',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 4
+        })
+      : '—';
 
   try {
 
-    const { data, error } = await supabase.rpc(
-      'cc_risorse_infrastruttura'
-    );
+    const [risultatoSupabase, risultatoR2] =
+      await Promise.allSettled([
+        supabase.rpc('cc_risorse_infrastruttura'),
+        supabase.functions.invoke(
+          'r2-monitoraggio-storage',
+          { body: {} }
+        )
+      ]);
 
-    if (error) throw error;
+    const datiSupabase =
+      risultatoSupabase.status === 'fulfilled' &&
+      !risultatoSupabase.value.error
+        ? risultatoSupabase.value.data
+        : null;
 
-    if (!data) {
-      throw new Error('Dati infrastruttura non disponibili');
-    }
+    const datiR2 =
+      risultatoR2.status === 'fulfilled' &&
+      !risultatoR2.value.error &&
+      risultatoR2.value.data?.success === true &&
+      risultatoR2.value.data?.ambiente === 'COLLAUDO'
+        ? risultatoR2.value.data
+        : null;
 
-    // DATABASE
+    const storageSupabase =
+      numero(datiSupabase?.storage_bytes);
+
+    const riepilogoR2 =
+      datiR2?.riepilogo_storage;
+
+    const storageR2 =
+      riepilogoR2?.statistiche_valide === true &&
+      riepilogoR2?.limite_risultati_raggiunto === false
+        ? riepilogoR2.totale_bytes
+        : NaN;
+
+    const operazioni =
+      datiR2?.riepilogo_operazioni;
+
+    const operazioniValide =
+      datiR2?.riepilogo_consumi
+        ?.limite_operazioni_raggiunto === false;
+
+    const economia =
+      datiR2?.riepilogo_economico;
 
     ccUpdateResource(
       'Database',
-      Number(data.database_bytes),
+      numero(datiSupabase?.database_bytes),
       ccDatabaseLimit
     );
 
-    // ARCHIVIO DOCUMENTALE E STORAGE CONDIVISO
-
-    const storageTotale = Number(data.storage_bytes);
-
-    const storagePercentuale =
-      storageTotale / ccStorageLimit * 100;
-
     ccUpdateResource(
       'Archivio',
-      Number(data.archivio_bytes),
+      numero(datiSupabase?.archivio_bytes),
       ccStorageLimit,
-      data.archivio_file + ' file archiviati' +
-      ' · Storage complessivo: ' +
-      storagePercentuale.toLocaleString('it-IT', {
-        maximumFractionDigits: 1
-      }) + '%' +
-      ' (' + ccResourceStatus(storagePercentuale) + ')'
+      datiSupabase
+        ? datiSupabase.archivio_file + ' file archiviati'
+        : ''
     );
 
-    // AGGIORNAMENTO MONITORAGGIO STORAGE
+    ccUpdateResource(
+      'StorageSupabase',
+      storageSupabase,
+      ccStorageLimit
+    );
 
-if (
-  data.storage_bytes == null ||
-  !Number.isFinite(storageTotale) ||
-  storageTotale < 0
-) {
-  throw new Error('Dati storage non validi');
-}
+    ccUpdateResource(
+      'StorageR2',
+      storageR2,
+      limiteR2,
+      'Rilevazione indicativa'
+    );
 
-ccUpdateResource(
-  'StorageSupabase',
-  storageTotale,
-  ccStorageLimit
-);
+    ccUpdateResource(
+      'StorageR2A',
+      operazioniValide
+        ? operazioni?.classe_a
+        : NaN,
+      1000000,
+      'Dati Analytics',
+      soglie,
+      'operazioni'
+    );
 
-// RIEPILOGO STORAGE ATTIVO
+    ccUpdateResource(
+      'StorageR2B',
+      operazioniValide
+        ? operazioni?.classe_b
+        : NaN,
+      10000000,
+      'Dati Analytics',
+      soglie,
+      'operazioni'
+    );
 
-document.getElementById(
-  'ccStorageCapacity'
-).textContent =
-  (ccStorageLimit / 1000000000)
-    .toLocaleString('it-IT') + ' GB';
+    // RIEPILOGO STORAGE COMPLESSIVO
 
-document.getElementById(
-  'ccStorageUsed'
-).textContent =
-  ccFormatBytes(storageTotale);
+    scrivi(
+      'ccStorageCapacity',
+      ccFormatBytes(capacitaTotale)
+    );
 
-document.getElementById(
-  'ccStorageAvailable'
-).textContent =
-  ccFormatBytes(
-    Math.max(0, ccStorageLimit - storageTotale)
-  );
+    const datiDisponibili =
+      valido(storageSupabase) &&
+      valido(storageR2);
 
-document.getElementById(
-  'ccStorageTotalPercent'
-).textContent =
-  storagePercentuale.toLocaleString('it-IT', {
-    maximumFractionDigits: 1
-  }) + '%';
+    const spazioUtilizzato = datiDisponibili
+      ? storageSupabase + storageR2
+      : NaN;
 
-document.getElementById(
-  'ccStorageStatus'
-).textContent =
-  'Stato Supabase Storage: ' +
-  ccResourceStatus(storagePercentuale) +
-  ' · Cloudflare R2 non ancora attivo.' +
-  ' Protezione preventiva dei costi in fase di configurazione.';
+    const spazioResiduo = datiDisponibili
+      ? Math.max(0, ccStorageLimit - storageSupabase) +
+        Math.max(0, limiteR2 - storageR2)
+      : NaN;
 
-// DATA E ORA DELL'ULTIMO AGGIORNAMENTO
+    scrivi(
+      'ccStorageUsed',
+      ccFormatBytes(spazioUtilizzato)
+    );
 
-aggiornamento.textContent =
-  new Date(data.rilevato_il).toLocaleString('it-IT', {
-    timeZone: 'Europe/Rome'
-  });
+    scrivi(
+      'ccStorageAvailable',
+      ccFormatBytes(spazioResiduo)
+    );
 
-document.getElementById(
-  'ccStorageUpdated'
-).textContent =
-  aggiornamento.textContent;
+    scrivi(
+      'ccStorageTotalPercent',
+      datiDisponibili
+        ? (spazioUtilizzato / capacitaTotale * 100)
+            .toLocaleString('it-IT', {
+              maximumFractionDigits: 2
+            }) + '%'
+        : '—'
+    );
+
+    // RIEPILOGO ECONOMICO
+
+    scrivi(
+      'ccStorageCurrentCost',
+      formattaCosto(
+        economia?.costo_effettivo_ufficiale_usd
+      )
+    );
+
+    scrivi(
+      'ccStorageEstimatedCost',
+      formattaCosto(
+        economia?.totale_indicativo_massimo_usd
+      )
+    );
+
+    // STATO DELLE RISORSE
+
+    const statoSupabase = valido(storageSupabase)
+      ? ccResourceStatus(
+          storageSupabase / ccStorageLimit * 100
+        )
+      : 'Dato non disponibile';
+
+    const statoR2 = valido(storageR2)
+      ? ccResourceStatus(
+          storageR2 / limiteR2 * 100
+        )
+      : 'Dato non disponibile';
+
+    scrivi(
+      'ccStorageStatus',
+      'Supabase Storage: ' + statoSupabase +
+      ' · Cloudflare R2 rilevato: ' + statoR2 +
+      ' · Capacità complessiva teorica: 11 GB.' +
+      ' Quote indipendenti.' +
+      ' Copertura Cloudflare e costi non definitivi.' +
+      ' Costi stimati riferiti al solo R2.' +
+      ' Protezioni preventive in configurazione.'
+    );
+
+    // DATA E ORA DELLE RILEVAZIONI
+
+    aggiornamento.textContent =
+      datiSupabase
+        ? formattaData(datiSupabase.rilevato_il)
+        : 'Rilevazione non riuscita';
+
+    scrivi(
+      'ccStorageUpdated',
+      'Supabase: ' +
+      formattaData(datiSupabase?.rilevato_il) +
+      ' · R2: ' +
+      formattaData(datiR2?.rilevato_il)
+    );
 
   } catch (error) {
 
@@ -4459,60 +4615,41 @@ document.getElementById(
       error
     );
 
-    ['Database', 'Archivio', 'StorageSupabase'].forEach(risorsa => {
-
-      document.getElementById(
-        'cc' + risorsa + 'Percent'
-      ).textContent = '—';
-
-      const barra = document.getElementById(
-        'cc' + risorsa + 'Bar'
-      );
-
-      barra.style.width = '0%';
-
-      barra.classList.remove(
-        'cc-warning',
-        'cc-prealarm',
-        'cc-critical'
-      );
-
-      document.getElementById(
-        'cc' + risorsa + 'Details'
-      ).textContent = 'Dato non disponibile';
-
+    [
+      'Database',
+      'Archivio',
+      'StorageSupabase',
+      'StorageR2',
+      'StorageR2A',
+      'StorageR2B'
+    ].forEach(risorsa => {
+      ccUpdateResource(risorsa, NaN, 1);
     });
 
-   aggiornamento.textContent =
-  'Rilevazione non riuscita';
+    [
+      'ccStorageUsed',
+      'ccStorageAvailable',
+      'ccStorageTotalPercent',
+      'ccStorageCurrentCost',
+      'ccStorageEstimatedCost'
+    ].forEach(id => scrivi(id, '—'));
 
-// RIPRISTINO INDICATORI STORAGE
+    aggiornamento.textContent =
+      'Rilevazione non riuscita';
 
-[
-  'ccStorageCapacity',
-  'ccStorageUsed',
-  'ccStorageAvailable',
-  'ccStorageTotalPercent',
-  'ccStorageCurrentCost',
-  'ccStorageEstimatedCost'
-].forEach(id => {
+    scrivi(
+      'ccStorageUpdated',
+      'Rilevazione non riuscita'
+    );
 
-  document.getElementById(id).textContent = '—';
-
-});
-
-document.getElementById(
-  'ccStorageUpdated'
-).textContent =
-  'Rilevazione non riuscita';
-
-document.getElementById(
-  'ccStorageStatus'
-).textContent =
-  'Dati storage non disponibili. Riprovare tramite Aggiorna.';
+    scrivi(
+      'ccStorageStatus',
+      'Dati non disponibili. Riprovare tramite Aggiorna.'
+    );
 
   } finally {
 
+    ccInfrastructureLoading = false;
     pulsante.disabled = false;
 
   }
