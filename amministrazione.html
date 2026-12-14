@@ -4566,26 +4566,89 @@ async function loadInfrastructure(forza = true) {
       'Rilevazione indicativa'
     );
 
-    ccUpdateResource(
+        // INTEGRAZIONE CONSUMI UFFICIALI BILLING
+
+    const billing = datiSupabase?.billing_r2;
+
+    const billingValido =
+      billing?.success === true &&
+      billing?.origine_dati === 'registro_supabase' &&
+      billing?.periodo?.utilizzabile === true;
+
+    const aggiornaOperazioniR2 = (
+      risorsa,
+      codice,
+      consumoAnalytics,
+      limite
+    ) => {
+
+      const datoBilling =
+        billing?.risorse?.[codice];
+
+      const ufficialeDisponibile =
+        billingValido &&
+        datoBilling?.dati_disponibili === true &&
+        datoBilling?.quota_gratuita === limite &&
+        Number.isSafeInteger(
+          datoBilling?.consumo_ufficiale
+        ) &&
+        valido(datoBilling?.consumo_ufficiale) &&
+        formattaData(
+          datoBilling?.contabilizzato_fino_al
+        ) !== '—';
+
+      const analyticsDisponibile =
+        operazioniValide &&
+        Number.isSafeInteger(consumoAnalytics) &&
+        valido(consumoAnalytics);
+
+      const dettaglioBilling =
+        ufficialeDisponibile
+          ? 'Billing ufficiale: ' +
+            datoBilling.consumo_ufficiale
+              .toLocaleString('it-IT') +
+            ' operazioni contabilizzate fino al ' +
+            formattaData(
+              datoBilling.contabilizzato_fino_al
+            )
+          : 'Billing non disponibile';
+
+      const consumo = analyticsDisponibile
+        ? consumoAnalytics
+        : ufficialeDisponibile
+          ? datoBilling.consumo_ufficiale
+          : NaN;
+
+      const informazioni = analyticsDisponibile
+        ? 'Dati Analytics indicativi · ' +
+          dettaglioBilling
+        : 'Dato Billing non in tempo reale · ' +
+          dettaglioBilling +
+          ' · Analytics non disponibile';
+
+      ccUpdateResource(
+        risorsa,
+        consumo,
+        limite,
+        informazioni,
+        soglie,
+        'operazioni'
+      );
+
+    };
+
+    aggiornaOperazioniR2(
       'StorageR2A',
-      operazioniValide
-        ? operazioni?.classe_a
-        : NaN,
-      1000000,
-      'Dati Analytics',
-      soglie,
-      'operazioni'
+      'r2_classe_a',
+      operazioni?.classe_a,
+      1000000
     );
 
-    ccUpdateResource(
+    aggiornaOperazioniR2(
       'StorageR2B',
-      operazioniValide
-        ? operazioni?.classe_b
-        : NaN,
-      10000000,
-      'Dati Analytics',
-      soglie,
-      'operazioni'
+      'r2_classe_b',
+      operazioni?.classe_b,
+      10000000
     );
 
     // RIEPILOGO STORAGE COMPLESSIVO
