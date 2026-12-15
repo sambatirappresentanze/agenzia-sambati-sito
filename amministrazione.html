@@ -421,9 +421,17 @@ header strong {
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #B9D1E2 #173F60;
+    scrollbar-width: thin;
+  scrollbar-color: #F07824 #173F60;
 }
+
+@supports selector(::-webkit-scrollbar) {
+  .admin-sidebar {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
 .admin-sidebar::-webkit-scrollbar {
   width: 9px;
 }
@@ -434,12 +442,12 @@ header strong {
 }
 
 .admin-sidebar::-webkit-scrollbar-thumb {
-  background: #B9D1E2;
+  background: #F07824;
   border-radius: 10px;
 }
 
 .admin-sidebar::-webkit-scrollbar-thumb:hover {
-  background: #FFFFFF;
+  background: #D9681B;
 }
 .sidebar-title {
   font-size: 17px;
