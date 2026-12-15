@@ -1948,6 +1948,153 @@ button.sambati-delete-button:disabled {
 
 /* FINE CASELLE SELEZIONE CATEGORIE CLIENTE */
   
+/* CREAZIONE NUOVA AZIENDA MANDANTE */
+
+#aziende-mandanti .mandante-create-button {
+  background: #F07824;
+  color: #000000;
+  border: 1px solid #F07824;
+  border-radius: 7px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease,
+              border-color 0.2s ease;
+}
+
+#aziende-mandanti .mandante-create-button span {
+  color: #000000;
+}
+
+#aziende-mandanti .mandante-create-button:not(:disabled):hover,
+#aziende-mandanti .mandante-create-button:not(:disabled):focus-visible {
+  background: #F07824;
+  color: #000000;
+  border-color: #000000;
+  transform: scale(1.05);
+}
+
+#aziende-mandanti .mandante-create-button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+#aziende-mandanti .mandante-create-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+#mandanteCreateForm {
+  padding: 20px;
+  border: 1px solid #286A96;
+  border-radius: 10px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+#mandanteCreateForm h3 {
+  color: #173F60;
+  margin-top: 0;
+}
+
+#mandanteCreateForm input[type="text"] {
+  color: #000000;
+  box-sizing: border-box;
+}
+
+.mandante-create-settori {
+  border: 0;
+  padding: 0;
+  margin: 24px 0 16px;
+  min-width: 0;
+}
+
+.mandante-create-settori legend {
+  color: #173F60;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.mandante-create-settori label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: #173F60;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#mandanteCreateForm input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  min-height: 0;
+  min-width: 21px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: #286A96;
+  cursor: pointer;
+}
+
+.mandante-create-required {
+  color: #173F60;
+  font-size: 13px;
+}
+
+.mandante-create-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.mandante-create-error {
+  color: #B42318;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mandante-create-error:empty {
+  display: none;
+}
+
+@media (max-width: 650px) {
+
+  #mandanteCreateForm {
+    padding: 14px;
+  }
+
+  #creaNuovaMandanteButton {
+    width: 100%;
+  }
+
+  .mandante-create-actions button {
+    flex: 1 1 140px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  #aziende-mandanti .mandante-create-button {
+    transition: none;
+  }
+
+  #aziende-mandanti .mandante-create-button:not(:disabled):hover,
+  #aziende-mandanti .mandante-create-button:not(:disabled):focus-visible,
+  #aziende-mandanti .mandante-create-button:not(:disabled):active {
+    transform: none;
+  }
+
+}
+
+/* FINE CREAZIONE NUOVA AZIENDA MANDANTE */
+  
   /* DISTANZIAMENTO PULSANTE CLIENTI ARCHIVIATI */
 
 .archived-clients-access {
@@ -3670,17 +3817,35 @@ textarea::placeholder {
 <!-- AZIENDE MANDANTI -->
 <section id="aziende-mandanti" class="panel workspace-page">
 
-  <h2>Aziende mandanti</h2>
+   <div class="clients-header">
+
+    <h2>Aziende mandanti</h2>
+
+    <button
+      type="button"
+      id="creaNuovaMandanteButton"
+      class="create-client-button mandante-create-button"
+      disabled
+    >
+      <span>+</span>
+      Crea nuova azienda mandante
+    </button>
+
+  </div>
 
   <p class="subtitle">
     Archivio delle aziende rappresentate dall'Agenzia Sambati.
     Seleziona un settore per consultare le relative aziende.
   </p>
 
+  <div id="mandanteCreateFeedback"></div>
+
   <div class="mandanti-settori-grid">
 
     <div class="mandanti-settore-card">
+
       <h3>EDILIZIA</h3>
+
       <p>Aziende e soluzioni per il settore edile.</p>
 
       <label for="mandantiEdiliziaSelect">
@@ -3690,10 +3855,13 @@ textarea::placeholder {
       <select id="mandantiEdiliziaSelect">
         <option value="">Seleziona un'azienda</option>
       </select>
+
     </div>
 
     <div class="mandanti-settore-card">
+
       <h3>IMPIANTISTICA E FONTI RINNOVABILI</h3>
+
       <p>Aziende e soluzioni per gli impianti e l'energia.</p>
 
       <label for="mandantiImpiantisticaSelect">
@@ -3703,6 +3871,7 @@ textarea::placeholder {
       <select id="mandantiImpiantisticaSelect">
         <option value="">Seleziona un'azienda</option>
       </select>
+
     </div>
 
   </div>
@@ -3754,7 +3923,17 @@ textarea::placeholder {
     dashboardSection.classList.add('hidden');
     logoutButton.classList.add('hidden');
 
-    ccInvalidateInfrastructure();
+        ccInvalidateInfrastructure();
+
+    ripristinaSchermataMandanti();
+
+    hideMessage(
+      document.getElementById('mandantiMessage')
+    );
+
+    document.getElementById(
+      'creaNuovaMandanteButton'
+    ).disabled = true;
   }
 
   function showDashboard() {
@@ -5201,6 +5380,9 @@ async function loadDocumentCount() {
 }
 // CARICAMENTO AZIENDE MANDANTI
 async function loadMandanti() {
+
+  const generazione = ccInfrastructureGeneration;
+
   const ediliziaSelect =
     document.getElementById('mandantiEdiliziaSelect');
 
@@ -5209,6 +5391,17 @@ async function loadMandanti() {
 
   const message =
     document.getElementById('mandantiMessage');
+
+  const creaButton =
+    document.getElementById('creaNuovaMandanteButton');
+
+  const sessioneValida = () =>
+    generazione === ccInfrastructureGeneration &&
+    !dashboardSection.classList.contains('hidden');
+
+  if (!sessioneValida()) return false;
+
+  creaButton.disabled = true;
 
   message.classList.add('hidden');
 
@@ -5219,53 +5412,77 @@ async function loadMandanti() {
     '<option value="">Caricamento aziende...</option>';
 
   try {
-    const { data: aziende, error: aziendeError } =
-      await supabase
-        .from('aziende_mandanti')
-        .select('id, ragione_sociale, marchio, stato')
-        .eq('stato', 'attiva')
-        .order('ragione_sociale');
 
-    if (aziendeError) throw aziendeError;
+    const [risultatoAziende, risultatoSettori] =
+      await Promise.all([
 
-    const { data: settori, error: settoriError } =
-      await supabase
-        .from('mandanti_settori')
-        .select('azienda_id, settore');
+        supabase
+          .from('aziende_mandanti')
+          .select('id, ragione_sociale, marchio, stato')
+          .eq('stato', 'attiva')
+          .order('ragione_sociale'),
 
-    if (settoriError) throw settoriError;
+        supabase
+          .from('mandanti_settori')
+          .select('azienda_id, settore')
 
-    const elencoAziende = aziende || [];
-    const elencoSettori = settori || [];
-    
-    // AGGIORNAMENTO CONTATORE MANDANTI CONTROL CENTER
+      ]);
 
-document.getElementById('ccMandantiCount').textContent =
-  elencoAziende.length;
+    if (!sessioneValida()) return false;
+
+    if (risultatoAziende.error) {
+      throw risultatoAziende.error;
+    }
+
+    if (risultatoSettori.error) {
+      throw risultatoSettori.error;
+    }
+
+    const elencoAziende =
+      risultatoAziende.data || [];
+
+    const elencoSettori =
+      risultatoSettori.data || [];
+
+    document.getElementById(
+      'ccMandantiCount'
+    ).textContent = elencoAziende.length;
 
     function popolaMenu(select, settoriValidi) {
+
       select.innerHTML =
         '<option value="">Seleziona un\'azienda</option>';
 
       elencoAziende.forEach(azienda => {
-        const appartieneAlSettore = elencoSettori.some(
-          elemento =>
+
+        const appartieneAlSettore =
+          elencoSettori.some(elemento =>
+
             elemento.azienda_id === azienda.id &&
             settoriValidi.includes(elemento.settore)
-        );
+
+          );
 
         if (!appartieneAlSettore) return;
 
-        const option = document.createElement('option');
+        const option =
+          document.createElement('option');
+
         option.value = azienda.id;
+
         option.textContent =
           azienda.marchio || azienda.ragione_sociale;
 
         select.appendChild(option);
+
       });
+
     }
 
-    popolaMenu(ediliziaSelect, ['edilizia']);
+    popolaMenu(
+      ediliziaSelect,
+      ['edilizia']
+    );
 
     popolaMenu(
       impiantisticaSelect,
@@ -5273,13 +5490,24 @@ document.getElementById('ccMandantiCount').textContent =
     );
 
     if (elencoAziende.length === 0) {
+
       message.textContent =
         'Non sono ancora presenti aziende mandanti.';
+
       message.classList.remove('hidden');
+
     }
 
+    return true;
+
   } catch (error) {
-    console.error('Errore caricamento aziende mandanti:', error);
+
+    if (!sessioneValida()) return false;
+
+    console.error(
+      'Errore caricamento aziende mandanti:',
+      error
+    );
 
     ediliziaSelect.innerHTML =
       '<option value="">Errore di caricamento</option>';
@@ -5289,8 +5517,21 @@ document.getElementById('ccMandantiCount').textContent =
 
     message.textContent =
       'Non è stato possibile caricare le aziende mandanti.';
+
     message.classList.remove('hidden');
+
+    return false;
+
+  } finally {
+
+    if (sessioneValida()) {
+
+      creaButton.disabled = false;
+
+    }
+
   }
+
 }
   // ============================================
 // PROTEZIONE MODIFICHE NON SALVATE MANDANTI
@@ -5523,7 +5764,384 @@ document
     'change',
     gestisciSelezioneMandante
   );
- 
+ // CREAZIONE NUOVA AZIENDA MANDANTE
+
+function apriNuovaAziendaMandante() {
+
+  if (!autorizzaUscitaMandante()) return;
+
+  ripristinaSchermataMandanti();
+
+  const richiesta = richiestaSchedaMandante;
+
+  const view =
+    document.getElementById('mandanteDetailView');
+
+  view.classList.remove('hidden');
+
+  view.innerHTML = `
+    <form id="mandanteCreateForm">
+
+      <h3>Crea nuova azienda mandante</h3>
+
+      <label for="nuovaMandanteRagioneSociale">
+        Ragione sociale *
+      </label>
+
+      <input
+        type="text"
+        id="nuovaMandanteRagioneSociale"
+        placeholder="Inserisci ragione sociale"
+        maxlength="200"
+        required
+      >
+
+      <label for="nuovaMandanteMarchio">
+        Marchio
+      </label>
+
+      <input
+        type="text"
+        id="nuovaMandanteMarchio"
+        placeholder="Inserisci marchio"
+        maxlength="200"
+      >
+
+      <fieldset class="mandante-create-settori">
+
+        <legend>Settori di appartenenza *</legend>
+
+        <label>
+          <input
+            type="checkbox"
+            id="nuovaMandanteEdilizia"
+          >
+          Edilizia
+        </label>
+
+        <label>
+          <input
+            type="checkbox"
+            id="nuovaMandanteImpiantistica"
+          >
+          Impiantistica e fonti rinnovabili
+        </label>
+
+      </fieldset>
+
+      <p class="mandante-create-required">
+        * Campi obbligatori.
+      </p>
+
+      <div class="mandante-create-actions">
+
+        <button
+          type="submit"
+          id="salvaNuovaMandante"
+          class="mandante-create-button"
+        >
+          Salva azienda
+        </button>
+
+        <button
+          type="button"
+          id="annullaNuovaMandante"
+          class="mandante-create-button"
+        >
+          Annulla
+        </button>
+
+      </div>
+
+      <p
+        id="nuovaMandanteErrore"
+        role="alert"
+        class="mandante-create-error"
+      ></p>
+
+    </form>
+  `;
+
+  const form =
+    document.getElementById('mandanteCreateForm');
+
+  const ragioneSociale =
+    document.getElementById(
+      'nuovaMandanteRagioneSociale'
+    );
+
+  const marchio =
+    document.getElementById(
+      'nuovaMandanteMarchio'
+    );
+
+  const edilizia =
+    document.getElementById(
+      'nuovaMandanteEdilizia'
+    );
+
+  const impiantistica =
+    document.getElementById(
+      'nuovaMandanteImpiantistica'
+    );
+
+  const salva =
+    document.getElementById('salvaNuovaMandante');
+
+  const annulla =
+    document.getElementById('annullaNuovaMandante');
+
+  const errore =
+    document.getElementById('nuovaMandanteErrore');
+
+  const campi = [
+    ragioneSociale,
+    marchio,
+    edilizia,
+    impiantistica
+  ];
+
+  let salvataggioInCorso = false;
+
+  const schermataValida = () =>
+    richiesta === richiestaSchedaMandante &&
+    form.isConnected &&
+    !dashboardSection.classList.contains('hidden');
+
+  registraEditorMandante(
+    form,
+    campi,
+    () => salvataggioInCorso
+  );
+
+  function impostaSalvataggio(attivo) {
+
+    salvataggioInCorso = attivo;
+
+    [...campi, salva, annulla].forEach(campo => {
+      campo.disabled = attivo;
+    });
+
+    salva.textContent = attivo
+      ? 'Salvataggio...'
+      : 'Salva azienda';
+
+  }
+
+  annulla.addEventListener('click', () => {
+
+    if (!autorizzaUscitaMandante()) return;
+
+    ripristinaSchermataMandanti();
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+
+  });
+
+  form.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    if (salvataggioInCorso) return;
+
+    errore.textContent = '';
+
+    if (!ragioneSociale.value.trim()) {
+
+      errore.textContent =
+        'Inserisci la ragione sociale.';
+
+      ragioneSociale.focus();
+
+      return;
+
+    }
+
+    if (!edilizia.checked && !impiantistica.checked) {
+
+      errore.textContent =
+        'Seleziona almeno un settore di appartenenza.';
+
+      edilizia.focus();
+
+      return;
+
+    }
+
+    const parametri = {
+
+      p_ragione_sociale:
+        ragioneSociale.value.trim(),
+
+      p_marchio:
+        marchio.value.trim() || null,
+
+      p_edilizia:
+        edilizia.checked,
+
+      p_impiantistica_fonti_rinnovabili:
+        impiantistica.checked
+
+    };
+
+    impostaSalvataggio(true);
+
+    let salvataggioConfermato = false;
+
+    try {
+
+      const { data, error } =
+        await supabase.rpc(
+          'crea_azienda_mandante',
+          parametri
+        );
+
+      if (!schermataValida()) return;
+
+      if (error || !data) {
+
+        errore.textContent =
+          'Esito del salvataggio non verificabile. ' +
+          'Controlla l’elenco delle aziende ' +
+          'prima di riprovare.';
+
+        return;
+
+      }
+
+      if (data.success !== true) {
+
+        const messaggi = {
+
+          azienda_gia_presente:
+            'Esiste già un’azienda con questa ragione sociale.',
+
+          ragione_sociale_non_valida:
+            'Inserisci una ragione sociale valida.',
+
+          marchio_non_valido:
+            'Inserisci un marchio valido.',
+
+          selezionare_almeno_un_settore:
+            'Seleziona almeno un settore.',
+
+          accesso_non_autorizzato:
+            'Accesso non autorizzato.'
+
+        };
+
+        errore.textContent =
+          messaggi[data.motivo] ||
+          'Non è stato possibile creare l’azienda.';
+
+        return;
+
+      }
+
+      if (
+        typeof data.azienda_id !== 'string' ||
+        !data.azienda_id
+      ) {
+
+        errore.textContent =
+          'Esito del salvataggio non verificabile. ' +
+          'Controlla l’elenco prima di riprovare.';
+
+        return;
+
+      }
+
+      salvataggioConfermato = true;
+
+      const elencoAggiornato =
+        await loadMandanti();
+
+      if (!schermataValida()) return;
+
+      ripristinaSchermataMandanti();
+
+      SambatiConferme.mostra(
+        'mandanteCreateFeedback',
+        'Azienda mandante creata correttamente.',
+        { scorrimento: false }
+      );
+
+      if (!elencoAggiornato) {
+
+        showMessage(
+          document.getElementById('mandantiMessage'),
+          'Azienda salvata. Non è stato possibile ' +
+          'aggiornare i menu. Ricarica la pagina.'
+        );
+
+      }
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+
+    } catch (error) {
+
+      if (!schermataValida()) return;
+
+      if (salvataggioConfermato) {
+
+        ripristinaSchermataMandanti();
+
+        SambatiConferme.mostra(
+          'mandanteCreateFeedback',
+          'Azienda mandante creata correttamente.'
+        );
+
+        showMessage(
+          document.getElementById('mandantiMessage'),
+          'Ricarica la pagina per aggiornare l’elenco.'
+        );
+
+      } else {
+
+        errore.textContent =
+          'Esito non verificabile. Controlla ' +
+          'l’elenco delle aziende prima di riprovare.';
+
+      }
+
+    } finally {
+
+      if (schermataValida()) {
+
+        impostaSalvataggio(false);
+
+      }
+
+    }
+
+  });
+
+  form.style.scrollMarginTop = '20px';
+
+  form.scrollIntoView({
+    behavior: window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches ? 'auto' : 'smooth',
+    block: 'start'
+  });
+
+}
+
+document
+  .getElementById('creaNuovaMandanteButton')
+  .addEventListener(
+    'click',
+    apriNuovaAziendaMandante
+  );
+
+// FINE CREAZIONE NUOVA AZIENDA MANDANTE
+  
 // SCHEDA DINAMICA AZIENDA MANDANTE
 async function loadMandanteDetail(aziendaId) {
 
