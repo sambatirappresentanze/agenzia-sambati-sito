@@ -2215,6 +2215,88 @@ textarea::placeholder {
 }
 
 /* FINE STILE RISULTATI RICERCA CLIENTI */
+  /* INIZIO STILE CENTRO DI COMANDO IA */
+
+.centro-ia-header {
+  background: #286A96;
+  color: #FFFFFF;
+  border-radius: 10px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+.centro-ia-header h2 {
+  color: #FFFFFF;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.centro-ia-header p {
+  color: #FFFFFF;
+  font-size: 18px;
+  margin: 0;
+}
+
+.centro-ia-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.centro-ia-card {
+  background: #F07824;
+  color: #000000;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 20px 10px;
+  min-height: 150px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.centro-ia-card:hover,
+.centro-ia-card:focus-visible {
+  transform: scale(1.04);
+  border-color: #000000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.centro-ia-icon {
+  color: #000000;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.centro-ia-title {
+  color: #000000;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.centro-ia-status {
+  color: #000000;
+  font-size: 12px;
+}
+
+@media (max-width: 1024px) {
+  .centro-ia-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+}
+
+/* FINE STILE CENTRO DI COMANDO IA */
 </style>
 
 </head>
@@ -2274,7 +2356,7 @@ textarea::placeholder {
 <div class="sidebar-group">
   <small>AREA INTELLIGENCE</small>
 
-  <a href="#moduli-in-sviluppo" class="intelligence-main-link">
+  <a href="#pagina-centro-ia" class="intelligence-main-link">
     Centro di Comando IA
 </a>
 
@@ -3309,7 +3391,71 @@ textarea::placeholder {
 
 <!-- FINE CONTROL CENTER -->
 
-  
+  <!-- INIZIO CENTRO DI COMANDO IA -->
+
+<section id="pagina-centro-ia" class="panel workspace-page">
+
+  <div class="centro-ia-header">
+    <h2>CENTRO DI COMANDO IA</h2>
+    <p>Gestione, monitoraggio e controllo dell'intelligenza artificiale</p>
+  </div>
+
+  <div class="centro-ia-grid">
+
+    <button type="button" class="centro-ia-card">
+      <span class="centro-ia-icon">▥</span>
+      <span class="centro-ia-title">Monitoraggio consumi IA</span>
+      <span class="centro-ia-status">In sviluppo</span>
+    </button>
+
+    <button type="button" class="centro-ia-card">
+      <span class="centro-ia-icon">▤</span>
+      <span class="centro-ia-title">Formazione IA</span>
+      <span class="centro-ia-status">In sviluppo</span>
+    </button>
+
+    <button type="button" class="centro-ia-card">
+      <span class="centro-ia-icon">⚙︎</span>
+      <span class="centro-ia-title">Regole tecniche e commerciali IA</span>
+      <span class="centro-ia-status">In sviluppo</span>
+    </button>
+
+    <button type="button" class="centro-ia-card">
+      <span class="centro-ia-icon">⬡</span>
+      <span class="centro-ia-title">Gestione modelli IA</span>
+      <span class="centro-ia-status">In sviluppo</span>
+    </button>
+
+    <button type="button" class="centro-ia-card">
+      <span class="centro-ia-icon">✓</span>
+      <span class="centro-ia-title">Controllo qualità IA</span>
+      <span class="centro-ia-status">In sviluppo</span>
+    </button>
+
+    <button type="button" class="centro-ia-card">
+      <span class="centro-ia-icon">⚗︎</span>
+      <span class="centro-ia-title">Laboratorio IA</span>
+      <span class="centro-ia-status">In sviluppo</span>
+    </button>
+
+    <button type="button" class="centro-ia-card">
+      <span class="centro-ia-icon">▣</span>
+      <span class="centro-ia-title">Conoscenza documentale IA</span>
+      <span class="centro-ia-status">In sviluppo</span>
+    </button>
+
+    <button type="button" class="centro-ia-card">
+      <span class="centro-ia-icon">☷</span>
+      <span class="centro-ia-title">Registro attività IA</span>
+      <span class="centro-ia-status">In sviluppo</span>
+    </button>
+
+  </div>
+
+</section>
+
+<!-- FINE CENTRO DI COMANDO IA -->
+    
 <section id="gestione-clienti" class="panel workspace-page">
 
   
