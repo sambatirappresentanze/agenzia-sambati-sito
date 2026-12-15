@@ -4365,6 +4365,7 @@ function ccUpdateResource(
 let ccInfrastructureLoading = false;
 let ccInfrastructureLastSuccess = null;
 let ccInfrastructureGeneration = 0;
+let ccBillingLastAttempt = null;
 
 const ccInfrastructureCacheTTL = 5 * 60 * 1000;
 
@@ -4375,6 +4376,7 @@ function ccInvalidateInfrastructure() {
   ccInfrastructureGeneration++;
   ccInfrastructureLastSuccess = null;
   ccInfrastructureLoading = false;
+  ccBillingLastAttempt = null;
 
   [
     'Database',
@@ -4488,14 +4490,124 @@ async function loadInfrastructure(forza = true) {
 
   try {
 
+       // SINCRONIZZAZIONE BILLING SU RICHIESTA
+
+    let esitoBilling = '';
+
+    const sincronizzaBilling =
+      forza?.type === 'click' &&
+      forza.currentTarget === pulsante;
+
+    const leggiSupabase = async () => {
+
+      if (sincronizzaBilling) {
+
+        const ora = performance.now();
+
+        if (
+          ccBillingLastAttempt !== null &&
+          ora - ccBillingLastAttempt <
+            15 * 60 * 1000
+        ) {
+
+          esitoBilling =
+            'Billing: richiesta già effettuata ' +
+            'negli ultimi 15 minuti.';
+
+        } else {
+
+          ccBillingLastAttempt = ora;
+
+          try {
+
+            const { data, error } =
+              await supabase.functions.invoke(
+                'r2-verifica-billing',
+                {
+                  body: {
+                    aggiorna: true
+                  }
+                }
+              );
+
+            const esito =
+              data?.aggiornamento_registro;
+
+            if (
+              !error &&
+              data?.success === true &&
+              data?.ambiente === 'COLLAUDO' &&
+              esito?.richiesto === true &&
+              esito?.success === true
+            ) {
+
+              if (
+                esito.aggiornato === true &&
+                data.scritture_database === true
+              ) {
+
+                esitoBilling =
+                  'Billing: consumi ufficiali aggiornati.';
+
+              } else if (
+                esito.aggiornato === false &&
+                esito.motivo ===
+                  'rilevazione_gia_registrata' &&
+                data.scritture_database === false
+              ) {
+
+                esitoBilling =
+                  'Billing: ultima rilevazione ' +
+                  'già registrata.';
+
+              } else {
+
+                esitoBilling =
+                  'Billing: esito non verificabile.';
+
+              }
+
+            } else {
+
+              esitoBilling =
+                'Billing: sincronizzazione non riuscita.';
+
+            }
+
+          } catch {
+
+            esitoBilling =
+              'Billing: sincronizzazione non riuscita.';
+
+          }
+
+        }
+
+      }
+
+      if (
+        generazione !== ccInfrastructureGeneration ||
+        dashboardSection.classList.contains('hidden')
+      ) {
+
+        return { data: null, error: null };
+
+      }
+
+      return supabase.rpc(
+        'cc_risorse_infrastruttura'
+      );
+
+    };
+
     const [risultatoSupabase, risultatoR2] =
       await Promise.allSettled([
-        supabase.rpc('cc_risorse_infrastruttura'),
+        leggiSupabase(),
         supabase.functions.invoke(
           'r2-monitoraggio-storage',
           { body: {} }
         )
-            ]);
+      ]);
 
     if (
       generazione !== ccInfrastructureGeneration ||
@@ -4729,7 +4841,8 @@ async function loadInfrastructure(forza = true) {
       ' Quote indipendenti.' +
       ' Copertura Cloudflare e costi non definitivi.' +
       ' Costi stimati riferiti al solo R2.' +
-      ' Protezioni preventive in configurazione.'
+            ' Protezioni preventive in configurazione.' +
+      (esitoBilling ? ' · ' + esitoBilling : '')
     );
 
     // DATA E ORA DELLE RILEVAZIONI
