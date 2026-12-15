@@ -7459,104 +7459,179 @@ azione.appendChild(messaggio);
 
   async function salvaModifiche() {
 
-  if (campiInput.ragione_sociale) {
-  const ragioneSociale =
-    campiInput.ragione_sociale.value.trim();
+  if (salva.disabled) return;
 
-  if (!ragioneSociale) {
+  if (
+    campiInput.ragione_sociale &&
+    !campiInput.ragione_sociale.value.trim()
+  ) {
+
     messaggio.textContent =
       'La ragione sociale è obbligatoria.';
+
     messaggio.style.color = '#B42318';
+
     return;
+
   }
-}
-    const aggiornamenti = {};
-    const modifiche = [];
 
-    campi.forEach(campo => {
-      const nuovoValore = campiInput[campo].value.trim();
-      const vecchioValore = elemento[campo] || '';
+  const aggiornamenti = {};
+  const valoriAttesi = {};
 
-      if (nuovoValore !== String(vecchioValore)) {
-        aggiornamenti[campo] = nuovoValore;
+  campi.forEach(campo => {
 
-        modifiche.push({
-          azienda_id: elemento.id,
-          sezione: sezione,
-          descrizione: etichettaCampo(campo),
-          valore_precedente: String(vecchioValore),
-          valore_nuovo: nuovoValore
-        });
+    const nuovoValore =
+      campiInput[campo].value.trim();
+
+    const vecchioValore =
+      elemento[campo] ?? null;
+
+    if (
+      nuovoValore !== String(vecchioValore ?? '')
+    ) {
+
+      aggiornamenti[campo] = nuovoValore;
+
+      valoriAttesi[campo] = vecchioValore;
+
+    }
+
+  });
+
+  if (Object.keys(aggiornamenti).length === 0) {
+
+    messaggio.textContent =
+      'Non ci sono modifiche da salvare.';
+
+    messaggio.style.color = '#173F60';
+
+    return;
+
+  }
+
+  const pulsanteSalva = salva;
+
+  const campiBloccati =
+    Object.values(campiInput)
+      .filter(campo => !campo.disabled);
+
+  const schermataValida = () =>
+
+    richiesta === richiestaSchedaMandante &&
+
+    tabella.isConnected &&
+
+    !dashboardSection.classList.contains('hidden') &&
+
+    document.getElementById('aziende-mandanti')
+      .classList.contains('active');
+
+  pulsanteSalva.disabled = true;
+
+  pulsanteSalva.textContent = 'Salvataggio...';
+
+  campiBloccati.forEach(campo => {
+
+    campo.disabled = true;
+
+  });
+
+  messaggio.textContent = '';
+
+  messaggio.style.color = '';
+
+  try {
+
+    const { data, error } = await supabase.rpc(
+      'salva_campi_mandante_atomico',
+      {
+        p_azienda_id: elemento.id,
+        p_sezione: sezione,
+        p_aggiornamenti: aggiornamenti,
+        p_valori_attesi: valoriAttesi
       }
+    );
+
+    if (!schermataValida()) return;
+
+    if (error) throw error;
+
+    if (
+      data?.success !== true ||
+      data?.azienda?.id !== elemento.id ||
+      typeof data.modificato !== 'boolean'
+    ) {
+
+      throw new Error(
+        'Risposta del database non verificabile.'
+      );
+
+    }
+
+    Object.assign(elemento, data.azienda);
+
+    mostraVisualizzazione();
+
+    messaggio.textContent = '';
+
+    messaggio.style.color = '';
+
+    if (data.modificato === true) {
+
+      SambatiConferme.mostra(
+        messaggio,
+        sezione + ': dati salvati correttamente.'
+      );
+
+    } else {
+
+      messaggio.textContent =
+        'Non ci sono modifiche da salvare.';
+
+      messaggio.style.color = '#173F60';
+
+    }
+
+  } catch (error) {
+
+    if (!schermataValida()) return;
+
+    console.error(
+      'Errore salvataggio ' + sezione + ':',
+      error
+    );
+
+    messaggio.style.color = '#B42318';
+
+    if (error?.code === '40001') {
+
+      messaggio.textContent =
+        'I dati sono stati modificati nel frattempo. ' +
+        'Riapri la scheda prima di riprovare.';
+
+    } else {
+
+      messaggio.textContent =
+        'Salvataggio non confermato. ' +
+        'Verifica i dati riaprendo la scheda.';
+
+    }
+
+  } finally {
+
+    campiBloccati.forEach(campo => {
+
+      campo.disabled = false;
+
     });
 
-    if (modifiche.length === 0) {
-      messaggio.textContent = 'Non ci sono modifiche da salvare.';
-      messaggio.style.color = '#173F60';
-      return;
-    }
+    pulsanteSalva.disabled = false;
 
-    salva.disabled = true;
-    salva.textContent = 'Salvataggio...';
+    pulsanteSalva.textContent = 'Salva modifiche';
 
-    try {
-  const { data: utenteData, error: erroreUtente } =
-    await supabase.auth.getUser();
-
-  if (erroreUtente) throw erroreUtente;
-
-  const utenteId = utenteData.user?.id || null;
-
-  const { data: aziendaAggiornata, error: erroreAggiornamento } =
-    await supabase
-      .from('aziende_mandanti')
-      .update(aggiornamenti)
-      .eq('id', elemento.id)
-      .select()
-      .single();
-
-  if (erroreAggiornamento) throw erroreAggiornamento;
-      const storico = modifiche.map(modifica => ({
-        ...modifica,
-        modificato_da: utenteId
-      }));
-
-      const { error: erroreStorico } =
-        await supabase
-          .from('mandanti_storico_modifiche')
-          .insert(storico);
-
-      Object.assign(elemento, aziendaAggiornata);
-
-      if (erroreStorico) {
-        console.error('Errore registrazione storico:', erroreStorico);
-        mostraVisualizzazione();
-        messaggio.textContent =
-          'Dati salvati, ma non è stato possibile aggiornare lo storico.';
-        messaggio.style.color = '#B54708';
-        return;
-      }
-
-      mostraVisualizzazione();
-      
-messaggio.textContent = '';
-messaggio.style.color = '';
-
-SambatiConferme.mostra(
-    messaggio,
-    sezione + ': dati salvati correttamente.'
-);
-      
-    } catch (error) {
-      console.error('Errore salvataggio ' + sezione + ':', error);
-      messaggio.textContent =
-        'Errore durante il salvataggio. I dati non sono stati confermati.';
-      messaggio.style.color = '#B42318';
-
-      salva.disabled = false;
-      salva.textContent = 'Salva modifiche';
-    }
   }
+
+}
 
 mostraModifica();
 contenuto.appendChild(azione);
