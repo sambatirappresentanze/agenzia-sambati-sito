@@ -5470,7 +5470,63 @@ let ccInfrastructureGeneration = 0;
 let ccBillingLastAttempt = null;
 
 const ccInfrastructureCacheTTL = 5 * 60 * 1000;
+// AGGIORNAMENTO CONTATORI OTTIMIZZAZIONE DOCUMENTALE
 
+function ccAggiornaOttimizzazioneDocumentale(dati) {
+
+  const valido = valore =>
+    Number.isSafeInteger(valore) &&
+    valore >= 0;
+
+  const scrivi = (id, valore) => {
+
+    const elemento = document.getElementById(id);
+
+    if (elemento) {
+      elemento.textContent = valore;
+    }
+
+  };
+
+  scrivi(
+    'ccStorageLinkedDocuments',
+    valido(dati?.documenti_collegati)
+      ? dati.documenti_collegati.toLocaleString('it-IT')
+      : '—'
+  );
+
+  scrivi(
+    'ccStoragePhysicalDocuments',
+    valido(dati?.documenti_fisici)
+      ? dati.documenti_fisici.toLocaleString('it-IT')
+      : '—'
+  );
+
+  const risparmioVerificato =
+    dati?.risparmio_verificato === true &&
+    valido(dati?.storage_risparmiato_bytes);
+
+  scrivi(
+    'ccStorageSavedSpace',
+    risparmioVerificato
+      ? ccFormatBytes(dati.storage_risparmiato_bytes)
+      : '—'
+  );
+
+  const elementoRisparmio =
+    document.getElementById('ccStorageSavedSpace');
+
+  if (elementoRisparmio) {
+
+    elementoRisparmio.title = risparmioVerificato
+      ? 'Risparmio documentale verificato'
+      : 'Risparmio documentale non ancora misurabile';
+
+  }
+
+}
+
+// FINE AGGIORNAMENTO OTTIMIZZAZIONE DOCUMENTALE
 // INVALIDAZIONE DATI DELLA SESSIONE
 
 function ccInvalidateInfrastructure() {
@@ -5478,6 +5534,7 @@ function ccInvalidateInfrastructure() {
   ccInfrastructureGeneration++;
   ccInfrastructureLastSuccess = null;
   ccInfrastructureLoading = false;
+  ccAggiornaOttimizzazioneDocumentale(null);
   ccBillingLastAttempt = null;
 
   [
@@ -5721,6 +5778,12 @@ async function loadInfrastructure(forza = true) {
       !risultatoSupabase.value.error
         ? risultatoSupabase.value.data
         : null;
+    
+        // AGGIORNAMENTO OTTIMIZZAZIONE DOCUMENTALE
+
+    ccAggiornaOttimizzazioneDocumentale(
+      datiSupabase?.ottimizzazione_documentale
+    );
 
     const datiR2 =
       risultatoR2.status === 'fulfilled' &&
@@ -6006,6 +6069,7 @@ async function loadInfrastructure(forza = true) {
       'ccStorageCurrentCost',
       'ccStorageEstimatedCost'
     ].forEach(id => scrivi(id, '—'));
+        ccAggiornaOttimizzazioneDocumentale(null);
 
     aggiornamento.textContent =
       'Rilevazione non riuscita';
