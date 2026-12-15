@@ -4924,7 +4924,9 @@ async function checkAdmin() {
 
   showDashboard();
 
-  return true;
+ripristinaSezioneDaURL();
+
+return true;
 
 }
 
@@ -12563,41 +12565,6 @@ document.getElementById('refreshButton')
 
   });
 
-// INIZIALIZZAZIONE SESSIONE
-
-pulsanteAccesso.disabled = true;
-
-try {
-
-  const authorized = await checkAdmin();
-
-  if (authorized) {
-
-    await caricaDatiAmministrazione();
-
-  }
-
-} catch (error) {
-
-  if (!uscitaAdminAvviata) {
-
-    console.error(error);
-
-    showLogin();
-
-    showMessage(
-      loginMessage,
-      'Errore di collegamento. Verifica la configurazione Supabase.'
-    );
-
-  }
-
-} finally {
-
-  pulsanteAccesso.disabled = false;
-
-}
-
 // FINE GESTIONE CENTRALIZZATA SESSIONE
 
   // =========================================
@@ -14581,6 +14548,17 @@ document.getElementById('logoutButton')
   
 function openWorkspace(targetId) {
 
+  const paginaDestinazione = document.getElementById(targetId);
+
+  if (
+    uscitaAdminAvviata ||
+    !utenteSessioneAdmin ||
+    dashboardSection.classList.contains('hidden') ||
+    !paginaDestinazione ||
+    !paginaDestinazione.classList.contains('workspace-page') ||
+    !dashboardSection.contains(paginaDestinazione)
+  ) return;
+
   const paginaAttiva = document.querySelector(
     '.workspace-page.active'
   );
@@ -14670,7 +14648,19 @@ function openWorkspace(targetId) {
     );
 
   });
+  
+  // SINCRONIZZAZIONE INDIRIZZO SEZIONE
 
+  if (window.location.hash !== '#' + targetId) {
+
+    window.history.replaceState(
+      window.history.state,
+      '',
+      '#' + targetId
+    );
+
+  }
+  
   // AGGIORNAMENTO CONTROL CENTER
 
   if (targetId === 'pagina-control-center') {
@@ -14711,18 +14701,60 @@ function openWorkspace(targetId) {
 
   });
 }
-menuLinks.forEach(link => {
-  link.addEventListener('click', event => {
-    const targetId = link.getAttribute('href').substring(1);
+// RIPRISTINO SEZIONE DALL'INDIRIZZO
 
-    if (document.getElementById(targetId)?.classList.contains('workspace-page')) {
+function ripristinaSezioneDaURL() {
+
+  const targetId = window.location.hash.substring(1);
+
+  if (!targetId) return;
+
+  const pagina = document.getElementById(targetId);
+
+  if (
+    !pagina ||
+    !pagina.classList.contains('workspace-page') ||
+    !dashboardSection.contains(pagina)
+  ) return;
+
+  if (pagina.classList.contains('active')) return;
+
+  openWorkspace(targetId);
+
+}
+
+// NAVIGAZIONE MENU AMMINISTRATIVO
+
+menuLinks.forEach(link => {
+
+  link.addEventListener('click', event => {
+
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) return;
+
+    const targetId =
+      link.getAttribute('href').substring(1);
+
+    if (
+      document.getElementById(targetId)
+        ?.classList.contains('workspace-page')
+    ) {
+
       event.preventDefault();
 
-           openWorkspace(targetId);
-  
+      openWorkspace(targetId);
+
     }
+
   });
+
 });
+  
   // INIZIO NAVIGAZIONE MONITORAGGIO CONSUMI IA
 
 document.getElementById('openIaMonitorButton')
@@ -14744,7 +14776,41 @@ document.getElementById('backToCentroIaButton')
   // COLLEGAMENTO FUNZIONI ARCHIVIO AI PULSANTI HTML
 window.openArchivedClients = openArchivedClients;
 window.closeArchivedClients = closeArchivedClients;
-  
+  // INIZIALIZZAZIONE SESSIONE
+
+pulsanteAccesso.disabled = true;
+
+try {
+
+  const authorized = await checkAdmin();
+
+  if (authorized) {
+
+    await caricaDatiAmministrazione();
+
+  }
+
+} catch (error) {
+
+  if (!uscitaAdminAvviata) {
+
+    console.error(error);
+
+    showLogin();
+
+    showMessage(
+      loginMessage,
+      'Errore di collegamento. Verifica la configurazione Supabase.'
+    );
+
+  }
+
+} finally {
+
+  pulsanteAccesso.disabled = false;
+
+}
+
 </script>
   
 <script src="assets/conferme-salvataggio.js"></script>
