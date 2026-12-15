@@ -8790,7 +8790,857 @@ SambatiConferme.mostra(
 
 }
 
+// GESTIONE SETTORI E FAMIGLIE DI PRODOTTI
 
+function mostraSettoriProdotti() {
+
+  const area = document.createElement('div');
+
+  contenuto.appendChild(area);
+
+  const schermataValida = () =>
+    richiesta === richiestaSchedaMandante &&
+    area.isConnected &&
+    !dashboardSection.classList.contains('hidden');
+
+  function creaPulsanteOperativo(testo, azione) {
+
+    const pulsante = document.createElement('button');
+
+    pulsante.type = 'button';
+
+    pulsante.className = 'mandante-create-button';
+
+    pulsante.textContent = testo;
+
+    pulsante.addEventListener('click', azione);
+
+    return pulsante;
+
+  }
+
+  function creaRiquadro(testo) {
+
+    const riquadro = document.createElement('div');
+
+    Object.assign(riquadro.style, {
+      padding: '18px',
+      border: '1px solid #D5E0E8',
+      borderRadius: '9px',
+      marginBottom: '18px',
+      background: '#FFFFFF',
+      overflowWrap: 'anywhere'
+    });
+
+    const titolo = document.createElement('h4');
+
+    titolo.textContent = testo;
+
+    Object.assign(titolo.style, {
+      color: '#173F60',
+      margin: '0 0 16px'
+    });
+
+    riquadro.appendChild(titolo);
+
+    area.appendChild(riquadro);
+
+    return riquadro;
+
+  }
+
+  function mostraRiga(contenitore, etichetta, valore) {
+
+    const riga = document.createElement('p');
+
+    const nome = document.createElement('strong');
+
+    nome.textContent = etichetta + ': ';
+
+    nome.style.color = '#173F60';
+
+    const dato = document.createElement('span');
+
+    dato.textContent =
+      valore === null ||
+      valore === undefined ||
+      valore === ''
+        ? 'Non inserito'
+        : String(valore);
+
+    dato.style.color = '#000000';
+
+    dato.style.whiteSpace = 'pre-wrap';
+
+    riga.append(nome, dato);
+
+    contenitore.appendChild(riga);
+
+  }
+
+  function appartieneEdilizia() {
+
+    return settori.some(
+      elemento => elemento.settore === 'edilizia'
+    );
+
+  }
+
+  function appartieneImpiantistica() {
+
+    return settori.some(
+      elemento =>
+        elemento.settore === 'impiantistica' ||
+        elemento.settore === 'fonti_rinnovabili'
+    );
+
+  }
+
+  function mostraRiepilogo(conferma = '') {
+
+    if (!schermataValida()) return;
+
+    area.replaceChildren();
+
+    const feedback = document.createElement('div');
+
+    area.appendChild(feedback);
+
+    // SETTORI DI APPARTENENZA
+
+    const riquadroSettori =
+      creaRiquadro('Settori di appartenenza');
+
+    [
+
+      {
+        nome: 'Edilizia',
+        selezionato: appartieneEdilizia()
+      },
+
+      {
+        nome: 'Impiantistica e fonti rinnovabili',
+        selezionato: appartieneImpiantistica()
+      }
+
+    ].forEach(elemento => {
+
+      const riga = document.createElement('p');
+
+      riga.textContent =
+        (elemento.selezionato ? '✓ ' : '☐ ') +
+        elemento.nome;
+
+      riga.style.color = '#173F60';
+
+      riga.style.fontWeight =
+        elemento.selezionato ? '600' : '400';
+
+      riquadroSettori.appendChild(riga);
+
+    });
+
+    riquadroSettori.appendChild(
+      creaPulsanteOperativo(
+        'Modifica settori',
+        modificaSettori
+      )
+    );
+
+    // FAMIGLIE DI PRODOTTI
+
+    const riquadroProdotti =
+      creaRiquadro('Famiglie di prodotti');
+
+    riquadroProdotti.appendChild(
+      creaPulsanteOperativo(
+        '+ Aggiungi famiglia',
+        () => modificaFamiglia()
+      )
+    );
+
+    const elenco = document.createElement('div');
+
+    elenco.style.marginTop = '20px';
+
+    riquadroProdotti.appendChild(elenco);
+
+    if (prodotti.length === 0) {
+
+      const vuoto = document.createElement('p');
+
+      vuoto.textContent =
+        'Nessuna famiglia di prodotti inserita.';
+
+      elenco.appendChild(vuoto);
+
+    }
+
+    const ordinati = [...prodotti].sort((a, b) =>
+
+      String(a.famiglia || '').localeCompare(
+        String(b.famiglia || ''),
+        'it'
+      )
+
+    );
+
+    ordinati.forEach(prodotto => {
+
+      const scheda = document.createElement('div');
+
+      Object.assign(scheda.style, {
+        background: '#F4F7FA',
+        borderRadius: '9px',
+        padding: '15px',
+        marginBottom: '12px'
+      });
+
+      mostraRiga(
+        scheda,
+        'Famiglia',
+        prodotto.famiglia
+      );
+
+      mostraRiga(
+        scheda,
+        'Categoria',
+        prodotto.categoria
+      );
+
+      mostraRiga(
+        scheda,
+        'Descrizione',
+        prodotto.descrizione
+      );
+
+      const stato = document.createElement('p');
+
+      stato.textContent = prodotto.attivo
+        ? 'Stato: Attiva'
+        : 'Stato: Non attiva';
+
+      stato.style.color = prodotto.attivo
+        ? '#16834B'
+        : '#B42318';
+
+      stato.style.fontWeight = '600';
+
+      scheda.appendChild(stato);
+
+      scheda.appendChild(
+        creaPulsanteOperativo(
+          'Modifica',
+          () => modificaFamiglia(prodotto)
+        )
+      );
+
+      elenco.appendChild(scheda);
+
+    });
+
+    if (conferma) {
+
+      SambatiConferme.mostra(
+        feedback,
+        conferma
+      );
+
+    }
+
+  }
+
+  // COMPONENTE CONDIVISO DEGLI EDITOR
+
+  function apriEditor(
+    titolo,
+    campiHTML,
+    inizializza,
+    salvaDati,
+    dopoSalvataggio
+  ) {
+
+    if (!autorizzaUscitaMandante()) return;
+
+    editorMandanteAttivo = null;
+
+    area.replaceChildren();
+
+    const form = document.createElement('form');
+
+    form.id = 'mandanteCreateForm';
+
+    form.innerHTML = `
+
+      <h3></h3>
+
+      ${campiHTML}
+
+      <div class="mandante-create-actions">
+
+        <button
+          type="submit"
+          class="mandante-create-button"
+          data-azione="salva"
+        >
+          Salva modifiche
+        </button>
+
+        <button
+          type="button"
+          class="mandante-create-button"
+          data-azione="annulla"
+        >
+          Annulla
+        </button>
+
+      </div>
+
+      <p
+        class="mandante-create-error"
+        role="alert"
+      ></p>
+
+    `;
+
+    form.querySelector('h3').textContent = titolo;
+
+    area.appendChild(form);
+
+    inizializza(form);
+
+    const campi = Array.from(
+      form.querySelectorAll('input, textarea')
+    );
+
+    campi.forEach(campo => {
+
+      campo.style.color = '#000000';
+
+      campo.style.boxSizing = 'border-box';
+
+      if (campo.tagName === 'TEXTAREA') {
+
+        campo.style.width = '100%';
+
+      }
+
+    });
+
+    const salva = form.querySelector(
+      '[data-azione="salva"]'
+    );
+
+    const annulla = form.querySelector(
+      '[data-azione="annulla"]'
+    );
+
+    const errore = form.querySelector(
+      '.mandante-create-error'
+    );
+
+    let salvataggio = false;
+
+    let esitoIncerto = false;
+
+    const editorValido = () =>
+      schermataValida() && form.isConnected;
+
+    registraEditorMandante(
+      form,
+      campi,
+      () => salvataggio
+    );
+
+    function impostaSalvataggio(attivo) {
+
+      salvataggio = attivo;
+
+      [...campi, annulla].forEach(campo => {
+
+        campo.disabled = attivo;
+
+      });
+
+      salva.disabled = attivo || esitoIncerto;
+
+      salva.textContent = attivo
+        ? 'Salvataggio...'
+        : 'Salva modifiche';
+
+    }
+
+    annulla.addEventListener('click', () => {
+
+      if (!autorizzaUscitaMandante()) return;
+
+      chiudiEditorMandante(form);
+
+      mostraRiepilogo();
+
+    });
+
+    form.addEventListener('submit', async event => {
+
+      event.preventDefault();
+
+      if (
+        salvataggio ||
+        esitoIncerto ||
+        !editorValido()
+      ) return;
+
+      errore.textContent = '';
+
+      let datiConfermati = false;
+
+      impostaSalvataggio(true);
+
+      try {
+
+        const risultato = await salvaDati(form);
+
+        if (!editorValido()) return;
+
+        if (risultato.validazione) {
+
+          errore.textContent =
+            risultato.validazione;
+
+          return;
+
+        }
+
+        const { data, error } = risultato;
+
+        if (error || !data) {
+
+          esitoIncerto = true;
+
+          errore.textContent =
+            'Esito non verificabile. Ricarica ' +
+            'la pagina prima di riprovare.';
+
+          return;
+
+        }
+
+        if (data.success !== true) {
+
+          const messaggi = {
+
+            accesso_non_autorizzato:
+              'Accesso non autorizzato.',
+
+            azienda_non_disponibile:
+              'Azienda non disponibile.',
+
+            selezionare_almeno_un_settore:
+              'Seleziona almeno un settore.',
+
+            famiglia_non_valida:
+              'Inserisci una famiglia valida.',
+
+            famiglia_gia_presente:
+              'Questa famiglia e categoria sono già presenti.',
+
+            famiglia_non_disponibile:
+              'Famiglia non disponibile.',
+
+            dati_non_validi:
+              'Controlla i dati inseriti.'
+
+          };
+
+          errore.textContent =
+            messaggi[data.motivo] ||
+            'Non è stato possibile salvare le modifiche.';
+
+          return;
+
+        }
+
+        if (data.azienda_id !== aziendaId) {
+
+          esitoIncerto = true;
+
+          errore.textContent =
+            'Esito non verificabile. Ricarica la pagina.';
+
+          return;
+
+        }
+
+        datiConfermati = true;
+
+        await dopoSalvataggio(data);
+
+      } catch (error) {
+
+        if (!editorValido()) return;
+
+        esitoIncerto = true;
+
+        errore.textContent = datiConfermati
+
+          ? 'Salvataggio confermato. Ricarica la pagina ' +
+            'per aggiornare la visualizzazione.'
+
+          : 'Esito non verificabile. Ricarica la pagina ' +
+            'prima di riprovare.';
+
+      } finally {
+
+        if (editorValido()) {
+
+          impostaSalvataggio(false);
+
+        }
+
+      }
+
+    });
+
+    form.style.scrollMarginTop = '20px';
+
+    form.scrollIntoView({
+
+      behavior: window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches ? 'auto' : 'smooth',
+
+      block: 'start'
+
+    });
+
+  }
+
+  // MODIFICA DEI DUE SETTORI
+
+  function modificaSettori() {
+
+    apriEditor(
+
+      'Modifica settori di appartenenza',
+
+      `
+        <fieldset class="mandante-create-settori">
+
+          <legend>Settori di appartenenza *</legend>
+
+          <label>
+            <input
+              type="checkbox"
+              name="edilizia"
+            >
+            Edilizia
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              name="impiantistica"
+            >
+            Impiantistica e fonti rinnovabili
+          </label>
+
+        </fieldset>
+      `,
+
+      form => {
+
+        form.elements.edilizia.checked =
+          appartieneEdilizia();
+
+        form.elements.impiantistica.checked =
+          appartieneImpiantistica();
+
+      },
+
+      async form => {
+
+        const edilizia =
+          form.elements.edilizia.checked;
+
+        const impiantistica =
+          form.elements.impiantistica.checked;
+
+        if (!edilizia && !impiantistica) {
+
+          return {
+            validazione:
+              'Seleziona almeno un settore.'
+          };
+
+        }
+
+        return supabase.rpc(
+
+          'modifica_settori_mandante',
+
+          {
+            p_azienda_id: aziendaId,
+
+            p_edilizia: edilizia,
+
+            p_impiantistica_fonti_rinnovabili:
+              impiantistica
+          }
+
+        );
+
+      },
+
+      async data => {
+
+        if (
+          typeof data.edilizia !== 'boolean' ||
+          typeof data.impiantistica_fonti_rinnovabili
+            !== 'boolean'
+        ) {
+
+          throw new Error('Risposta settori incompleta');
+
+        }
+
+        const elencoAggiornato =
+          await loadMandanti();
+
+        if (!schermataValida()) return;
+
+        ripristinaSchermataMandanti();
+
+        SambatiConferme.mostra(
+
+          'mandanteCreateFeedback',
+
+          'Settori aggiornati correttamente.',
+
+          { scorrimento: false }
+
+        );
+
+        if (!elencoAggiornato) {
+
+          showMessage(
+
+            document.getElementById(
+              'mandantiMessage'
+            ),
+
+            'Settori salvati. Ricarica la pagina ' +
+            'per aggiornare i menu.'
+
+          );
+
+        }
+
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+
+      }
+
+    );
+
+  }
+
+  // INSERIMENTO E MODIFICA FAMIGLIE
+
+  function modificaFamiglia(prodotto = null) {
+
+    apriEditor(
+
+      prodotto
+        ? 'Modifica famiglia di prodotti'
+        : 'Aggiungi famiglia di prodotti',
+
+      `
+        <label for="mandanteFamigliaNome">
+          Famiglia *
+        </label>
+
+        <input
+          type="text"
+          id="mandanteFamigliaNome"
+          name="famiglia"
+          maxlength="200"
+          required
+        >
+
+        <label for="mandanteFamigliaCategoria">
+          Categoria
+        </label>
+
+        <input
+          type="text"
+          id="mandanteFamigliaCategoria"
+          name="categoria"
+          maxlength="200"
+        >
+
+        <label for="mandanteFamigliaDescrizione">
+          Descrizione
+        </label>
+
+        <textarea
+          id="mandanteFamigliaDescrizione"
+          name="descrizione"
+          maxlength="5000"
+          rows="5"
+        ></textarea>
+
+        <fieldset class="mandante-create-settori">
+
+          <legend>Stato famiglia</legend>
+
+          <label>
+            <input
+              type="checkbox"
+              name="attivo"
+            >
+            Attiva
+          </label>
+
+        </fieldset>
+
+        <p class="mandante-create-required">
+          * Campi obbligatori.
+        </p>
+      `,
+
+      form => {
+
+        form.elements.famiglia.value =
+          prodotto?.famiglia || '';
+
+        form.elements.categoria.value =
+          prodotto?.categoria || '';
+
+        form.elements.descrizione.value =
+          prodotto?.descrizione || '';
+
+        form.elements.attivo.checked =
+          prodotto ? prodotto.attivo === true : true;
+
+      },
+
+      async form => {
+
+        const famiglia =
+          form.elements.famiglia.value.trim();
+
+        if (!famiglia) {
+
+          return {
+
+            validazione:
+              'Inserisci il nome della famiglia.'
+
+          };
+
+        }
+
+        return supabase.rpc(
+
+          'salva_famiglia_mandante',
+
+          {
+
+            p_azienda_id: aziendaId,
+
+            p_famiglia_id:
+              prodotto?.id || null,
+
+            p_famiglia: famiglia,
+
+            p_categoria:
+              form.elements.categoria.value.trim()
+              || null,
+
+            p_descrizione:
+              form.elements.descrizione.value.trim()
+              || null,
+
+            p_attivo:
+              form.elements.attivo.checked
+
+          }
+
+        );
+
+      },
+
+      async data => {
+
+        if (
+
+          typeof data.id !== 'string' ||
+          !data.id ||
+          typeof data.famiglia !== 'string' ||
+          typeof data.attivo !== 'boolean' ||
+
+          (prodotto && data.id !== prodotto.id)
+
+        ) {
+
+          throw new Error(
+            'Risposta famiglia incompleta'
+          );
+
+        }
+
+        const aggiornata = {
+
+          id: data.id,
+
+          azienda_id: data.azienda_id,
+
+          famiglia: data.famiglia,
+
+          categoria: data.categoria,
+
+          descrizione: data.descrizione,
+
+          attivo: data.attivo
+
+        };
+
+        const indice = prodotti.findIndex(
+          elemento => elemento.id === data.id
+        );
+
+        if (indice >= 0) {
+
+          Object.assign(
+            prodotti[indice],
+            aggiornata
+          );
+
+        } else {
+
+          prodotti.push(aggiornata);
+
+        }
+
+        editorMandanteAttivo = null;
+
+        mostraRiepilogo(
+          'Famiglia salvata correttamente.'
+        );
+
+      }
+
+    );
+
+  }
+
+  mostraRiepilogo();
+
+}
+
+// FINE GESTIONE SETTORI E FAMIGLIE DI PRODOTTI
     function mostraElenco(dati, campi) {
       if (!dati.length) {
         const vuoto = document.createElement('p');
@@ -8900,12 +9750,9 @@ SambatiConferme.mostra(
   mostraReferenti();
   break;
 
-        case 'prodotti':
+               case 'prodotti':
           titoloSezione('Settori e prodotti');
-          mostraElenco(settori, ['settore']);
-          mostraElenco(prodotti, [
-            'famiglia', 'categoria', 'descrizione', 'attivo'
-          ]);
+          mostraSettoriProdotti();
           break;
 
         case 'produzione':
