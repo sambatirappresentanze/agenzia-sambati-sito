@@ -2298,6 +2298,230 @@ textarea::placeholder {
 }
 
 /* FINE STILE CENTRO DI COMANDO IA */
+  /* INIZIO STILE MONITORAGGIO CONSUMI IA */
+
+.ia-monitor-header {
+  background: #286A96;
+  color: #FFFFFF;
+  border-radius: 10px;
+  padding: 25px;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.ia-monitor-header h2 {
+  color: #FFFFFF;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.ia-monitor-header p {
+  color: #FFFFFF;
+  font-size: 18px;
+  margin: 0;
+}
+
+.ia-monitor-section {
+  background: #FFFFFF;
+  border: 1px solid #DCE5EC;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.ia-monitor-section h3 {
+  color: #173F60;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+
+.ia-monitor-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.ia-monitor-grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.ia-monitor-metric {
+  background: #F5F9FC;
+  border: 1px solid #DCE5EC;
+  border-radius: 10px;
+  padding: 18px 12px;
+  text-align: center;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.ia-monitor-label {
+  display: block;
+  color: #173F60;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.ia-monitor-value {
+  display: block;
+  color: #000000;
+  font-size: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ia-monitor-note {
+  color: #173F60;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 15px;
+}
+
+.ia-monitor-progress {
+  height: 12px;
+  background: #E5E7EB;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.ia-monitor-progress-fill {
+  height: 100%;
+  width: 0;
+  background: #F07824;
+  border-radius: 10px;
+  transition: width 0.2s ease;
+}
+
+.ia-monitor-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ia-monitor-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ia-monitor-table th {
+  background: #286A96;
+  color: #FFFFFF;
+  padding: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ia-monitor-table td {
+  color: #000000;
+  padding: 12px;
+  border-bottom: 1px solid #DCE5EC;
+}
+
+.ia-monitor-status {
+  display: inline-block;
+  background: #E5E7EB;
+  color: #000000;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ia-monitor-empty {
+  background: #F5F9FC;
+  border: 1px dashed #B8CAD8;
+  border-radius: 8px;
+  padding: 30px 15px;
+  text-align: center;
+  color: #173F60;
+  font-size: 14px;
+}
+
+.ia-monitor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.ia-monitor-field label {
+  color: #173F60;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ia-monitor-field input,
+.ia-monitor-field select {
+  width: 100%;
+  color: #000000;
+  background: #FFFFFF;
+  border: 1px solid #B8CAD8;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.ia-monitor-field input:focus,
+.ia-monitor-field select:focus {
+  outline: 2px solid #F07824;
+  outline-offset: 1px;
+}
+
+@media (max-width: 1024px) {
+  .ia-monitor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ia-monitor-header {
+    padding: 20px 12px;
+  }
+
+  .ia-monitor-header h2 {
+    font-size: 22px;
+  }
+
+  .ia-monitor-header p {
+    font-size: 15px;
+  }
+
+  .ia-monitor-section {
+    padding: 15px;
+  }
+
+  .ia-monitor-section h3 {
+    font-size: 18px;
+  }
+
+  .ia-monitor-grid,
+  .ia-monitor-grid-two {
+    gap: 10px;
+  }
+
+  .ia-monitor-metric {
+    padding: 12px 8px;
+  }
+
+  .ia-monitor-value {
+    font-size: 18px;
+  }
+
+  .ia-monitor-label {
+    font-size: 12px;
+  }
+}
+
+/* FINE STILE MONITORAGGIO CONSUMI IA */
 </style>
 <link
   rel="stylesheet"
@@ -3407,11 +3631,11 @@ textarea::placeholder {
 
   <div class="centro-ia-grid">
 
-    <button type="button" class="centro-ia-card">
-      <span class="centro-ia-icon">▥</span>
-      <span class="centro-ia-title">Monitoraggio consumi IA</span>
-      <span class="centro-ia-status">In sviluppo</span>
-    </button>
+   <button type="button" class="centro-ia-card" id="openIaMonitorButton">
+  <span class="centro-ia-icon">▥</span>
+  <span class="centro-ia-title">Monitoraggio consumi IA</span>
+  <span class="centro-ia-status">In sviluppo</span>
+</button>
 
     <button type="button" class="centro-ia-card">
       <span class="centro-ia-icon">▤</span>
@@ -3460,7 +3684,392 @@ textarea::placeholder {
 </section>
 
 <!-- FINE CENTRO DI COMANDO IA -->
-    
+    <!-- INIZIO MONITORAGGIO CONSUMI IA -->
+
+<section id="pagina-monitoraggio-ia" class="panel workspace-page">
+
+  <div class="ia-monitor-header">
+    <h2>MONITORAGGIO CONSUMI IA</h2>
+    <p>Controllo economico e ottimizzazione delle risorse</p>
+  </div>
+
+  <!-- 1. RIEPILOGO ECONOMICO MENSILE -->
+
+  <div class="ia-monitor-section">
+
+    <h3>Riepilogo economico mensile</h3>
+
+    <div class="ia-monitor-grid">
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Budget mensile IA</span>
+        <span class="ia-monitor-value">Non impostato</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Costo effettivo mensile</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Budget residuo</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Risparmio stimato</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+    </div>
+
+    <p class="ia-monitor-note">
+      Utilizzo budget mensile: non disponibile
+    </p>
+
+    <div class="ia-monitor-progress">
+      <div class="ia-monitor-progress-fill"></div>
+    </div>
+
+  </div>
+
+  <!-- 2. MONITORAGGIO FAMIGLIE IA -->
+
+  <div class="ia-monitor-section">
+
+    <h3>Monitoraggio famiglie IA</h3>
+
+    <div class="ia-monitor-table-wrapper">
+
+      <table class="ia-monitor-table">
+
+        <thead>
+          <tr>
+            <th>Famiglia IA</th>
+            <th>Stato</th>
+            <th>Quota gratuita residua</th>
+            <th>Elaborazioni</th>
+            <th>Token input</th>
+            <th>Token output</th>
+            <th>Costo effettivo</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr>
+            <td>GPT — OpenAI</td>
+            <td><span class="ia-monitor-status">Non attiva</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Claude — Anthropic</td>
+            <td><span class="ia-monitor-status">Non attiva</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Gemini — Google</td>
+            <td><span class="ia-monitor-status">Non attiva</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>DeepSeek</td>
+            <td><span class="ia-monitor-status">Non attiva</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Mistral</td>
+            <td><span class="ia-monitor-status">Non attiva</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Llama — Meta</td>
+            <td><span class="ia-monitor-status">Non attiva</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <p class="ia-monitor-note">
+      Dati disponibili dopo l'integrazione dei modelli e dei fornitori IA.
+    </p>
+
+  </div>
+
+  <!-- 3. ANDAMENTO TEMPORALE DEI CONSUMI -->
+
+  <div class="ia-monitor-section">
+
+    <h3>Andamento temporale dei consumi</h3>
+
+    <div class="ia-monitor-field">
+
+      <label for="iaMonitorPeriod">Periodo di riferimento</label>
+
+      <select id="iaMonitorPeriod" disabled>
+        <option>Giornaliero</option>
+        <option>Settimanale</option>
+        <option selected>Mensile</option>
+        <option>Annuale</option>
+      </select>
+
+    </div>
+
+    <div class="ia-monitor-empty">
+      Storico dei consumi non ancora disponibile.
+    </div>
+
+  </div>
+
+  <!-- 4. CONSUMI PER FUNZIONALITA -->
+
+  <div class="ia-monitor-section">
+
+    <h3>Consumi per funzionalità</h3>
+
+    <div class="ia-monitor-table-wrapper">
+
+      <table class="ia-monitor-table">
+
+        <thead>
+          <tr>
+            <th>Funzionalità</th>
+            <th>Elaborazioni</th>
+            <th>Costo effettivo</th>
+            <th>Incidenza economica</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr>
+            <td>Assistente Tecnico IA</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Preventivatore IA</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Progettazione IA</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Generatore Capitolati IA</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Altre elaborazioni IA</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- 5. OTTIMIZZAZIONE ECONOMICA -->
+
+  <div class="ia-monitor-section">
+
+    <h3>Ottimizzazione economica</h3>
+
+    <div class="ia-monitor-grid-two">
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Elaborazioni gratuite</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Elaborazioni a pagamento</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Risposte recuperate dalla cache</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Analisi planimetrie riutilizzate</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Risparmio economico stimato</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Chiamate IA evitate</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+    </div>
+
+    <p class="ia-monitor-note">
+      Indicatori di efficienza del Sambati Intelligence Router.
+    </p>
+
+  </div>
+
+  <!-- 6. CONFIGURAZIONE LIMITI ECONOMICI -->
+
+  <div class="ia-monitor-section">
+
+    <h3>Configurazione limiti economici</h3>
+
+    <div class="ia-monitor-grid-two">
+
+      <div class="ia-monitor-field">
+
+        <label for="iaMonitorBudget">Budget mensile IA (€)</label>
+
+        <input
+          type="number"
+          id="iaMonitorBudget"
+          min="0"
+          step="0.01"
+          placeholder="Non impostato"
+          disabled
+        >
+
+      </div>
+
+      <div class="ia-monitor-field">
+
+        <label for="iaMonitorAlert">Soglia di avviso (%)</label>
+
+        <input
+          type="number"
+          id="iaMonitorAlert"
+          min="1"
+          max="100"
+          step="1"
+          placeholder="Non impostata"
+          disabled
+        >
+
+      </div>
+
+      <div class="ia-monitor-field">
+
+        <label for="iaMonitorPaidBlock">
+          Blocco elaborazioni a pagamento
+        </label>
+
+        <select id="iaMonitorPaidBlock" disabled>
+          <option>Da configurare</option>
+          <option>Attivo</option>
+          <option>Disattivo</option>
+        </select>
+
+      </div>
+
+      <div class="ia-monitor-field">
+
+        <label for="iaMonitorFreePriority">
+          Priorità risorse gratuite
+        </label>
+
+        <input
+          type="text"
+          id="iaMonitorFreePriority"
+          value="Direttiva permanente"
+          readonly
+        >
+
+      </div>
+
+    </div>
+
+    <div class="ia-monitor-empty">
+      Configurazione economica non ancora operativa.
+      Nessuna attivazione a pagamento senza approvazione.
+    </div>
+
+  </div>
+
+  <!-- 7. PREVISIONE ECONOMICA -->
+
+  <div class="ia-monitor-section">
+
+    <h3>Previsione economica</h3>
+
+    <div class="ia-monitor-grid-two">
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Spesa mensile prevista</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+      <div class="ia-monitor-metric">
+        <span class="ia-monitor-label">Spesa annuale prevista</span>
+        <span class="ia-monitor-value">—</span>
+      </div>
+
+    </div>
+
+    <p class="ia-monitor-note">
+      Previsioni disponibili dopo l'acquisizione dello storico dei consumi.
+    </p>
+
+  </div>
+
+</section>
+
+<!-- FINE MONITORAGGIO CONSUMI IA -->
 <section id="gestione-clienti" class="panel workspace-page">
 
   
@@ -13622,6 +14231,17 @@ menuLinks.forEach(link => {
     }
   });
 });
+  // INIZIO NAVIGAZIONE MONITORAGGIO CONSUMI IA
+
+document.getElementById('openIaMonitorButton')
+  ?.addEventListener('click', () => {
+
+    openWorkspace('pagina-monitoraggio-ia');
+
+  });
+
+// FINE NAVIGAZIONE MONITORAGGIO CONSUMI IA
+  
   // COLLEGAMENTO FUNZIONI ARCHIVIO AI PULSANTI HTML
 window.openArchivedClients = openArchivedClients;
 window.closeArchivedClients = closeArchivedClients;
