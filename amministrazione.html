@@ -4865,31 +4865,68 @@ textarea::placeholder {
 
   }
 
-  async function checkAdmin() {
-    const { data: sessionData, error: sessionError } =
-      await supabase.auth.getSession();
+ let versioneSessioneAdmin = 0;
+let utenteSessioneAdmin = null;
 
-    if (sessionError) throw sessionError;
+async function checkAdmin() {
 
-    if (!sessionData.session) {
-      showLogin();
-      return false;
-    }
+  const versione = versioneSessioneAdmin;
 
-    const { data: isAdmin, error } = await supabase.rpc('is_admin');
+  const {
+    data: sessionData,
+    error: sessionError
+  } = await supabase.auth.getSession();
 
-    if (error) throw error;
+  if (versione !== versioneSessioneAdmin) return false;
 
-    if (isAdmin !== true) {
-     await supabase.auth.signOut({ scope: 'local' });
-      showLogin();
-      showMessage(loginMessage, 'Accesso negato: questo account non è amministratore.');
-      return false;
-    }
+  if (sessionError) throw sessionError;
 
-    showDashboard();
-    return true;
+  if (!sessionData.session) {
+
+    utenteSessioneAdmin = null;
+
+    showLogin();
+
+    return false;
+
   }
+
+  utenteSessioneAdmin = sessionData.session.user.id;
+
+  const { data: isAdmin, error } =
+    await supabase.rpc('is_admin');
+
+  if (versione !== versioneSessioneAdmin) return false;
+
+  if (error) throw error;
+
+  if (isAdmin !== true) {
+
+    utenteSessioneAdmin = null;
+
+    const { error: erroreUscita } =
+      await supabase.auth.signOut({
+        scope: 'local'
+      });
+
+    showLogin();
+
+    showMessage(
+      loginMessage,
+      erroreUscita
+        ? 'Accesso negato. Disconnessione non confermata.'
+        : 'Accesso negato: questo account non è amministratore.'
+    );
+
+    return false;
+
+  }
+
+  showDashboard();
+
+  return true;
+
+}
 
   async function loadRequests() {
     hideMessage(requestMessage);
@@ -12223,80 +12260,345 @@ SambatiConferme.mostra(
   }
 }
 
-  loginForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    hideMessage(loginMessage);
+  // GESTIONE CENTRALIZZATA SESSIONE AMMINISTRATIVA
 
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
+let logoutInCorso = false;
+let uscitaAdminAvviata = false;
 
-    const submitButton = loginForm.querySelector('button');
-    submitButton.disabled = true;
-    submitButton.textContent = 'ACCESSO IN CORSO...';
+const pulsanteAccesso =
+  loginForm.querySelector('button[type="submit"]');
+
+async function caricaDatiAmministrazione() {
+
+  const versione = versioneSessioneAdmin;
+
+  const valida = () =>
+
+    versione === versioneSessioneAdmin &&
+
+    !uscitaAdminAvviata &&
+
+    !dashboardSection.classList.contains('hidden');
+
+  const operazioni = [
+
+    loadRequests,
+    loadClients,
+    loadMandanti,
+    loadDocumentCount,
+    loadRecentActivity,
+    loadInfrastructure,
+    loadPromemoriaCount,
+    loadAttivitaCompletareCount,
+    loadAttivitaGeneraliCount
+
+  ];
+
+  for (const operazione of operazioni) {
+
+    if (!valida()) return;
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+
+      await operazione();
+
+    } catch (error) {
+
+      if (!valida()) return;
+
+      console.error(
+        'Errore caricamento amministrazione:',
+        error
+      );
+
+      showMessage(
+        globalMessage,
+        'Alcuni dati non sono disponibili. Riprova aggiornando la pagina.'
+      );
+
+    }
+
+  }
+
+}
+
+// BLOCCO IMMEDIATO AREA AMMINISTRATIVA
+
+function bloccaAreaAdmin() {
+
+  if (uscitaAdminAvviata) return;
+
+  uscitaAdminAvviata = true;
+
+  versioneSessioneAdmin++;
+
+  utenteSessioneAdmin = null;
+
+  dashboardSection.classList.add('hidden');
+  dashboardSection.inert = true;
+
+  loginSection.classList.add('hidden');
+  loginSection.inert = true;
+
+  document.getElementById('password').value = '';
+
+  ccInvalidateInfrastructure();
+
+  ripristinaSchermataMandanti();
+
+  document.getElementById(
+    'archivioDocumentaleRoot'
+  ).replaceChildren();
+
+  ccAttivitaRichiesta++;
+  ccPromemoriaRichiesta++;
+  ccAttivitaCompletareRichiesta++;
+
+  window.SambatiConferme?.rimuoviTutte?.();
+
+}
+
+// ACCESSO AMMINISTRATIVO
+
+loginForm.addEventListener('submit', async event => {
+
+  event.preventDefault();
+
+  if (
+    uscitaAdminAvviata ||
+    pulsanteAccesso.disabled
+  ) return;
+
+  hideMessage(loginMessage);
+  hideMessage(globalMessage);
+
+  const email =
+    document.getElementById('email').value.trim();
+
+  const password =
+    document.getElementById('password').value;
+
+  pulsanteAccesso.disabled = true;
+
+  pulsanteAccesso.textContent = 'ACCESSO IN CORSO...';
+
+  try {
+
+    const { error } =
+      await supabase.auth.signInWithPassword({
         email,
         password
       });
 
-      if (error) throw error;
+    if (error) throw error;
 
-      const authorized = await checkAdmin();
-
-     if (authorized) {
-  await loadRequests();
-  await loadClients();
-  await loadMandanti();
-  await loadDocumentCount();
-       await loadRecentActivity();
-       await loadInfrastructure();
-       await loadPromemoriaCount();
-       await loadAttivitaCompletareCount();
-       await loadAttivitaGeneraliCount();
-}
-    } catch (error) {
-      console.error(error);
-      showMessage(loginMessage, 'Accesso non riuscito. Verifica email e password oppure i permessi amministrativi.');
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = 'ACCEDI';
-    }
-  });
-
-  logoutButton.addEventListener('click', async () => {
-    await supabase.auth.signOut({ scope: 'local' });
-    showLogin();
-  });
-
-  document.getElementById('refreshButton').addEventListener('click', async () => {
-    try {
-      await loadRequests();
-    } catch (error) {
-      console.error(error);
-      showMessage(requestMessage, 'Errore durante il caricamento delle richieste.');
-    }
-  });
-
-  try {
     const authorized = await checkAdmin();
 
-if (authorized) {
-  await loadRequests();
-  await loadClients();
-  await loadMandanti();
-  await loadDocumentCount();
-  await loadRecentActivity();
-  await loadInfrastructure();
-  await loadPromemoriaCount();
-  await loadAttivitaCompletareCount();
-  await loadAttivitaGeneraliCount();
-}
+    if (authorized) {
+
+      await caricaDatiAmministrazione();
+
+    }
+
   } catch (error) {
+
+    if (uscitaAdminAvviata) return;
+
     console.error(error);
+
     showLogin();
-    showMessage(loginMessage, 'Errore di collegamento. Verifica la configurazione Supabase.');
+
+    showMessage(
+      loginMessage,
+      'Accesso non riuscito. Verifica email, password e permessi amministrativi.'
+    );
+
+  } finally {
+
+    document.getElementById('password').value = '';
+
+    pulsanteAccesso.disabled = false;
+
+    pulsanteAccesso.textContent = 'ACCEDI';
+
   }
+
+});
+
+// DISCONNESSIONE AMMINISTRATIVA
+
+logoutButton.addEventListener('click', async () => {
+
+  if (logoutInCorso) return;
+
+  logoutInCorso = true;
+
+  logoutButton.disabled = true;
+
+  logoutButton.textContent = 'USCITA IN CORSO...';
+
+  bloccaAreaAdmin();
+
+  showMessage(
+    globalMessage,
+    'Disconnessione in corso...'
+  );
+
+  try {
+
+    const { error } =
+      await supabase.auth.signOut({
+        scope: 'local'
+      });
+
+    if (error) throw error;
+
+    window.location.reload();
+
+  } catch (error) {
+
+    console.error(
+      'Errore disconnessione:',
+      error
+    );
+
+    showMessage(
+      globalMessage,
+      'Disconnessione non confermata. L’area amministrativa è bloccata. Premi RIPROVA USCITA.'
+    );
+
+    logoutButton.disabled = false;
+
+    logoutButton.textContent = 'RIPROVA USCITA';
+
+    logoutInCorso = false;
+
+  }
+
+});
+
+// MONITORAGGIO EVENTI AUTENTICAZIONE
+
+supabase.auth.onAuthStateChange((evento, sessione) => {
+
+  const utenteCorrente =
+    sessione?.user?.id ?? null;
+
+  const cambioUtente =
+
+    utenteSessioneAdmin !== null &&
+
+    utenteCorrente !== null &&
+
+    utenteSessioneAdmin !== utenteCorrente;
+
+  if (evento === 'SIGNED_OUT' || cambioUtente) {
+
+    versioneSessioneAdmin++;
+
+    utenteSessioneAdmin = null;
+
+    if (
+      !logoutInCorso &&
+      (
+        uscitaAdminAvviata ||
+        !dashboardSection.classList.contains('hidden')
+      )
+    ) {
+
+      bloccaAreaAdmin();
+
+      setTimeout(() => {
+
+        window.location.reload();
+
+      }, 0);
+
+    }
+
+  }
+
+});
+
+// PROTEZIONE RIPRISTINO PAGINA DAL BROWSER
+
+window.addEventListener('pageshow', event => {
+
+  if (event.persisted) {
+
+    bloccaAreaAdmin();
+
+    window.location.reload();
+
+  }
+
+});
+
+// AGGIORNAMENTO RICHIESTE
+
+document.getElementById('refreshButton')
+  .addEventListener('click', async () => {
+
+    if (
+      uscitaAdminAvviata ||
+      dashboardSection.classList.contains('hidden')
+    ) return;
+
+    try {
+
+      await loadRequests();
+
+    } catch (error) {
+
+      if (uscitaAdminAvviata) return;
+
+      console.error(error);
+
+      showMessage(
+        requestMessage,
+        'Errore durante il caricamento delle richieste.'
+      );
+
+    }
+
+  });
+
+// INIZIALIZZAZIONE SESSIONE
+
+pulsanteAccesso.disabled = true;
+
+try {
+
+  const authorized = await checkAdmin();
+
+  if (authorized) {
+
+    await caricaDatiAmministrazione();
+
+  }
+
+} catch (error) {
+
+  if (!uscitaAdminAvviata) {
+
+    console.error(error);
+
+    showLogin();
+
+    showMessage(
+      loginMessage,
+      'Errore di collegamento. Verifica la configurazione Supabase.'
+    );
+
+  }
+
+} finally {
+
+  pulsanteAccesso.disabled = false;
+
+}
+
+// FINE GESTIONE CENTRALIZZATA SESSIONE
 
   // =========================================
 // ICONE GENERATORE CAPITOLATI
