@@ -2299,7 +2299,11 @@ textarea::placeholder {
 
 /* FINE STILE CENTRO DI COMANDO IA */
 </style>
-
+<link
+  rel="stylesheet"
+  href="assets/archivio-documentale.css"
+>
+  
 </head>
 
 <body>
@@ -2345,7 +2349,7 @@ textarea::placeholder {
       <a href="#pagina-control-center">Control Center</a>
       <a href="#gestione-clienti">Gestione clienti</a>
       <a href="#aziende-mandanti">Aziende mandanti</a>
-      <a href="#moduli-in-sviluppo">Archivio documentale</a>
+      <a href="#archivio-documentale">Archivio documentale</a>
       <a href="#moduli-in-sviluppo">Ricerca prodotti</a>
            <a href="#moduli-in-sviluppo">Centro preventivi</a>
       <a href="#moduli-in-sviluppo">Chat e assistenza</a>
@@ -4061,6 +4065,26 @@ textarea::placeholder {
   <div id="mandanteDetailView" class="hidden"></div>
 
 </section>
+    
+<!-- ARCHIVIO DOCUMENTALE CENTRALIZZATO -->
+
+<section
+  id="archivio-documentale"
+  class="panel workspace-page"
+>
+
+  <h2>Archivio documentale</h2>
+
+  <p class="subtitle">
+    Gestione centralizzata della documentazione
+    delle aziende mandanti.
+  </p>
+
+  <div id="archivioDocumentaleRoot"></div>
+
+</section>
+
+<!-- FINE ARCHIVIO DOCUMENTALE CENTRALIZZATO -->
     </div>
 </div>
   </section>
@@ -4077,7 +4101,44 @@ textarea::placeholder {
 </footer>
 
 <script type="module">
-  import { supabaseAdmin as supabase } from './assets/supabase-admin.js';
+    import { supabaseAdmin as supabase }
+    from './assets/supabase-admin.js';
+
+  import { montaArchivioDocumentale }
+    from './assets/archivio-documentale.js';
+
+
+  // APERTURA ARCHIVIO DOCUMENTALE CENTRALIZZATO
+
+  function apriArchivioCentrale() {
+
+    const root = document.getElementById(
+      'archivioDocumentaleRoot'
+    );
+
+    montaArchivioDocumentale({
+
+      root: root,
+
+      supabase: supabase,
+
+      valida: () =>
+        !dashboardSection.classList.contains('hidden') &&
+        document.getElementById(
+          'archivio-documentale'
+        ).classList.contains('active'),
+
+      autorizzaUscita: autorizzaUscitaMandante,
+
+      registraEditor: registraEditorMandante,
+
+      chiudiEditor: chiudiEditorMandante,
+
+      aggiornaContatore: loadDocumentCount
+
+    });
+
+  }
 
   const loginSection = document.getElementById('loginSection');
   const dashboardSection = document.getElementById('dashboardSection');
@@ -4098,14 +4159,21 @@ textarea::placeholder {
     element.classList.add('hidden');
   }
 
-    function showLogin() {
+     function showLogin() {
+
     loginSection.classList.remove('hidden');
+
     dashboardSection.classList.add('hidden');
+
     logoutButton.classList.add('hidden');
 
-        ccInvalidateInfrastructure();
+    ccInvalidateInfrastructure();
 
     ripristinaSchermataMandanti();
+
+    document.getElementById(
+      'archivioDocumentaleRoot'
+    ).replaceChildren();
 
     hideMessage(
       document.getElementById('mandantiMessage')
@@ -4114,12 +4182,27 @@ textarea::placeholder {
     document.getElementById(
       'creaNuovaMandanteButton'
     ).disabled = true;
+
   }
 
   function showDashboard() {
+
     loginSection.classList.add('hidden');
+
     dashboardSection.classList.remove('hidden');
+
     logoutButton.classList.remove('hidden');
+
+    if (
+      document.getElementById(
+        'archivio-documentale'
+      ).classList.contains('active')
+    ) {
+
+      apriArchivioCentrale();
+
+    }
+
   }
 
   async function checkAdmin() {
@@ -6357,9 +6440,7 @@ async function loadMandanteDetail(aziendaId) {
       supabase.from('mandanti_prodotti')
         .select('*').eq('azienda_id', aziendaId),
 
-      supabase.from('mandanti_documenti')
-        .select('*').eq('azienda_id', aziendaId),
-
+      
       supabase.from('mandanti_condizioni')
         .select('*').eq('azienda_id', aziendaId),
 
@@ -6375,7 +6456,7 @@ async function loadMandanteDetail(aziendaId) {
       settori,
       referenti,
       prodotti,
-      documenti,
+      
       condizioni,
       note
         ] = risultati.map(r => r.data || []);
@@ -10013,14 +10094,43 @@ function mostraSettoriProdotti() {
   ], 'Territorio');
   break;
 
-        case 'documentazione':
+               case 'documentazione': {
+
           titoloSezione('Archivio documentale');
-          mostraElenco(documenti, [
-            'titolo', 'categoria', 'nome_file',
-            'formato', 'numero_versione',
-            'data_validita_dal', 'data_validita_al', 'note'
-          ]);
+
+          const areaDocumenti =
+            document.createElement('div');
+
+          contenuto.appendChild(areaDocumenti);
+
+          montaArchivioDocumentale({
+
+            root: areaDocumenti,
+
+            supabase: supabase,
+
+            azienda: azienda,
+
+            valida: () =>
+              richiesta === richiestaSchedaMandante &&
+              !dashboardSection.classList.contains('hidden') &&
+              document.getElementById(
+                'aziende-mandanti'
+              ).classList.contains('active'),
+
+            autorizzaUscita: autorizzaUscitaMandante,
+
+            registraEditor: registraEditorMandante,
+
+            chiudiEditor: chiudiEditorMandante,
+
+            aggiornaContatore: loadDocumentCount
+
+          });
+
           break;
+
+        }
 
         case 'condizioni':
   titoloSezione('Condizioni riservate all’agenzia');
@@ -13390,19 +13500,23 @@ function openWorkspace(targetId) {
 
   }
 
-  // VERIFICA USCITA DA AZIENDE MANDANTI
+    // PROTEZIONE USCITA MANDANTI E ARCHIVIO
 
   const uscitaMandanti =
     paginaAttiva?.id === 'aziende-mandanti' &&
     targetId !== 'aziende-mandanti';
 
-  if (uscitaMandanti) {
+  const uscitaArchivio =
+    paginaAttiva?.id === 'archivio-documentale' &&
+    targetId !== 'archivio-documentale';
+
+  if (uscitaMandanti || uscitaArchivio) {
 
     if (!autorizzaUscitaMandante()) return;
 
   }
 
-  // RIPRISTINO SCHERMATA PRINCIPALE GESTIONE CLIENTI
+  // RIPRISTINO GESTIONE CLIENTI
 
   if (targetId === 'gestione-clienti') {
 
@@ -13410,7 +13524,7 @@ function openWorkspace(targetId) {
 
   }
 
-  // RIPRISTINO AZIENDE MANDANTI DOPO LE VERIFICHE
+  // RIPRISTINO MANDANTI
 
   if (uscitaMandanti) {
 
@@ -13418,7 +13532,19 @@ function openWorkspace(targetId) {
 
   }
 
-  // RIMOZIONE CONFERME AL CAMBIO DI SEZIONE
+  // RIPRISTINO ARCHIVIO DOCUMENTALE
+
+  if (uscitaArchivio) {
+
+    editorMandanteAttivo = null;
+
+    document.getElementById(
+      'archivioDocumentaleRoot'
+    ).replaceChildren();
+
+  }
+
+  // RIMOZIONE CONFERME
 
   if (paginaAttiva && paginaAttiva.id !== targetId) {
 
@@ -13427,34 +13553,61 @@ function openWorkspace(targetId) {
   }
 
   workspacePages.forEach(page => {
-    page.classList.toggle('active', page.id === targetId);
+
+    page.classList.toggle(
+      'active',
+      page.id === targetId
+    );
+
   });
 
   menuLinks.forEach(link => {
+
     link.classList.toggle(
       'active',
       link.getAttribute('href') === '#' + targetId
     );
+
   });
-  
-      // AGGIORNAMENTO DATI CONTROL CENTER
+
+  // AGGIORNAMENTO CONTROL CENTER
+
   if (targetId === 'pagina-control-center') {
+
     loadInfrastructure(false);
     loadPromemoriaCount();
     loadAttivitaCompletareCount();
     loadAttivitaGeneraliCount();
-  }
-  // AGGIORNAMENTO CONTATORI GENERATORE CAPITOLATI
 
-if (targetId === 'generatore-capitolati') {
+  }
+
+  // CONTATORI GENERATORE CAPITOLATI
+
+  if (targetId === 'generatore-capitolati') {
 
     aggiornaContatoriCapitolati();
 
-}
-  // Riporta la pagina all'inizio
+  }
+
+  // APERTURA ARCHIVIO DOCUMENTALE
+
+  if (
+    targetId === 'archivio-documentale' &&
+    paginaAttiva?.id !== targetId
+  ) {
+
+    apriArchivioCentrale();
+
+  }
+
   window.scrollTo({
+
     top: 0,
-    behavior: 'smooth'
+
+    behavior: window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches ? 'auto' : 'smooth'
+
   });
 }
 menuLinks.forEach(link => {
