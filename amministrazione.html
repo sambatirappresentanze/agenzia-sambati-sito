@@ -2522,6 +2522,49 @@ textarea::placeholder {
 }
 
 /* FINE STILE MONITORAGGIO CONSUMI IA */
+  /* INIZIO STILE PULSANTE RITORNO CENTRO IA */
+
+.centro-ia-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #F07824;
+  color: #000000;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.centro-ia-back-button:hover,
+.centro-ia-back-button:focus-visible {
+  transform: translateY(-4px);
+  border-color: #000000;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .centro-ia-back-button {
+    transition: none;
+  }
+
+  .centro-ia-back-button:hover,
+  .centro-ia-back-button:focus-visible {
+    transform: none;
+  }
+}
+
+/* FINE STILE PULSANTE RITORNO CENTRO IA */
 </style>
 <link
   rel="stylesheet"
@@ -3692,7 +3735,15 @@ textarea::placeholder {
     <h2>MONITORAGGIO CONSUMI IA</h2>
     <p>Controllo economico e ottimizzazione delle risorse</p>
   </div>
-
+<button
+  type="button"
+  class="centro-ia-back-button"
+  id="backToCentroIaButton"
+>
+  <span aria-hidden="true">←</span>
+  Torna al Centro di Comando IA
+</button>
+  
   <!-- 1. RIEPILOGO ECONOMICO MENSILE -->
 
   <div class="ia-monitor-section">
@@ -14239,7 +14290,14 @@ document.getElementById('openIaMonitorButton')
     openWorkspace('pagina-monitoraggio-ia');
 
   });
+  
+document.getElementById('backToCentroIaButton')
+  ?.addEventListener('click', () => {
 
+    openWorkspace('pagina-centro-ia');
+
+  });
+  
 // FINE NAVIGAZIONE MONITORAGGIO CONSUMI IA
   
   // COLLEGAMENTO FUNZIONI ARCHIVIO AI PULSANTI HTML
