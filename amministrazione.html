@@ -5506,8 +5506,8 @@ function ccUpdateResource(
 let ccInfrastructureLoading = false;
 let ccInfrastructureLastSuccess = null;
 let ccInfrastructureGeneration = 0;
-let ccBillingLastAttempt = null;
-
+let ccBillingNextAllowedAt = null;
+  
 const ccInfrastructureCacheTTL = 5 * 60 * 1000;
 // AGGIORNAMENTO CONTATORI OTTIMIZZAZIONE DOCUMENTALE
 
@@ -5574,7 +5574,7 @@ function ccInvalidateInfrastructure() {
   ccInfrastructureLastSuccess = null;
   ccInfrastructureLoading = false;
   ccAggiornaOttimizzazioneDocumentale(null);
-  ccBillingLastAttempt = null;
+  ccBillingNextAllowedAt = null;
 
   [
     'Database',
@@ -5688,13 +5688,32 @@ async function loadInfrastructure(forza = true) {
 
   try {
 
-       // SINCRONIZZAZIONE BILLING SU RICHIESTA
+           // SINCRONIZZAZIONE BILLING SU RICHIESTA
 
     let esitoBilling = '';
 
     const sincronizzaBilling =
       forza?.type === 'click' &&
       forza.currentTarget === pulsante;
+
+    const formattaAttesaBilling = ms => {
+
+      const secondi =
+        Math.max(1, Math.ceil(ms / 1000));
+
+      const minuti = Math.floor(secondi / 60);
+      const residuo = secondi % 60;
+
+      return minuti > 0
+        ? minuti + ' min ' + residuo + ' s'
+        : residuo + ' s';
+
+    };
+
+    const messaggioAttesaBilling = ms =>
+      'Billing: richiesta già effettuata. ' +
+      'Riprova tra ' +
+      formattaAttesaBilling(ms) + '.';
 
     const leggiSupabase = async () => {
 
@@ -5703,18 +5722,18 @@ async function loadInfrastructure(forza = true) {
         const ora = performance.now();
 
         if (
-          ccBillingLastAttempt !== null &&
-          ora - ccBillingLastAttempt <
-            15 * 60 * 1000
+          ccBillingNextAllowedAt !== null &&
+          ora < ccBillingNextAllowedAt
         ) {
 
-          esitoBilling =
-            'Billing: richiesta già effettuata ' +
-            'negli ultimi 15 minuti.';
+          esitoBilling = messaggioAttesaBilling(
+            ccBillingNextAllowedAt - ora
+          );
 
         } else {
 
-          ccBillingLastAttempt = ora;
+          ccBillingNextAllowedAt =
+            ora + 15 * 60 * 1000;
 
           try {
 
@@ -5728,47 +5747,121 @@ async function loadInfrastructure(forza = true) {
                 }
               );
 
+            if (
+              generazione !== ccInfrastructureGeneration ||
+              dashboardSection.classList.contains('hidden')
+            ) {
+
+              return { data: null, error: null };
+
+            }
+
             const esito =
               data?.aggiornamento_registro;
 
-            if (
+            const limitazione =
+              data?.limitazione_temporale;
+
+            const rispostaCollaudo =
               !error &&
-              data?.success === true &&
-              data?.ambiente === 'COLLAUDO' &&
-              esito?.richiesto === true &&
-              esito?.success === true
-            ) {
+              data?.ambiente === 'COLLAUDO';
+
+            const bloccoServer =
+              rispostaCollaudo &&
+              data?.success === false &&
+              data?.motivo ===
+                'intervallo_non_trascorso' &&
+              limitazione?.autorizzato === false &&
+              limitazione?.motivo ===
+                'intervallo_non_trascorso' &&
+              Number.isSafeInteger(
+                limitazione?.riprova_tra_secondi
+              ) &&
+              limitazione.riprova_tra_secondi > 0 &&
+              data?.scritture_protezione_temporale === false &&
+              data?.scritture_registro_billing === false;
+
+            if (bloccoServer) {
+
+              const attesa =
+                limitazione.riprova_tra_secondi * 1000;
+
+              ccBillingNextAllowedAt =
+                performance.now() + attesa;
+
+              esitoBilling =
+                messaggioAttesaBilling(attesa);
+
+            } else {
+
+              const autorizzazioneServer =
+                rispostaCollaudo &&
+                limitazione?.autorizzato === true &&
+                limitazione?.motivo ===
+                  'tentativo_autorizzato' &&
+                data?.scritture_protezione_temporale === true;
+
+              if (autorizzazioneServer) {
+
+                const prossimo = Date.parse(
+                  limitazione.prossimo_tentativo_il
+                );
+
+                const rilevato = Date.parse(
+                  data.rilevato_il
+                );
+
+                if (
+                  Number.isFinite(prossimo) &&
+                  Number.isFinite(rilevato)
+                ) {
+
+                  ccBillingNextAllowedAt =
+                    performance.now() +
+                    Math.max(0, prossimo - rilevato);
+
+                }
+
+              }
 
               if (
-                esito.aggiornato === true &&
-                data.scritture_database === true
+                autorizzazioneServer &&
+                data?.success === true &&
+                esito?.richiesto === true &&
+                esito?.success === true
               ) {
 
-                esitoBilling =
-                  'Billing: consumi ufficiali aggiornati.';
+                if (
+                  esito.aggiornato === true &&
+                  data.scritture_registro_billing === true
+                ) {
 
-              } else if (
-                esito.aggiornato === false &&
-                esito.motivo ===
-                  'rilevazione_gia_registrata' &&
-                data.scritture_database === false
-              ) {
+                  esitoBilling =
+                    'Billing: consumi ufficiali aggiornati.';
 
-                esitoBilling =
-                  'Billing: ultima rilevazione ' +
-                  'già registrata.';
+                } else if (
+                  esito.aggiornato === false &&
+                  esito.motivo ===
+                    'rilevazione_gia_registrata' &&
+                  data.scritture_registro_billing === false
+                ) {
+
+                  esitoBilling =
+                    'Billing: ultima rilevazione già registrata.';
+
+                } else {
+
+                  esitoBilling =
+                    'Billing: esito non verificabile.';
+
+                }
 
               } else {
 
                 esitoBilling =
-                  'Billing: esito non verificabile.';
+                  'Billing: sincronizzazione non riuscita.';
 
               }
-
-            } else {
-
-              esitoBilling =
-                'Billing: sincronizzazione non riuscita.';
 
             }
 
