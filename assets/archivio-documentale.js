@@ -1,5 +1,5 @@
 // Agenzia Sambati — Archivio documentale condiviso (COLLAUDO)
-// Gestione URL, versioni e verifica manuale. Nessun caricamento o richiesta automatica a servizi esterni.
+// Gestione URL, versioni, verifica manuale e visibilità. Nessun caricamento o richiesta automatica a servizi esterni.
 const CATEGORIE = {
   cataloghi: 'Cataloghi', listini: 'Listini', schede_tecniche: 'Schede tecniche',
   manuali_installazione: 'Manuali di installazione', certificazioni: 'Certificazioni',
@@ -10,11 +10,20 @@ const STATI_VERIFICA = {
   verificato: 'Verificato',
   non_disponibile: 'Non disponibile'
 };
+const VISIBILITA_DOCUMENTO = {
+  solo_agenzia: 'Solo agenzia',
+  clienti_autorizzati: 'Clienti autorizzati',
+  pubblico: 'Pubblico'
+};
 const PAGINA = 50;
 const CAMPI = 'id,azienda_id,titolo,categoria,origine,url_ufficiale,nome_file,numero_versione,revisione,note,data_validita_dal,data_validita_al,visibilita,indicizzabile_ia,stato_verifica,verificato_il,caricato_il';
 const ERRORI = {
   accesso_non_autorizzato: 'Accesso non autorizzato.',
   azienda_non_disponibile: 'Azienda non disponibile.',
+  azienda_non_attiva: 'La mandante non è attiva. È consentito soltanto ripristinare la visibilità Solo agenzia.',
+  documento_non_verificato: 'Prima di condividere il documento è necessario verificarne il collegamento.',
+  documento_non_in_validita: 'Il documento non rientra nel periodo di validità.',
+  richiesta_non_valida: 'Richiesta non valida. Controlla la visibilità selezionata.',
   documento_non_disponibile: 'Documento non disponibile per questa operazione.',
   documento_gia_modificato: 'Il documento è stato aggiornato. Torna all’elenco e riaprilo.',
   documento_gia_presente: 'Questo URL è già registrato per la stessa azienda.',
@@ -154,7 +163,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         box.append(el('h3',d.titolo));
         riga(box,'Azienda',nomeAzienda(d.azienda_id)); riga(box,'Categoria',CATEGORIE[d.categoria] || d.categoria);
         riga(box,'Conservazione',({url:'Collegamento URL',r2:'Cloudflare R2',supabase:'Supabase Storage'})[d.origine] || d.origine);
-        riga(box,'Versione',d.numero_versione); riga(box,'Visibilità',d.visibilita);
+        riga(box,'Versione',d.numero_versione); riga(box,'Visibilità',VISIBILITA_DOCUMENTO[d.visibilita] || 'Non disponibile');
         mostraStatoVerifica(box,d);
         riga(box,'Validità dal',d.data_validita_dal); riga(box,'Validità al',d.data_validita_al);
         if (d.note) riga(box,'Note',d.note);
@@ -167,6 +176,12 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
             bottone('Nuova versione',() => editor('nuova_versione',d)),
             bottone('Verifica collegamento',() => editorVerifica(d))
           );
+        }
+        if (d.origine === 'url' && Object.hasOwn(VISIBILITA_DOCUMENTO,d.visibilita)) {
+          bar.append(bottone('Gestisci visibilità',() => editorVisibilita(d)));
+          if (d.visibilita !== 'solo_agenzia') {
+            box.append(el('p','Per modificare o verificare nuovamente questo collegamento, ripristina prima la visibilità Solo agenzia.'));
+          }
         }
         bar.append(bottone('Storico versioni',() => storico(d,0)));
       }
@@ -381,6 +396,237 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
           salva.textContent = 'Salva verifica';
         }
 
+      }
+    });
+  }
+
+  // CONTROLLI PRELIMINARI: L'AUTORIZZAZIONE EFFETTIVA RESTA DI COMPETENZA DI SUPABASE
+  function motivoCondivisioneNonDisponibile(d) {
+    if (!aziende.some(a => a.id === d.azienda_id && a.stato === 'attiva')) {
+      return ERRORI.azienda_non_attiva;
+    }
+    const adesso = new Date();
+    const verificato = d.verificato_il ? Date.parse(d.verificato_il) : NaN;
+    if (d.stato_verifica !== 'verificato' || !Number.isFinite(verificato) || verificato > adesso.getTime()) {
+      return ERRORI.documento_non_verificato;
+    }
+    const parti = new Intl.DateTimeFormat('it-IT', {
+      timeZone:'Europe/Rome', year:'numeric', month:'2-digit', day:'2-digit'
+    }).formatToParts(adesso);
+    const parte = tipo => parti.find(p => p.type === tipo)?.value;
+    const oggi = parte('year') + '-' + parte('month') + '-' + parte('day');
+    if ((d.data_validita_dal && d.data_validita_dal > oggi) ||
+        (d.data_validita_al && d.data_validita_al < oggi)) {
+      return ERRORI.documento_non_in_validita;
+    }
+    const url = d.url_ufficiale;
+    const urlNonValido = 'Il collegamento registrato non è valido per la condivisione.';
+    if (typeof url !== 'string' || url.length > 4096 ||
+        /[\\\s\u0000-\u001f\u007f-\u009f]/.test(url) ||
+        !/^https:\/\/([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}([/?#].*)?$/.test(url)) {
+      return urlNonValido;
+    }
+    try {
+      const u = new URL(url);
+      if (u.protocol !== 'https:' || u.username || u.password || u.port) return urlNonValido;
+    } catch { return urlNonValido; }
+    return '';
+  }
+
+  // GESTIONE DELLA VISIBILITÀ DI UN COLLEGAMENTO URL
+  function editorVisibilita(d) {
+    if (!attiva() || !autorizzaUscita()) return;
+    if (
+      d?.origine !== 'url' ||
+      !Object.hasOwn(VISIBILITA_DOCUMENTO,d.visibilita) ||
+      !Number.isSafeInteger(d.revisione) ||
+      d.revisione < 1
+    ) return;
+
+    ++sequenza;
+    area.replaceChildren();
+    const form = el('form','','archivio-doc-box');
+    area.append(form);
+
+    form.append(el('h3','Gestisci visibilità'));
+    riga(form,'Documento',d.titolo);
+    riga(form,'Azienda mandante',nomeAzienda(d.azienda_id));
+    riga(form,'Versione',d.numero_versione);
+    riga(form,'Visibilità attuale',VISIBILITA_DOCUMENTO[d.visibilita]);
+    mostraStatoVerifica(form,d);
+    riga(form,'Validità dal',d.data_validita_dal);
+    riga(form,'Validità al',d.data_validita_al);
+    riga(form,'Indicizzazione IA',d.indicizzabile_ia === true ? 'Attiva (invariata)' : 'Disabilitata (invariata)');
+
+    const motivo = motivoCondivisioneNonDisponibile(d);
+    const visibilita = campo(form,'Nuova visibilità *','visibilitaDocumento','select');
+    for (const [valore,etichetta] of Object.entries(VISIBILITA_DOCUMENTO)) {
+      const o = el('option',etichetta);
+      o.value = valore;
+      o.disabled = !!motivo && valore !== 'solo_agenzia' && valore !== d.visibilita;
+      visibilita.append(o);
+    }
+    visibilita.value = d.visibilita;
+    visibilita.required = true;
+
+    const descrizione = el('p');
+    descrizione.setAttribute('role','status');
+    form.append(descrizione);
+    const descrizioni = {
+      solo_agenzia: 'Consultabile esclusivamente dall’amministrazione dell’agenzia.',
+      clienti_autorizzati: 'Consultabile dai clienti registrati e approvati, con account abilitato.',
+      pubblico: 'Consultabile da chiunque, anche senza autenticazione.'
+    };
+    if (motivo) {
+      const avviso = el('p',motivo,'mandante-create-error');
+      avviso.setAttribute('role','status');
+      form.append(avviso);
+    }
+    form.append(el('p','La consultazione è consentita soltanto per documenti verificati, in corso di validità e di mandanti attive. La revoca nell’ecosistema non limita l’accesso diretto a un URL esterno già conosciuto.'));
+
+    const bar = el('div','','mandante-create-actions');
+    form.append(bar);
+    const salva = el('button','Salva visibilità','mandante-create-button');
+    salva.type = 'submit';
+    const annulla = bottone('Annulla',() => {
+      if (autorizzaUscita()) {
+        chiudiEditor(form);
+        void elenco();
+      }
+    });
+    bar.append(salva,annulla);
+    const msg = el('p','','mandante-create-error');
+    msg.setAttribute('role','alert');
+    form.append(msg);
+
+    let inCorso = false;
+    let incerto = false;
+    function aggiornaScelta() {
+      descrizione.textContent = Object.hasOwn(descrizioni,visibilita.value)
+        ? descrizioni[visibilita.value] : '';
+      salva.disabled = inCorso || incerto || !Object.hasOwn(VISIBILITA_DOCUMENTO,visibilita.value)
+        || visibilita.value === d.visibilita
+        || (visibilita.value !== 'solo_agenzia' && !!motivoCondivisioneNonDisponibile(d));
+    }
+    visibilita.addEventListener('change',() => {
+      if (!incerto) msg.textContent = '';
+      aggiornaScelta();
+    });
+    aggiornaScelta();
+    registraEditor(form,[visibilita],() => inCorso);
+
+    const valido = () => attiva() && form.isConnected;
+    form.addEventListener('submit',async e => {
+      e.preventDefault();
+      if (!valido() || inCorso || incerto) return;
+      msg.textContent = '';
+      const scelta = visibilita.value;
+
+      if (!Object.hasOwn(VISIBILITA_DOCUMENTO,scelta)) {
+        msg.textContent = 'Seleziona una visibilità valida.';
+        return;
+      }
+      if (scelta === d.visibilita) return;
+      if (scelta !== 'solo_agenzia') {
+        const impedimento = motivoCondivisioneNonDisponibile(d);
+        if (impedimento) {
+          msg.textContent = impedimento;
+          aggiornaScelta();
+          return;
+        }
+      }
+
+      const conferma = scelta === 'solo_agenzia'
+        ? 'Confermi il ripristino della visibilità Solo agenzia? Le future consultazioni dei visitatori e dei clienti nell’ecosistema saranno bloccate.'
+        : 'Confermi la visibilità "' + VISIBILITA_DOCUMENTO[scelta] + '"? Confermi inoltre di essere autorizzato dalla fonte o dal titolare a condividere il collegamento con questo pubblico?';
+      if (!confirm(conferma)) return;
+
+      inCorso = true;
+      visibilita.disabled = true;
+      annulla.disabled = true;
+      salva.disabled = true;
+      salva.textContent = 'Salvataggio…';
+
+      try {
+        const {data,error} = await supabase.rpc(
+          'imposta_visibilita_documento_url_mandante',
+          {
+            p_azienda_id: d.azienda_id,
+            p_documento_id: d.id,
+            p_revisione_attesa: d.revisione,
+            p_visibilita: scelta
+          }
+        );
+
+        if (!valido()) return;
+        if (error || !data) throw new Error('Esito non verificabile');
+
+        if (data.success === false) {
+          msg.textContent = data.motivo === 'url_non_valido'
+            ? 'Il collegamento registrato non è valido per la condivisione.'
+            : ERRORI[data.motivo] || 'Modifica della visibilità non consentita.';
+          if (data.motivo === 'documento_gia_modificato' ||
+              data.motivo === 'documento_non_disponibile' ||
+              data.motivo === 'azienda_non_attiva' ||
+              data.motivo === 'azienda_non_disponibile' ||
+              data.motivo === 'documento_non_verificato' ||
+              data.motivo === 'documento_non_in_validita') {
+            incerto = true;
+            if (data.motivo === 'azienda_non_attiva' || data.motivo === 'azienda_non_disponibile') {
+              msg.textContent += ' Ricarica la pagina per aggiornare lo stato della mandante.';
+            } else if (data.motivo !== 'documento_gia_modificato') {
+              msg.textContent += ' Torna all’elenco per aggiornare i dati.';
+            }
+          }
+          return;
+        }
+
+        const aggiornato = data.documento;
+        const stessaVerifica = aggiornato?.verificato_il === d.verificato_il ||
+          (typeof aggiornato?.verificato_il === 'string' &&
+           typeof d.verificato_il === 'string' &&
+           Number.isFinite(Date.parse(d.verificato_il)) &&
+           Date.parse(aggiornato.verificato_il) === Date.parse(d.verificato_il));
+
+        if (
+          data.success !== true ||
+          data.modificato !== true ||
+          data.richieste_esterne !== 0 ||
+          aggiornato?.id !== d.id ||
+          aggiornato?.azienda_id !== d.azienda_id ||
+          aggiornato?.origine !== 'url' ||
+          aggiornato?.versione_corrente !== true ||
+          aggiornato?.revisione !== d.revisione + 1 ||
+          aggiornato?.numero_versione !== d.numero_versione ||
+          aggiornato?.visibilita !== scelta ||
+          aggiornato?.indicizzabile_ia !== d.indicizzabile_ia ||
+          aggiornato?.url_ufficiale !== d.url_ufficiale ||
+          aggiornato?.titolo !== d.titolo ||
+          aggiornato?.categoria !== d.categoria ||
+          aggiornato?.note !== d.note ||
+          aggiornato?.data_validita_dal !== d.data_validita_dal ||
+          aggiornato?.data_validita_al !== d.data_validita_al ||
+          aggiornato?.stato_verifica !== d.stato_verifica ||
+          !stessaVerifica
+        ) throw new Error('Risposta incompleta o incoerente');
+
+        chiudiEditor(form);
+        scorri();
+        void elenco('Visibilità documentale aggiornata correttamente.');
+
+      } catch {
+        if (valido()) {
+          incerto = true;
+          msg.textContent = 'Esito non verificabile. Torna all’elenco per controllare prima di riprovare.';
+        }
+      } finally {
+        if (valido()) {
+          inCorso = false;
+          visibilita.disabled = incerto;
+          annulla.disabled = false;
+          salva.textContent = 'Salva visibilità';
+          aggiornaScelta();
+        }
       }
     });
   }
