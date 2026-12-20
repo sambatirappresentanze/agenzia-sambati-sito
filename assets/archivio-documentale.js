@@ -1,9 +1,14 @@
 // Agenzia Sambati — Archivio documentale condiviso (COLLAUDO)
-// Gestione URL e versioni. Nessun caricamento o richiesta a servizi esterni.
+// Gestione URL, versioni e verifica manuale. Nessun caricamento o richiesta automatica a servizi esterni.
 const CATEGORIE = {
   cataloghi: 'Cataloghi', listini: 'Listini', schede_tecniche: 'Schede tecniche',
   manuali_installazione: 'Manuali di installazione', certificazioni: 'Certificazioni',
   documentazione_commerciale: 'Documentazione commerciale'
+};
+const STATI_VERIFICA = {
+  da_verificare: 'Da verificare',
+  verificato: 'Verificato',
+  non_disponibile: 'Non disponibile'
 };
 const PAGINA = 50;
 const CAMPI = 'id,azienda_id,titolo,categoria,origine,url_ufficiale,nome_file,numero_versione,revisione,note,data_validita_dal,data_validita_al,visibilita,indicizzabile_ia,stato_verifica,verificato_il,caricato_il';
@@ -15,7 +20,8 @@ const ERRORI = {
   documento_gia_presente: 'Questo URL è già registrato per la stessa azienda.',
   necessaria_nuova_versione: 'Per cambiare URL, utilizza Nuova versione.',
   url_non_valido: 'Inserisci un URL HTTPS valido.',
-  dati_non_validi: 'Controlla titolo, categoria, note e date di validità.'
+  dati_non_validi: 'Controlla titolo, categoria, note e date di validità.',
+  isolamento_non_supportato: 'Operazione non disponibile. Torna all’elenco e riprova.'
 };
 function el(tag, testo = '', classe = '') {
   const nodo = document.createElement(tag);
@@ -44,6 +50,14 @@ function campo(form, etichetta, nome, tipo = 'text') {
 }
 function riga(root, etichetta, valore) {
   const p = el('p'); p.append(el('strong', etichetta + ': '), el('span', String(valore ?? 'Non inserito'))); root.append(p);
+}
+function mostraStatoVerifica(root, documento) {
+  riga(root, 'Verifica', STATI_VERIFICA[documento.stato_verifica] || 'Stato non disponibile');
+  const data = documento.verificato_il ? new Date(documento.verificato_il) : null;
+  if (data && Number.isFinite(data.getTime())) {
+    riga(root, documento.origine === 'url' ? 'Ultimo controllo manuale' : 'Verificato il',
+      data.toLocaleString('it-IT', {timeZone: 'Europe/Rome'}));
+  }
 }
 function mostraUrl(root, valore) {
   if (!valore) return;
@@ -141,14 +155,18 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         riga(box,'Azienda',nomeAzienda(d.azienda_id)); riga(box,'Categoria',CATEGORIE[d.categoria] || d.categoria);
         riga(box,'Conservazione',({url:'Collegamento URL',r2:'Cloudflare R2',supabase:'Supabase Storage'})[d.origine] || d.origine);
         riga(box,'Versione',d.numero_versione); riga(box,'Visibilità',d.visibilita);
-        riga(box,'Verifica',({da_verificare:'Da verificare',verificato:'Verificato',non_disponibile:'Non disponibile'})[d.stato_verifica] || d.stato_verifica);
+        mostraStatoVerifica(box,d);
         riga(box,'Validità dal',d.data_validita_dal); riga(box,'Validità al',d.data_validita_al);
         if (d.note) riga(box,'Note',d.note);
         if (d.origine === 'url') mostraUrl(box,d.url_ufficiale);
         else if (d.nome_file) riga(box,'File',d.nome_file);
         const bar = el('div','','mandante-create-actions'); box.append(bar);
         if (d.origine === 'url' && d.visibilita === 'solo_agenzia' && !d.indicizzabile_ia && aziende.some(a => a.id === d.azienda_id && a.stato === 'attiva')) {
-          bar.append(bottone('Modifica',() => editor('modifica',d)),bottone('Nuova versione',() => editor('nuova_versione',d)));
+          bar.append(
+            bottone('Modifica',() => editor('modifica',d)),
+            bottone('Nuova versione',() => editor('nuova_versione',d)),
+            bottone('Verifica collegamento',() => editorVerifica(d))
+          );
         }
         bar.append(bottone('Storico versioni',() => storico(d,0)));
       }
@@ -164,7 +182,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     area.replaceChildren(el('h3','Storico versioni — ' + d.titolo),bottone('Torna all’elenco',() => elenco()));
     const risultati = el('div'); area.append(risultati); risultati.append(el('p','Caricamento versioni…'));
     try {
-      const {data,error} = await supabase.from('mandanti_documenti_storico').select('id,numero_versione,titolo,categoria,origine,url_ufficiale,nome_file,note,data_validita_dal,data_validita_al,stato_verifica,caricato_il,registrato_il').eq('documento_id',d.id).order('numero_versione',{ascending:false}).range(indice*PAGINA,indice*PAGINA+PAGINA);
+      const {data,error} = await supabase.from('mandanti_documenti_storico').select('id,numero_versione,titolo,categoria,origine,url_ufficiale,nome_file,note,data_validita_dal,data_validita_al,stato_verifica,verificato_il,caricato_il,registrato_il').eq('documento_id',d.id).order('numero_versione',{ascending:false}).range(indice*PAGINA,indice*PAGINA+PAGINA);
       if (!validaRichiesta()) return;
       if (error) throw error;
       risultati.replaceChildren();
@@ -175,6 +193,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         const box = el('div','','archivio-doc-box'); risultati.append(box);
         box.append(el('h4','Versione ' + v.numero_versione + ' — ' + v.titolo));
         riga(box,'Categoria',CATEGORIE[v.categoria] || v.categoria); riga(box,'Origine',v.origine); riga(box,'Validità dal',v.data_validita_dal); riga(box,'Validità al',v.data_validita_al); riga(box,'Note',v.note);
+        mostraStatoVerifica(box,v);
         riga(box,'Registrata nello storico',new Date(v.registrato_il).toLocaleString('it-IT',{timeZone:'Europe/Rome'}));
         if (v.origine === 'url') mostraUrl(box,v.url_ufficiale); else if(v.nome_file) riga(box,'File',v.nome_file);
       }
@@ -182,6 +201,190 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       if(versioni.length>PAGINA) risultati.append(bottone('Successiva',()=>storico(d,indice+1)));
     } catch {if(validaRichiesta()){risultati.replaceChildren(); errore(risultati,'Impossibile caricare lo storico.');}}
   }
+  // REGISTRAZIONE DELLA VERIFICA MANUALE DI UN COLLEGAMENTO
+  function editorVerifica(d) {
+    if (!attiva() || !autorizzaUscita()) return;
+
+    if (
+      d?.origine !== 'url' ||
+      d.visibilita !== 'solo_agenzia' ||
+      d.indicizzabile_ia !== false ||
+      !aziende.some(a => a.id === d.azienda_id && a.stato === 'attiva') ||
+      !Number.isSafeInteger(d.revisione) ||
+      d.revisione < 1
+    ) return;
+
+    ++sequenza;
+    area.replaceChildren();
+
+    const form = el('form','','archivio-doc-box');
+    area.append(form);
+
+    form.append(el('h3','Verifica collegamento'));
+    riga(form,'Documento',d.titolo);
+    riga(form,'Azienda mandante',nomeAzienda(d.azienda_id));
+    riga(form,'Versione',d.numero_versione);
+    mostraStatoVerifica(form,d);
+    mostraUrl(form,d.url_ufficiale);
+
+    form.append(el('p',
+      'Apri il collegamento e controlla manualmente la fonte e il documento. ' +
+      'La verifica non garantisce che il contenuto remoto rimanga invariato.'));
+
+    const stato = campo(form,'Esito del controllo *','statoVerifica','select');
+    opzione(stato,'','Seleziona esito');
+    opzione(stato,'verificato','Verificato');
+    opzione(stato,'non_disponibile','Non disponibile');
+    opzione(stato,'da_verificare','Da verificare (ripristina lo stato)');
+    stato.required = true;
+
+    const bar = el('div','','mandante-create-actions');
+    form.append(bar);
+
+    const salva = el('button','Salva verifica','mandante-create-button');
+    salva.type = 'submit';
+
+    const annulla = bottone('Annulla',() => {
+      if (autorizzaUscita()) {
+        chiudiEditor(form);
+        void elenco();
+      }
+    });
+
+    bar.append(salva,annulla);
+
+    const msg = el('p','','mandante-create-error');
+    msg.setAttribute('role','alert');
+    form.append(msg);
+
+    let inCorso = false;
+    let incerto = false;
+
+    registraEditor(form,[stato],() => inCorso);
+
+    const valido = () => attiva() && form.isConnected;
+
+    form.addEventListener('submit',async e => {
+      e.preventDefault();
+
+      if (!valido() || inCorso || incerto) return;
+
+      msg.textContent = '';
+
+      const esito = stato.value;
+
+      if (!Object.hasOwn(STATI_VERIFICA,esito)) {
+        msg.textContent = 'Seleziona un esito valido.';
+        return;
+      }
+
+      if (
+        esito !== 'da_verificare' &&
+        !confirm('Confermi di aver controllato manualmente il collegamento e di registrare l’esito "' +
+          STATI_VERIFICA[esito] + '"?')
+      ) return;
+
+      inCorso = true;
+      stato.disabled = true;
+      annulla.disabled = true;
+      salva.disabled = true;
+      salva.textContent = 'Salvataggio…';
+
+      try {
+
+        const {data,error} = await supabase.rpc(
+          'registra_verifica_documento_url_mandante',
+          {
+            p_azienda_id: d.azienda_id,
+            p_documento_id: d.id,
+            p_revisione_attesa: d.revisione,
+            p_stato_verifica: esito
+          }
+        );
+
+        if (!valido()) return;
+
+        if (error || !data) {
+          throw new Error('Esito non verificabile');
+        }
+
+        if (data.success !== true) {
+          msg.textContent = data.motivo === 'dati_non_validi'
+            ? 'Controlla l’esito selezionato.'
+            : ERRORI[data.motivo] || 'Registrazione della verifica non consentita.';
+
+          if (data.motivo === 'documento_gia_modificato') {
+            incerto = true;
+          }
+
+          return;
+        }
+
+        const aggiornato = data.documento;
+        const modificato = data.modificato;
+
+        const revisioneCorretta =
+          modificato === true
+            ? aggiornato?.revisione === d.revisione + 1 &&
+              data.metodo_verifica === 'manuale' &&
+              data.richieste_esterne === 0
+            : modificato === false &&
+              esito === 'da_verificare' &&
+              d.stato_verifica === 'da_verificare' &&
+              aggiornato?.revisione === d.revisione;
+
+        const dataCorretta =
+          esito === 'da_verificare'
+            ? aggiornato?.verificato_il === null
+            : typeof aggiornato?.verificato_il === 'string' &&
+              Number.isFinite(Date.parse(aggiornato.verificato_il));
+
+        if (
+          aggiornato?.id !== d.id ||
+          aggiornato?.azienda_id !== d.azienda_id ||
+          aggiornato?.origine !== 'url' ||
+          aggiornato?.url_ufficiale !== d.url_ufficiale ||
+          aggiornato?.versione_corrente !== true ||
+          aggiornato?.numero_versione !== d.numero_versione ||
+          aggiornato?.visibilita !== 'solo_agenzia' ||
+          aggiornato?.indicizzabile_ia !== false ||
+          aggiornato?.stato_verifica !== esito ||
+          !revisioneCorretta ||
+          !dataCorretta
+        ) {
+          throw new Error('Risposta incompleta o incoerente');
+        }
+
+        chiudiEditor(form);
+        scorri();
+
+        void elenco(
+          modificato ? 'Verifica documentale registrata correttamente.' : '',
+          modificato ? '' : 'Nessuna modifica da salvare.'
+        );
+
+      } catch {
+
+        if (valido()) {
+          incerto = true;
+          msg.textContent =
+            'Esito non verificabile. Torna all’elenco per controllare prima di riprovare.';
+        }
+
+      } finally {
+
+        if (valido()) {
+          inCorso = false;
+          stato.disabled = false;
+          annulla.disabled = false;
+          salva.disabled = incerto;
+          salva.textContent = 'Salva verifica';
+        }
+
+      }
+    });
+  }
+
   function editor(azione,d=null) {
     if (!attiva() || !autorizzaUscita()) return;
     ++sequenza; area.replaceChildren();
