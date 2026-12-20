@@ -1366,6 +1366,11 @@ header strong {
   line-height: 1.5;
 }
 
+#pagina-control-center #ccStorageR2ADetails,
+#pagina-control-center #ccStorageR2BDetails {
+  white-space: pre-line;
+}
+
 /* SOGLIE DI AVVISO */
 
 #pagina-control-center .cc-infrastructure-alerts {
@@ -5759,6 +5764,9 @@ async function loadInfrastructure(forza = true) {
             const esito =
               data?.aggiornamento_registro;
 
+            const esitoComunicazione =
+              data?.aggiornamento_comunicazione;
+
             const limitazione =
               data?.limitazione_temporale;
 
@@ -5779,7 +5787,8 @@ async function loadInfrastructure(forza = true) {
               ) &&
               limitazione.riprova_tra_secondi > 0 &&
               data?.scritture_protezione_temporale === false &&
-              data?.scritture_registro_billing === false;
+              data?.scritture_registro_billing === false &&
+              data?.scritture_comunicazione_billing === false;
 
             if (bloccoServer) {
 
@@ -5837,7 +5846,7 @@ async function loadInfrastructure(forza = true) {
                 ) {
 
                   esitoBilling =
-                    'Billing: consumi ufficiali aggiornati.';
+                    'Billing: consumi verificati aggiornati.';
 
                 } else if (
                   esito.aggiornato === false &&
@@ -5853,6 +5862,69 @@ async function loadInfrastructure(forza = true) {
 
                   esitoBilling =
                     'Billing: esito non verificabile.';
+
+                }
+
+              } else if (
+                autorizzazioneServer &&
+                data?.success === false &&
+                data?.validazione_billing?.valida === false &&
+                data?.validazione_billing?.motivo ===
+                  'giornate_billing_mancanti' &&
+                esito?.richiesto === true &&
+                esito?.success === false &&
+                esito?.aggiornato === false &&
+                esito?.motivo === 'giornate_billing_mancanti' &&
+                data?.scritture_registro_billing === false &&
+                data?.fonte_autorizzativa === false &&
+                data?.copertura_autorizzativa_verificata === false &&
+                data?.comunicazione_billing?.autorizzativa === false &&
+                data?.comunicazione_billing?.continuita_giornaliera === false &&
+                esitoComunicazione?.richiesto === true
+              ) {
+
+                const confermaComunicazione =
+                  esitoComunicazione.success === true &&
+                  esitoComunicazione.autorizzativa === false;
+
+                if (
+                  confermaComunicazione &&
+                  esitoComunicazione.aggiornato === true &&
+                  data.scritture_comunicazione_billing === true &&
+                  data.scritture_database === true
+                ) {
+
+                  esitoBilling =
+                    'Billing: consumi comunicati aggiornati. ' +
+                    'Continuità giornaliera non verificata.';
+
+                } else if (
+                  confermaComunicazione &&
+                  esitoComunicazione.aggiornato === false &&
+                  esitoComunicazione.motivo ===
+                    'comunicazione_gia_registrata' &&
+                  data.scritture_comunicazione_billing === false &&
+                  data.scritture_database === false
+                ) {
+
+                  esitoBilling =
+                    'Billing: ultima comunicazione già registrata. ' +
+                    'Continuità giornaliera non verificata.';
+
+                } else if (
+                  esitoComunicazione.success === false &&
+                  esitoComunicazione.aggiornato === false &&
+                  data.scritture_comunicazione_billing === false
+                ) {
+
+                  esitoBilling =
+                    'Billing: comunicazione parziale non registrata. ' +
+                    'Registro verificato invariato.';
+
+                } else {
+
+                  esitoBilling =
+                    'Billing: esito della comunicazione non verificabile.';
 
                 }
 
@@ -5975,14 +6047,22 @@ async function loadInfrastructure(forza = true) {
       'Rilevazione indicativa'
     );
 
-        // INTEGRAZIONE CONSUMI UFFICIALI BILLING
+    // INTEGRAZIONE CONSUMI VERIFICATI E COMUNICATI BILLING
 
     const billing = datiSupabase?.billing_r2;
 
-    const billingValido =
+    const billingRegistroValido =
       billing?.success === true &&
       billing?.origine_dati === 'registro_supabase' &&
+      billing?.fonte === 'cloudflare_billable_usage_v1' &&
+      billing?.fonte_autorizzativa === false;
+
+    const billingValido =
+      billingRegistroValido &&
       billing?.periodo?.utilizzabile === true;
+
+    const dataConsultazione =
+      Date.parse(billing?.consultato_il);
 
     const aggiornaOperazioniR2 = (
       risorsa,
@@ -5998,6 +6078,7 @@ async function loadInfrastructure(forza = true) {
         billingValido &&
         datoBilling?.dati_disponibili === true &&
         datoBilling?.quota_gratuita === limite &&
+        datoBilling?.autorizzativa === false &&
         Number.isSafeInteger(
           datoBilling?.consumo_ufficiale
         ) &&
@@ -6006,43 +6087,147 @@ async function loadInfrastructure(forza = true) {
           datoBilling?.contabilizzato_fino_al
         ) !== '—';
 
+      // La comunicazione ha un periodo indipendente
+      // dal periodo verificato: non richiede billingValido.
+
+      const comunicazione = datoBilling?.comunicazione;
+
+      const inizioComunicazione =
+        Date.parse(comunicazione?.periodo_inizio);
+
+      const fineComunicazione =
+        Date.parse(comunicazione?.periodo_fine);
+
+      const comunicatoFino =
+        Date.parse(comunicazione?.comunicato_fino_al);
+
+      const comunicatoIl =
+        Date.parse(comunicazione?.comunicato_il);
+
+      const giorniAttesi = comunicazione?.giorni_attesi;
+      const giorniPresenti = comunicazione?.giorni_comunicati;
+      const giorniSenzaRighe = comunicazione?.giorni_senza_righe;
+
+      const comunicazioneDisponibile =
+        billingRegistroValido &&
+        datoBilling?.quota_gratuita === limite &&
+        comunicazione?.dati_disponibili === true &&
+        comunicazione?.autorizzativa === false &&
+        Number.isSafeInteger(
+          comunicazione?.consumo_comunicato
+        ) &&
+        valido(comunicazione?.consumo_comunicato) &&
+        Number.isFinite(dataConsultazione) &&
+        Number.isFinite(inizioComunicazione) &&
+        Number.isFinite(fineComunicazione) &&
+        Number.isFinite(comunicatoFino) &&
+        Number.isFinite(comunicatoIl) &&
+        inizioComunicazione <= dataConsultazione &&
+        dataConsultazione < fineComunicazione &&
+        inizioComunicazione < comunicatoFino &&
+        comunicatoFino < fineComunicazione &&
+        comunicatoFino <= comunicatoIl &&
+        comunicatoIl <= dataConsultazione &&
+        Number.isSafeInteger(giorniAttesi) &&
+        giorniAttesi >= 1 &&
+        giorniAttesi <= 31 &&
+        comunicatoFino - inizioComunicazione ===
+          giorniAttesi * 86400000 &&
+        Number.isSafeInteger(giorniPresenti) &&
+        giorniPresenti >= 1 &&
+        giorniPresenti <= giorniAttesi &&
+        Number.isSafeInteger(giorniSenzaRighe) &&
+        giorniSenzaRighe === giorniAttesi - giorniPresenti &&
+        comunicazione.continuita_giornaliera ===
+          (giorniSenzaRighe === 0);
+
       const analyticsDisponibile =
         operazioniValide &&
         Number.isSafeInteger(consumoAnalytics) &&
         valido(consumoAnalytics);
 
-      const dettaglioBilling =
+      // Indicatore esclusivamente informativo.
+      // Si usa il valore maggiore disponibile, senza
+      // sommare misurazioni riferite allo stesso consumo.
+
+      const candidati = [];
+
+      if (ufficialeDisponibile) {
+        candidati.push({
+          consumo: datoBilling.consumo_ufficiale,
+          fonte: 'Billing verificato'
+        });
+      }
+
+      if (comunicazioneDisponibile) {
+        candidati.push({
+          consumo: comunicazione.consumo_comunicato,
+          fonte: 'Billing comunicato' +
+            (giorniSenzaRighe > 0 ? ' (parziale)' : '')
+        });
+      }
+
+      if (analyticsDisponibile) {
+        candidati.push({
+          consumo: consumoAnalytics,
+          fonte: 'Analytics indicativi'
+        });
+      }
+
+      const indicatore = candidati.reduce(
+        (massimo, candidato) =>
+          !massimo || candidato.consumo > massimo.consumo
+            ? candidato
+            : massimo,
+        null
+      );
+
+      const dettaglioVerificato =
         ufficialeDisponibile
-          ? 'Billing ufficiale: ' +
-            datoBilling.consumo_ufficiale
-              .toLocaleString('it-IT') +
-            ' operazioni contabilizzate fino al ' +
-            formattaData(
-              datoBilling.contabilizzato_fino_al
-            )
-          : 'Billing non disponibile';
+          ? 'Billing verificato: ' +
+            datoBilling.consumo_ufficiale.toLocaleString('it-IT') +
+            ' operazioni fino al ' +
+            formattaData(datoBilling.contabilizzato_fino_al)
+          : 'Billing verificato non disponibile';
 
-      const consumo = analyticsDisponibile
-        ? consumoAnalytics
-        : ufficialeDisponibile
-          ? datoBilling.consumo_ufficiale
-          : NaN;
+      const dettaglioComunicazione =
+        comunicazioneDisponibile
+          ? 'Billing comunicato: ' +
+            comunicazione.consumo_comunicato.toLocaleString('it-IT') +
+            ' operazioni fino al ' +
+            formattaData(comunicazione.comunicato_fino_al) +
+            ' · ' + giorniPresenti + '/' + giorniAttesi +
+            ' giornate con righe, ' + giorniSenzaRighe +
+            ' senza righe' +
+            (giorniSenzaRighe > 0 ? ' · Copertura parziale' : '')
+          : 'Billing comunicato non disponibile';
 
-      const informazioni = analyticsDisponibile
-        ? 'Dati Analytics indicativi · ' +
-          dettaglioBilling
-        : 'Dato Billing non in tempo reale · ' +
-          dettaglioBilling +
-          ' · Analytics non disponibile';
+      const dettaglioAnalytics =
+        analyticsDisponibile
+          ? 'Analytics indicativi: ' +
+            consumoAnalytics.toLocaleString('it-IT') +
+            ' operazioni'
+          : 'Analytics non disponibili';
+
+      const informazioni = indicatore
+        ? [
+            'Indicatore di monitoraggio: ' + indicatore.fonte,
+            dettaglioVerificato,
+            dettaglioComunicazione,
+            dettaglioAnalytics
+          ].join('\n')
+        : '';
 
       ccUpdateResource(
         risorsa,
-        consumo,
+        indicatore?.consumo ?? NaN,
         limite,
         informazioni,
         soglie,
         'operazioni'
       );
+
+      // La barra e i consumi non autorizzano operazioni.
 
     };
 
