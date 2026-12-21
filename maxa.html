@@ -280,6 +280,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="assets/documentazione-mandante-cliente.css">
 </head>
 
 <body>
@@ -330,9 +331,13 @@
 
         <p class="intro">
           Soluzioni per climatizzazione e sistemi a pompa di calore.
-          In questa sezione saranno raccolti prodotti, cataloghi,
-          listini ufficiali e documentazione tecnica Maxa.
+          Prodotti, cataloghi, listini ufficiali e documentazione tecnica Maxa.
         </p>
+
+        <section id="documentazione-mandante" hidden aria-labelledby="titoloDocumentazioneMandante">
+          <h2 id="titoloDocumentazioneMandante">Documentazione aziendale</h2>
+          <div id="archivioDocumentiCliente"></div>
+        </section>
 
         <h2 class="section-title">Prodotti e soluzioni</h2>
 
@@ -347,21 +352,6 @@
             <p>Sistemi dedicati al comfort degli ambienti residenziali e professionali.</p>
           </div>
 
-         <a href="documenti-maxa.html" class="info-card">
-  <h3>Cataloghi e listini</h3>
-  <p>Consulta i cataloghi commerciali e i listini ufficiali dell'azienda.</p>
-</a>
-
-          <div class="info-card">
-            <h3>Documentazione tecnica</h3>
-            <p>Spazio dedicato a schede tecniche, manuali, istruzioni e documenti di installazione.</p>
-          </div>
-        </div>
-
-        <div class="coming-soon">
-          <strong>Sezione in aggiornamento.</strong><br>
-          Cataloghi, listini e documentazione tecnica saranno inseriti
-          progressivamente nell'ecosistema.
         </div>
 
       </div>
@@ -369,40 +359,11 @@
   </div>
 
   <script type="module">
-    import { supabase } from './assets/supabase.js';
-
-    const userEmail = document.getElementById('userEmail');
-    const logoutButton = document.getElementById('logoutButton');
-
-    async function protectPage() {
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
-
-      if (sessionError || !sessionData.session) {
-        window.location.replace('area-riservata.html');
-        return;
-      }
-
-      const { data: profile, error: profileError } = await supabase
-        .from('profili_utenti')
-        .select('ruolo')
-        .eq('id', sessionData.session.user.id)
-        .single();
-
-      if (profileError || !profile || profile.ruolo !== 'cliente') {
-        window.location.replace('area-riservata.html');
-        return;
-      }
-
-      userEmail.textContent = sessionData.session.user.email;
-    }
-
-    logoutButton.addEventListener('click', async () => {
-      await supabase.auth.signOut();
-      window.location.replace('area-riservata.html');
+    import { avviaPaginaMandante } from './assets/documentazione-mandante-cliente.js';
+    // Maxa non è ancora presente nell'anagrafica COLLAUDO.
+    avviaPaginaMandante({
+      sezioneArchivio: document.getElementById('documentazione-mandante')
     });
-
-    protectPage();
   </script>
 </body>
 </html>
