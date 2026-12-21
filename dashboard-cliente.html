@@ -279,6 +279,57 @@
 
     .mobile-brand { display: none; }
 
+    /* Archivio documentale cliente: vista leggera, coerente con la dashboard. */
+    #panoramicaCliente[hidden], #archivio[hidden] { display: none !important; }
+    #archivio h1 { margin-top: 0; }
+    .cliente-archivio { margin-top: 24px; }
+    .cliente-archivio-filtri, .cliente-archivio-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      background: #ffffff;
+    }
+    .cliente-archivio-campi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr));
+      gap: 16px;
+    }
+    .cliente-archivio-campo { display: grid; gap: 7px; min-width: 0; }
+    .cliente-archivio-campo label { color: #173F60; font-size: 13px; font-weight: 700; }
+    .cliente-archivio-campo select {
+      width: 100%; padding: 11px 12px;
+      border: 1px solid rgba(16,45,66,.28); border-radius: 8px;
+      background: #fff; color: #111; font: inherit; font-size: 14px;
+    }
+    .cliente-archivio-azioni, .cliente-archivio-paginazione {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;
+    }
+    .cliente-archivio-button {
+      border: 0; border-radius: 8px; padding: 11px 16px;
+      background: #F07824; color: #111; font-size: 14px;
+      font-weight: 700; cursor: pointer; max-width: 100%;
+    }
+    .cliente-archivio-button:hover:not(:disabled) { background: #D96819; }
+    .cliente-archivio-button:focus-visible, .cliente-archivio-campo select:focus-visible {
+      outline: 2px solid #173F60; outline-offset: 3px;
+    }
+    .cliente-archivio-button:disabled, .cliente-archivio-campo select:disabled {
+      opacity: .55; cursor: not-allowed;
+    }
+    .cliente-archivio-stato { color: var(--muted); font-size: 14px; margin: 18px 0; line-height: 1.5; }
+    .cliente-archivio-errore { color: #a51420; }
+    .cliente-archivio-risultati { display: grid; gap: 12px; }
+    .cliente-archivio-card h3 {
+      color: #173F60; font-size: 18px; margin: 0 0 12px; overflow-wrap: anywhere;
+    }
+    .cliente-archivio-card p { color: #111; font-size: 14px; margin: 8px 0; line-height: 1.45; overflow-wrap: anywhere; }
+    .cliente-archivio-card strong { color: #173F60; }
+    .cliente-archivio-card .cliente-archivio-button { margin-top: 8px; }
+    @media (max-width: 700px) {
+      .cliente-archivio-filtri, .cliente-archivio-card { padding: 15px; }
+      .cliente-archivio-campi { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 1050px) {
       .sidebar { width: 235px; }
       .ai-grid { grid-template-columns: 1fr; }
@@ -325,7 +376,7 @@
       <div class="menu-label">AREA CLIENTE</div>
 
       <nav class="menu">
-        <a class="active" href="dashboard-cliente.html"><span class="menu-icon">⌂</span>Dashboard</a>
+        <a class="active" id="navDashboardCliente" aria-current="page" href="dashboard-cliente.html"><span class="menu-icon">⌂</span>Dashboard</a>
         <a href="settori-mandanti.html"><span class="menu-icon">▦</span>Aziende mandanti · Cataloghi e listini</a>       
         <a href="#ricerca"><span class="menu-icon">⌕</span>Ricerca prodotti</a>
         <a href="#assistente"><span class="menu-icon">✧</span>Assistente Tecnico IA</a>
@@ -335,7 +386,7 @@
         <a href="#chat"><span class="menu-icon">◌</span>Chat con l'agenzia</a>
         <a href="#notifiche"><span class="menu-icon">♧</span>Notifiche</a>
         <a href="#profilo"><span class="menu-icon">♙</span>Il mio profilo</a>
-        <a href="#archivio"><span class="menu-icon">▥</span>Archivio documenti</a>
+        <a id="navArchivioCliente" href="#archivio"><span class="menu-icon">▥</span>Archivio documenti</a>
       </nav>
 
       <button class="logout" id="logoutButton">↪ Esci dall'area riservata</button>
@@ -351,6 +402,7 @@
       </header>
 
       <div class="content">
+        <div id="panoramicaCliente">
         <div class="eyebrow">La tua area riservata</div>
 
         <h1>Benvenuto in<br><span>SAMBATI RAPPRESENTANZE IA</span></h1>
@@ -409,6 +461,14 @@
           </p>
         </section>
 
+        </div>
+
+        <section id="archivio" hidden aria-labelledby="titoloArchivioCliente">
+          <h1 id="titoloArchivioCliente">Archivio documenti</h1>
+          <p class="intro">Consulta cataloghi, listini e documentazione delle aziende mandanti disponibili per il tuo account.</p>
+          <div id="archivioDocumentiCliente"></div>
+        </section>
+
         <footer>
           EDILIZIA &nbsp; · &nbsp; IMPIANTISTICA &nbsp; · &nbsp; FONTI RINNOVABILI
           <br><br>
@@ -423,50 +483,175 @@
 
     const userEmail = document.getElementById('userEmail');
     const logoutButton = document.getElementById('logoutButton');
+    const panoramica = document.getElementById('panoramicaCliente');
+    const sezioneArchivio = document.getElementById('archivio');
+    const rootArchivio = document.getElementById('archivioDocumentiCliente');
+    const navDashboard = document.getElementById('navDashboardCliente');
+    const navArchivio = document.getElementById('navArchivioCliente');
 
-    async function protectDashboard() {
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
+    let accessoVerificato = false;
+    let utenteId = null;
+    let uscitaInCorso = false;
+    let generazioneAccesso = 0;
+    let generazioneVista = 0;
+    let archivio = null;
 
-      if (sessionError || !sessionData.session) {
-        window.location.replace('area-riservata.html');
-        return;
-      }
-
-      const user = sessionData.session.user;
-
-      const { data: profile, error: profileError } = await supabase
-        .from('profili_utenti')
-        .select('ruolo')
-        .eq('id', user.id)
-        .single();
-
-      if (profileError || !profile || profile.ruolo !== 'cliente') {
-       await supabase.auth.signOut({ scope: 'local' });
-        window.location.replace('area-riservata.html');
-        return;
-      }
-
-      userEmail.textContent = user.email || 'Area cliente';
+    function statoArchivio(testo,errore = false) {
+      const p = document.createElement('p');
+      p.className = 'cliente-archivio-stato' + (errore?' cliente-archivio-errore':'');
+      p.setAttribute('role',errore?'alert':'status');
+      p.textContent = testo;
+      rootArchivio.replaceChildren(p);
     }
 
+    function svuotaArchivio() {
+      ++generazioneVista;
+      archivio?.destroy();
+      archivio = null;
+      rootArchivio.replaceChildren();
+    }
+
+    const vistaArchivioAttiva = () => accessoVerificato && !uscitaInCorso &&
+      window.location.hash === '#archivio' && !sezioneArchivio.hidden;
+
+    function mostraVista(scorri = false) {
+      const apreArchivio = window.location.hash === '#archivio';
+      panoramica.hidden = apreArchivio;
+      sezioneArchivio.hidden = !apreArchivio;
+      navArchivio.classList.toggle('active',apreArchivio);
+      navDashboard.classList.toggle('active',!apreArchivio);
+      if (apreArchivio) {
+        navArchivio.setAttribute('aria-current','page');
+        navDashboard.removeAttribute('aria-current');
+      } else {
+        navDashboard.setAttribute('aria-current','page');
+        navArchivio.removeAttribute('aria-current');
+      }
+
+      if (!apreArchivio) {
+        svuotaArchivio();
+        if (scorri && window.location.hash) {
+          document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:'start',behavior:'auto'});
+        }
+        return;
+      }
+      if (scorri) sezioneArchivio.scrollIntoView({block:'start',behavior:'auto'});
+      if (!vistaArchivioAttiva()) {
+        svuotaArchivio();
+        statoArchivio(uscitaInCorso?'Disconnessione in corso…':'Verifica accesso…');
+        return;
+      }
+      if (archivio) return;
+
+      // Il modulo e i dati vengono caricati solo all'apertura effettiva della sezione.
+      const richiesta = ++generazioneVista;
+      statoArchivio('Caricamento archivio…');
+      import('./assets/archivio-documenti-cliente.js')
+        .then(({montaArchivioDocumentiCliente}) => {
+          if (richiesta !== generazioneVista || !vistaArchivioAttiva()) return;
+          archivio = montaArchivioDocumentiCliente({
+            root: rootArchivio,
+            supabase,
+            valida: vistaArchivioAttiva
+          });
+        })
+        .catch(() => {
+          if (richiesta !== generazioneVista || !vistaArchivioAttiva()) return;
+          statoArchivio('Impossibile aprire l’archivio. Ricarica la pagina.',true);
+        });
+    }
+
+    function terminaAccesso() {
+      ++generazioneAccesso;
+      accessoVerificato = false;
+      utenteId = null;
+      svuotaArchivio();
+      window.location.replace('area-riservata.html');
+    }
+
+    async function protectDashboard() {
+      const richiesta = ++generazioneAccesso;
+      try {
+        const { data: sessionData, error: sessionError } =
+          await supabase.auth.getSession();
+
+        if (richiesta !== generazioneAccesso || uscitaInCorso) return;
+        if (sessionError || !sessionData?.session) {
+          terminaAccesso();
+          return;
+        }
+
+        const user = sessionData.session.user;
+        const { data: profile, error: profileError } = await supabase
+          .from('profili_utenti')
+          .select('ruolo')
+          .eq('id', user.id)
+          .single();
+
+        if (richiesta !== generazioneAccesso || uscitaInCorso) return;
+        if (profileError || !profile || profile.ruolo !== 'cliente') {
+          await supabase.auth.signOut({ scope: 'local' });
+          terminaAccesso();
+          return;
+        }
+
+        utenteId = user.id;
+        accessoVerificato = true;
+        userEmail.textContent = user.email || 'Area cliente';
+        mostraVista();
+      } catch {
+        if (richiesta === generazioneAccesso && !uscitaInCorso) terminaAccesso();
+      }
+    }
+
+    window.addEventListener('hashchange',() => mostraVista(true));
+
+    // Rimuove immediatamente la vista se la sessione termina o cambia utente.
+    supabase.auth.onAuthStateChange((evento,sessione) => {
+      if (evento === 'SIGNED_OUT' ||
+          (utenteId && sessione?.user?.id && sessione.user.id !== utenteId)) {
+        terminaAccesso();
+      }
+    });
+
+    // Evita che una pagina ripristinata dalla cronologia mostri dati della sessione precedente.
+    window.addEventListener('pagehide',() => {
+      ++generazioneAccesso;
+      accessoVerificato = false;
+      utenteId = null;
+      svuotaArchivio();
+    });
+    window.addEventListener('pageshow',e => {
+      if (e.persisted) {
+        mostraVista();
+        void protectDashboard();
+      }
+    });
+
     logoutButton.addEventListener('click', async () => {
+      if (uscitaInCorso) return;
+      uscitaInCorso = true;
+      ++generazioneAccesso;
+      mostraVista();
       logoutButton.disabled = true;
       logoutButton.textContent = 'Uscita in corso...';
 
-      const { error } = await supabase.auth.signOut({ scope: 'local' });
-
-      if (error) {
+      try {
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+        if (error) throw error;
+        terminaAccesso();
+      } catch {
+        uscitaInCorso = false;
         logoutButton.disabled = false;
         logoutButton.textContent = "↪ Esci dall'area riservata";
         alert('Non è stato possibile completare la disconnessione.');
-        return;
+        if (accessoVerificato) mostraVista();
+        else void protectDashboard();
       }
-
-      window.location.replace('area-riservata.html');
     });
 
-    protectDashboard();
+    mostraVista();
+    void protectDashboard();
   </script>
 </body>
 </html>
