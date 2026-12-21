@@ -89,10 +89,8 @@ export function montaArchivioDocumentiCliente({root,supabase,valida = () => true
 
   const azioni = el('div','','cliente-archivio-azioni');
   strumenti.append(azioni);
-  const aggiorna = bottone('Aggiorna elenco',() => {
+    const aggiorna = bottone('Aggiorna elenco',() => {
     if (!attiva() || inCorso) return;
-    if (azienda) azienda.value = '';
-    categoria.value = '';
     carica(0);
   });
   azioni.append(aggiorna);
