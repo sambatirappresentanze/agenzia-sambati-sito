@@ -95,7 +95,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     const a = aziende.find(x => x.id === id);
     return a ? (a.marchio || a.ragione_sociale) : 'Azienda non disponibile';
   };
-  function scorri() { window.scrollTo({top: 0, behavior: 'auto'}); }
+  
   function errore(root, testo) {
     const p = el('p', testo, 'mandante-create-error'); p.setAttribute('role','alert'); root.append(p);
   }
@@ -127,7 +127,9 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     const validaRichiesta = () => attiva() && richiesta === sequenza;
     area.replaceChildren();
     const feedback = el('div'); area.append(feedback);
-    if (conferma) window.SambatiConferme.mostra(feedback, conferma, {scorrimento:false});
+        const riquadroConferma = conferma
+      ? window.SambatiConferme.mostra(feedback, conferma, {scorrimento:false})
+      : null;
     if (avviso) { const p = el('p',avviso); p.setAttribute('role','status'); feedback.append(p); }
     const strumenti = el('div','','archivio-doc-box'); area.append(strumenti);
     const filtri = el('div','','archivio-doc-filtri'); strumenti.append(filtri);
@@ -188,7 +190,20 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       const nav = el('div','','mandante-create-actions'); risultati.append(nav);
       if (pagina > 0) nav.append(bottone('Precedente',() => {pagina--; void elenco();}));
       if (docs.length > PAGINA) nav.append(bottone('Successiva',() => {pagina++; void elenco();}));
-    } catch { if (validaRichiesta()) {risultati.replaceChildren(); errore(risultati,'Impossibile caricare i documenti. Utilizza Aggiorna.');} }
+        } catch { if (validaRichiesta()) {risultati.replaceChildren(); errore(risultati,'Impossibile caricare i documenti. Utilizza Aggiorna.');} }
+    finally {
+      // Scorrimento verso il messaggio dopo il rendering dell'elenco
+      const destinazione = riquadroConferma || (avviso ? feedback : null);
+      if (destinazione && validaRichiesta()) {
+        window.requestAnimationFrame(() => {
+          if (!validaRichiesta() || !destinazione.isConnected) return;
+          destinazione.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'center'
+          });
+        });
+      }
+    }
   }
   async function storico(d,indice) {
     if (!attiva()) return;
@@ -371,7 +386,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         }
 
         chiudiEditor(form);
-        scorri();
+        
 
         void elenco(
           modificato ? 'Verifica documentale registrata correttamente.' : '',
@@ -611,7 +626,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         ) throw new Error('Risposta incompleta o incoerente');
 
         chiudiEditor(form);
-        scorri();
+        
         void elenco('Visibilità documentale aggiornata correttamente.');
 
       } catch {
@@ -671,7 +686,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         if(azione==='crea'&&data.modificato===true)aggiornaContatore?.();
         if (filtroAzienda && filtroAzienda !== data.documento.azienda_id) filtroAzienda = data.documento.azienda_id;
         if (filtroCategoria && filtroCategoria !== data.documento.categoria) filtroCategoria = data.documento.categoria;
-        pagina=0;scorri();void elenco(data.modificato===false?'':'Documento salvato correttamente.',data.modificato===false?'Nessuna modifica da salvare.':'');
+        pagina=0;void elenco(data.modificato===false?'':'Documento salvato correttamente.',data.modificato===false?'Nessuna modifica da salvare.':'');
       } catch {if(valido()){incerto=true;msg.textContent='Esito non verificabile. Torna all’elenco per controllare prima di riprovare.';}}
       finally {if(valido()){inCorso=false;campi.forEach(x=>x.disabled=false);a.disabled=!!d||!!azienda;annulla.disabled=false;salva.disabled=incerto;salva.textContent='Salva documento';}}
     });
