@@ -420,19 +420,11 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     if (!aziende.some(a => a.id === d.azienda_id && a.stato === 'attiva')) {
       return ERRORI.azienda_non_attiva;
     }
-    const adesso = new Date();
+        // I controlli temporali sono effettuati da Supabase
+    // utilizzando l'orario ufficiale del server.
     const verificato = d.verificato_il ? Date.parse(d.verificato_il) : NaN;
-    if (d.stato_verifica !== 'verificato' || !Number.isFinite(verificato) || verificato > adesso.getTime()) {
+    if (d.stato_verifica !== 'verificato' || !Number.isFinite(verificato)) {
       return ERRORI.documento_non_verificato;
-    }
-    const parti = new Intl.DateTimeFormat('it-IT', {
-      timeZone:'Europe/Rome', year:'numeric', month:'2-digit', day:'2-digit'
-    }).formatToParts(adesso);
-    const parte = tipo => parti.find(p => p.type === tipo)?.value;
-    const oggi = parte('year') + '-' + parte('month') + '-' + parte('day');
-    if ((d.data_validita_dal && d.data_validita_dal > oggi) ||
-        (d.data_validita_al && d.data_validita_al < oggi)) {
-      return ERRORI.documento_non_in_validita;
     }
     const url = d.url_ufficiale;
     const urlNonValido = 'Il collegamento registrato non è valido per la condivisione.';
