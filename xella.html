@@ -301,6 +301,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="assets/documentazione-mandante-cliente.css">
 </head>
 
 <body>
@@ -350,9 +351,13 @@
         <h1>Le soluzioni <span>Xella.</span></h1>
         <p class="intro">
           Sistemi costruttivi e soluzioni per l'edilizia.
-          In questa area saranno raccolte le informazioni aziendali,
-          i prodotti e la documentazione tecnica destinata ai clienti.
+          Informazioni aziendali, prodotti e documentazione destinata ai clienti.
         </p>
+
+        <section id="documentazione-mandante" hidden aria-labelledby="titoloDocumentazioneMandante">
+          <h2 id="titoloDocumentazioneMandante">Documentazione aziendale</h2>
+          <div id="archivioDocumentiCliente"></div>
+        </section>
 
         <section class="company-hero">
           <div class="eyebrow">Xella</div>
@@ -371,66 +376,17 @@
             <div class="document-note">Contenuti da inserire.</div>
           </section>
 
-          <section class="document-section">
-            <h2>Cataloghi</h2>
-            <p>Cataloghi ufficiali e documentazione commerciale dell'azienda.</p>
-            <div class="document-note">Documenti da caricare.</div>
-          </section>
-
-          <section class="document-section">
-            <h2>Listini ufficiali</h2>
-            <p>Consultazione dei listini ufficiali disponibili per i clienti autorizzati.</p>
-            <div class="document-note">Listini da inserire.</div>
-          </section>
-
-          <section class="document-section">
-            <h2>Documentazione tecnica</h2>
-            <p>Schede tecniche, manuali, certificazioni e istruzioni.</p>
-            <div class="document-note">Documenti tecnici da caricare.</div>
-          </section>
-
         </div>
       </div>
     </main>
   </div>
 
   <script type="module">
-    import { supabase } from './assets/supabase.js';
-
-    const userEmail = document.getElementById('userEmail');
-    const logoutButton = document.getElementById('logoutButton');
-
-    async function protectPage() {
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
-
-      if (sessionError || !sessionData.session) {
-        window.location.replace('area-riservata.html');
-        return;
-      }
-
-      const { data: profile, error: profileError } = await supabase
-        .from('profili_utenti')
-        .select('ruolo')
-        .eq('id', sessionData.session.user.id)
-        .single();
-
-      if (profileError || !profile || profile.ruolo !== 'cliente') {
-        window.location.replace('area-riservata.html');
-        return;
-      }
-
-      if (userEmail) {
-        userEmail.textContent = sessionData.session.user.email;
-      }
-    }
-
-    logoutButton.addEventListener('click', async () => {
-      await supabase.auth.signOut();
-      window.location.replace('area-riservata.html');
+    import { avviaPaginaMandante } from './assets/documentazione-mandante-cliente.js';
+    avviaPaginaMandante({
+      aziendaId: 'f365e2ac-2ee7-43cb-a479-22e7f1120b26',
+      sezioneArchivio: document.getElementById('documentazione-mandante')
     });
-
-    protectPage();
   </script>
 </body>
 </html>
