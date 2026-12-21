@@ -61,8 +61,9 @@ function idValido(id) { return typeof id === 'string' && UUID.test(id); }
 function testoValido(testo) { return typeof testo === 'string' && testo.trim().length > 0; }
 
 // Il parametro aziendaId consente di riusare questa vista anche nella scheda della singola mandante.
-export function montaArchivioDocumentiCliente({root,supabase,valida = () => true,aziendaId = null}) {
+export function montaArchivioDocumentiCliente({root,supabase,valida = () => true,aziendaId = null,soloMandante = false}) {
   if (aziendaId !== null && !idValido(aziendaId)) throw new Error('Filtro mandante non valido');
+  const nonConfigurata = soloMandante === true && aziendaId === null;
   const area = el('div','','cliente-archivio');
   root.replaceChildren(area);
   let distrutto = false;
@@ -80,7 +81,7 @@ export function montaArchivioDocumentiCliente({root,supabase,valida = () => true
   const filtri = el('div','','cliente-archivio-campi');
   strumenti.append(filtri);
 
-  const azienda = aziendaId === null
+  const azienda = aziendaId === null && !soloMandante
     ? selettore(filtri,'cliente-archivio-mandante','Azienda mandante') : null;
   const categoria = selettore(filtri,'cliente-archivio-categoria','Categoria');
   opzione(categoria,'','Tutte le categorie');
@@ -124,8 +125,8 @@ export function montaArchivioDocumentiCliente({root,supabase,valida = () => true
   }
   function aggiornaControlli() {
     if (azienda) azienda.disabled = inCorso || accessoNegato || mandanti.length === 0;
-    categoria.disabled = inCorso || accessoNegato || !caricamentoRiuscito;
-    aggiorna.disabled = inCorso;
+    categoria.disabled = inCorso || accessoNegato || (!nonConfigurata && !caricamentoRiuscito);
+    aggiorna.disabled = nonConfigurata || inCorso;
     risultati.setAttribute('aria-busy',String(inCorso));
   }
   function leggiMandanti(lista) {
@@ -167,7 +168,7 @@ export function montaArchivioDocumentiCliente({root,supabase,valida = () => true
     for (const d of documenti) {
       const card = el('article','','cliente-archivio-card');
       card.append(el('h3',d.titolo));
-      riga(card,'Azienda',d.azienda);
+      if (aziendaId === null) riga(card,'Azienda',d.azienda);
       riga(card,'Categoria',CATEGORIE[d.categoria]);
       riga(card,'Versione',d.numero_versione);
       const apri = bottone('Apri documento',() => {
@@ -190,7 +191,7 @@ export function montaArchivioDocumentiCliente({root,supabase,valida = () => true
   }
 
   async function carica(nuovoOffset) {
-    if (!attiva() || inCorso || !Number.isSafeInteger(nuovoOffset) ||
+    if (nonConfigurata || !attiva() || inCorso || !Number.isSafeInteger(nuovoOffset) ||
         nuovoOffset < 0 || nuovoOffset > LIMITE_OFFSET) return;
     const filtroAzienda = aziendaId || azienda?.value || null;
     const filtroCategoria = categoria.value || null;
@@ -280,7 +281,11 @@ export function montaArchivioDocumentiCliente({root,supabase,valida = () => true
   azienda?.addEventListener('change',() => {void carica(0);});
   categoria.addEventListener('change',() => {void carica(0);});
   aggiornaControlli();
-  void carica(0);
+  if (nonConfigurata) {
+    messaggio('Documentazione non ancora disponibile per questa azienda.');
+  } else {
+    void carica(0);
+  }
 
   return {
     destroy() {
