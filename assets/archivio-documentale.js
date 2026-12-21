@@ -61,7 +61,7 @@ function riga(root, etichetta, valore) {
   const p = el('p'); p.append(el('strong', etichetta + ': '), el('span', String(valore ?? 'Non inserito'))); root.append(p);
 }
 function mostraStatoVerifica(root, documento) {
-  riga(root, 'Verifica', STATI_VERIFICA[documento.stato_verifica] || 'Stato non disponibile');
+    riga(root, 'Stato della verifica', STATI_VERIFICA[documento.stato_verifica] || 'Stato non disponibile');
   const data = documento.verificato_il ? new Date(documento.verificato_il) : null;
   if (data && Number.isFinite(data.getTime())) {
     riga(root, documento.origine === 'url' ? 'Ultimo controllo manuale' : 'Verificato il',
