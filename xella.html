@@ -198,56 +198,6 @@
       font-size: 13px;
     }
 
-    .company-hero {
-      background: linear-gradient(135deg, #102d42, #0b2235);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 32px;
-      margin-bottom: 25px;
-    }
-
-    .company-hero p {
-      color: var(--muted);
-      line-height: 1.7;
-      max-width: 700px;
-    }
-
-    .sections-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .document-section {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 24px;
-      min-height: 160px;
-    }
-
-    .document-section h2 {
-      color: var(--cyan-light);
-      font-size: 17px;
-      margin: 0 0 12px;
-    }
-
-    .document-section p {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-      margin: 0;
-    }
-
-    .document-note {
-      margin-top: 16px;
-      padding: 12px;
-      border: 1px dashed rgba(32,213,208,.3);
-      border-radius: 9px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
     @media (max-width: 850px) {
       .sidebar {
         width: 235px;
@@ -296,9 +246,6 @@
         padding: 22px;
       }
 
-      .sections-grid {
-        grid-template-columns: 1fr;
-      }
     }
   </style>
   <link rel="stylesheet" href="assets/documentazione-mandante-cliente.css">
@@ -351,7 +298,7 @@
         <h1>Le soluzioni <span>Xella.</span></h1>
         <p class="intro">
           Sistemi costruttivi e soluzioni per l'edilizia.
-          Informazioni aziendali, prodotti e documentazione destinata ai clienti.
+          Consulta la documentazione aziendale disponibile per il tuo account.
         </p>
 
         <section id="documentazione-mandante" hidden aria-labelledby="titoloDocumentazioneMandante">
@@ -359,24 +306,6 @@
           <div id="archivioDocumentiCliente"></div>
         </section>
 
-        <section class="company-hero">
-          <div class="eyebrow">Xella</div>
-          <h2>Presentazione aziendale</h2>
-          <p>
-            Spazio dedicato alla presentazione ufficiale dell'azienda,
-            alle sue competenze e alle soluzioni per il settore edilizio.
-          </p>
-        </section>
-
-        <div class="sections-grid">
-
-          <section class="document-section">
-            <h2>Prodotti e soluzioni</h2>
-            <p>Famiglie di prodotto, sistemi costruttivi e relative applicazioni.</p>
-            <div class="document-note">Contenuti da inserire.</div>
-          </section>
-
-        </div>
       </div>
     </main>
   </div>
