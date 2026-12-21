@@ -7128,7 +7128,12 @@ function apriNuovaAziendaMandante() {
             type="checkbox"
             id="nuovaMandanteImpiantistica"
           >
-          Impiantistica e fonti rinnovabili
+          Impiantistica
+        </label>
+
+        <label>
+          <input type="checkbox" id="nuovaMandanteFontiRinnovabili">
+          Fonti rinnovabili
         </label>
 
       </fieldset>
@@ -7189,6 +7194,9 @@ function apriNuovaAziendaMandante() {
       'nuovaMandanteImpiantistica'
     );
 
+  const fontiRinnovabili =
+    document.getElementById('nuovaMandanteFontiRinnovabili');
+
   const salva =
     document.getElementById('salvaNuovaMandante');
 
@@ -7202,7 +7210,8 @@ function apriNuovaAziendaMandante() {
     ragioneSociale,
     marchio,
     edilizia,
-    impiantistica
+    impiantistica,
+    fontiRinnovabili
   ];
 
   let salvataggioInCorso = false;
@@ -7264,7 +7273,7 @@ function apriNuovaAziendaMandante() {
 
     }
 
-    if (!edilizia.checked && !impiantistica.checked) {
+    if (!edilizia.checked && !impiantistica.checked && !fontiRinnovabili.checked) {
 
       errore.textContent =
         'Seleziona almeno un settore di appartenenza.';
@@ -7286,8 +7295,11 @@ function apriNuovaAziendaMandante() {
       p_edilizia:
         edilizia.checked,
 
-      p_impiantistica_fonti_rinnovabili:
-        impiantistica.checked
+      p_impiantistica:
+        impiantistica.checked,
+
+      p_fonti_rinnovabili:
+        fontiRinnovabili.checked
 
     };
 
@@ -7299,7 +7311,7 @@ function apriNuovaAziendaMandante() {
 
       const { data, error } =
         await supabase.rpc(
-          'crea_azienda_mandante',
+          'crea_azienda_mandante_settori',
           parametri
         );
 
@@ -10264,13 +10276,11 @@ function mostraSettoriProdotti() {
   }
 
   function appartieneImpiantistica() {
+    return settori.some(elemento => elemento.settore === 'impiantistica');
+  }
 
-    return settori.some(
-      elemento =>
-        elemento.settore === 'impiantistica' ||
-        elemento.settore === 'fonti_rinnovabili'
-    );
-
+  function appartieneFontiRinnovabili() {
+    return settori.some(elemento => elemento.settore === 'fonti_rinnovabili');
   }
 
   function mostraRiepilogo(conferma = '') {
@@ -10296,8 +10306,12 @@ function mostraSettoriProdotti() {
       },
 
       {
-        nome: 'Impiantistica e fonti rinnovabili',
+        nome: 'Impiantistica',
         selezionato: appartieneImpiantistica()
+      },
+      {
+        nome: 'Fonti rinnovabili',
+        selezionato: appartieneFontiRinnovabili()
       }
 
     ].forEach(elemento => {
@@ -10692,7 +10706,7 @@ function mostraSettoriProdotti() {
 
   }
 
-  // MODIFICA DEI DUE SETTORI
+  // MODIFICA PUNTUALE DEI SETTORI
 
   function modificaSettori() {
 
@@ -10718,7 +10732,12 @@ function mostraSettoriProdotti() {
               type="checkbox"
               name="impiantistica"
             >
-            Impiantistica e fonti rinnovabili
+            Impiantistica
+          </label>
+
+          <label>
+            <input type="checkbox" name="fonti_rinnovabili">
+            Fonti rinnovabili
           </label>
 
         </fieldset>
@@ -10732,6 +10751,9 @@ function mostraSettoriProdotti() {
         form.elements.impiantistica.checked =
           appartieneImpiantistica();
 
+        form.elements.fonti_rinnovabili.checked =
+          appartieneFontiRinnovabili();
+
       },
 
       async form => {
@@ -10742,7 +10764,10 @@ function mostraSettoriProdotti() {
         const impiantistica =
           form.elements.impiantistica.checked;
 
-        if (!edilizia && !impiantistica) {
+        const fontiRinnovabili =
+          form.elements.fonti_rinnovabili.checked;
+
+        if (!edilizia && !impiantistica && !fontiRinnovabili) {
 
           return {
             validazione:
@@ -10753,15 +10778,15 @@ function mostraSettoriProdotti() {
 
         return supabase.rpc(
 
-          'modifica_settori_mandante',
+          'modifica_settori_mandante_distinti',
 
           {
             p_azienda_id: aziendaId,
 
             p_edilizia: edilizia,
 
-            p_impiantistica_fonti_rinnovabili:
-              impiantistica
+            p_impiantistica: impiantistica,
+            p_fonti_rinnovabili: fontiRinnovabili
           }
 
         );
@@ -10772,8 +10797,8 @@ function mostraSettoriProdotti() {
 
         if (
           typeof data.edilizia !== 'boolean' ||
-          typeof data.impiantistica_fonti_rinnovabili
-            !== 'boolean'
+          typeof data.impiantistica !== 'boolean' ||
+          typeof data.fonti_rinnovabili !== 'boolean'
         ) {
 
           throw new Error('Risposta settori incompleta');
@@ -11064,6 +11089,119 @@ function mostraSettoriProdotti() {
       });
     }
 
+    // VISIBILITA DELLA MANDANTE NELL'AREA RISERVATA CLIENTI
+    function mostraVisibilitaMandanteClienti() {
+      const pannello = document.createElement('section');
+      Object.assign(pannello.style, {
+        padding: '18px', border: '1px solid #D5E0E8',
+        borderRadius: '9px', marginBottom: '18px', background: '#FFFFFF'
+      });
+      const titolo = document.createElement('h4');
+      titolo.textContent = 'Visibile nell’area riservata clienti';
+      titolo.style.color = '#173F60';
+      titolo.style.margin = '0 0 12px';
+      const stato = document.createElement('p');
+      const nota = document.createElement('p');
+      nota.textContent = 'La mandante compare nei settori assegnati soltanto se attiva e visibile. La visibilità dei documenti si gestisce separatamente.';
+      nota.style.color = '#647789';
+      nota.style.fontSize = '14px';
+      const azione = document.createElement('button');
+      azione.type = 'button';
+      azione.className = 'mandante-create-button';
+      const feedback = document.createElement('div');
+      feedback.setAttribute('role','status');
+      pannello.append(titolo, stato, nota, azione, feedback);
+      contenuto.appendChild(pannello);
+
+      let inCorso = false;
+      let esitoIncerto = false;
+      const valida = () => richiesta === richiestaSchedaMandante &&
+        pannello.isConnected && !dashboardSection.classList.contains('hidden') &&
+        document.getElementById('aziende-mandanti').classList.contains('active');
+
+      function aggiorna() {
+        const noto = typeof azienda.visibile_area_clienti === 'boolean';
+        const visibile = azienda.visibile_area_clienti === true;
+        stato.textContent = noto
+          ? (visibile ? 'Sì' : 'No') + (visibile && azienda.stato !== 'attiva' ? ' – mandante non attiva' : '')
+          : 'Impostazione non disponibile. Ricarica la scheda.';
+        azione.textContent = inCorso ? 'Salvataggio...' :
+          visibile ? 'Rendi non visibile' : 'Rendi visibile';
+        azione.disabled = !noto || inCorso || esitoIncerto ||
+          (!visibile && azienda.stato !== 'attiva');
+      }
+
+      azione.addEventListener('click', async () => {
+        if (!valida() || azione.disabled || inCorso) return;
+        const editorPrecedente = editorMandanteAttivo;
+        if (editorPrecedente?.contenitore.isConnected &&
+            (editorPrecedente.salvataggioInCorso() ||
+             acquisisciStatoMandante(editorPrecedente.campi) !== editorPrecedente.statoIniziale)) {
+          alert('Salva o annulla prima le modifiche in corso.');
+          return;
+        }
+        const attesa = azienda.visibile_area_clienti;
+        const nuova = !attesa;
+        if (!confirm(nuova
+          ? 'Rendere questa mandante visibile ai clienti autorizzati?'
+          : 'Rimuovere questa mandante e i suoi documenti dalla consultazione nell’area cliente?')) return;
+
+        inCorso = true;
+        feedback.replaceChildren();
+        const controlli = Array.from(contenuto.querySelectorAll('input, textarea, select, button'))
+          .map(campo => ({campo, disabilitato: campo.disabled}));
+        controlli.forEach(({campo}) => {campo.disabled = true;});
+        registraEditorMandante(pannello, [], () => inCorso);
+        aggiorna();
+
+        try {
+          const {data,error} = await supabase.rpc('imposta_visibilita_mandante_clienti',{
+            p_azienda_id: azienda.id,
+            p_visibile: nuova,
+            p_visibilita_attesa: attesa
+          });
+          if (!valida()) return;
+          if (error || !data) throw new Error('Risposta non verificabile');
+          if (data.success !== true) {
+            const motivi = {
+              accesso_non_autorizzato:'Accesso non autorizzato.',
+              azienda_non_attiva:'La mandante non è attiva.',
+              settori_assenti:'Assegna almeno un settore alla mandante.',
+              visibilita_gia_modificata:'Visibilità modificata nel frattempo. Riapri la scheda.',
+              azienda_inesistente:'La mandante non è disponibile.'
+            };
+            esitoIncerto = ['visibilita_gia_modificata','azienda_inesistente'].includes(data.motivo);
+            feedback.style.color = '#B42318';
+            feedback.textContent = motivi[data.motivo] || 'Modifica non consentita.';
+            return;
+          }
+          if (typeof data.modificato !== 'boolean' ||
+              data.visibile_area_clienti !== nuova ||
+              (data.modificato && data.azienda_id !== azienda.id)) throw new Error('Risposta non conforme');
+          azienda.visibile_area_clienti = data.visibile_area_clienti;
+          SambatiConferme.mostra(feedback,'Visibilità area clienti salvata correttamente.');
+        } catch {
+          if (valida()) {
+            esitoIncerto = true;
+            feedback.style.color = '#B42318';
+            feedback.textContent = 'Esito non verificabile. Riapri la scheda prima di riprovare.';
+          }
+        } finally {
+          inCorso = false;
+          if (valida()) {
+            controlli.forEach(({campo,disabilitato}) => {
+              if (campo.isConnected) campo.disabled = disabilitato;
+            });
+            if (editorMandanteAttivo?.contenitore === pannello) {
+              editorMandanteAttivo = editorPrecedente?.contenitore.isConnected ? editorPrecedente : null;
+            }
+            aggiorna();
+          }
+        }
+      });
+      aggiorna();
+    }
+
     function titoloSezione(testo) {
       const titolo = document.createElement('h3');
       titolo.textContent = testo;
@@ -11092,6 +11230,7 @@ function mostraSettoriProdotti() {
       switch (id) {
         case 'anagrafica':
           titoloSezione('Anagrafica aziendale');
+          mostraVisibilitaMandanteClienti();
           mostraCampi(azienda, [
             'ragione_sociale', 'marchio',
             'partita_iva', 'codice_fiscale',

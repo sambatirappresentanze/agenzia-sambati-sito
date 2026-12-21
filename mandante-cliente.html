@@ -351,6 +351,7 @@
         <h1 id="titoloMandante">Azienda mandante</h1>
         <p class="intro" id="descrizioneMandante"></p>
 
+        <p id="statoMandanteCliente" class="intro" role="status"></p>
         <section id="documentazione-mandante" hidden aria-labelledby="titoloDocumentazioneMandante">
           <h2 id="titoloDocumentazioneMandante">Documentazione aziendale</h2>
           <div id="archivioDocumentiCliente"></div>
@@ -361,29 +362,7 @@
 
   <script type="module">
     import { avviaPaginaMandante } from './assets/documentazione-mandante-cliente.js';
-    // Solo i marchi presenti nelle schede del sito; nessun UUID accettato dall'URL.
-    const mandanti = Object.freeze({
-      'scrigno': ['Scrigno','Edilizia','Sistemi per porte e soluzioni per gli spazi interni.'],
-      'isolex': ['Isolex','Edilizia','Soluzioni e sistemi per il settore edile.'],
-      'zehnder': ['Zehnder','Impiantistica','Soluzioni per ventilazione e comfort indoor.'],
-      'sunerg': ['Sunerg','Fonti rinnovabili','Soluzioni per il solare termico e il fotovoltaico.'],
-      'western-co': ['Western Co','Fonti rinnovabili','Tecnologie per energia solare e sistemi di accumulo.']
-    });
-    const slug = new URLSearchParams(window.location.search).get('azienda');
-    if (!slug || !Object.hasOwn(mandanti,slug)) {
-      window.location.replace('settori-mandanti.html');
-    } else {
-      const [nome,settore,descrizione] = mandanti[slug];
-      document.title = nome + ' | Sambati Rappresentanze IA';
-      document.getElementById('nomeMandante').textContent = nome;
-      document.getElementById('titoloMandante').textContent = nome;
-      document.getElementById('settoreMandante').textContent = 'Azienda mandante · ' + settore;
-      document.getElementById('etichettaSettore').textContent = 'Azienda mandante · ' + settore;
-      document.getElementById('descrizioneMandante').textContent = descrizione;
-      avviaPaginaMandante({
-        sezioneArchivio: document.getElementById('documentazione-mandante')
-      });
-    }
+    avviaPaginaMandante();
   </script>
 </body>
 </html>

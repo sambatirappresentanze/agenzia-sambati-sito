@@ -346,6 +346,8 @@
     .content h1 {
   text-transform: uppercase;
 }
+    #elencoMandantiClienti[hidden] { display: none !important; }
+    .company-card h3 { overflow-wrap: anywhere; }
   </style>
 </head>
 
@@ -398,7 +400,8 @@
         
 
 
-<div class="sectors-grid">
+<p id="statoMandantiClienti" role="status" class="intro"></p>
+<div class="sectors-grid" id="elencoMandantiClienti" hidden>
         <section class="sector" id="edilizia">
           <div class="sector-heading">
             <span class="sector-number">01</span>
@@ -407,24 +410,7 @@
           <p class="sector-description">
             Materiali, sistemi costruttivi e soluzioni per l'edilizia.
           </p>
-         <div class="companies">
-  <a href="xella.html" class="company-card">
-    <div>
-      <h3>Xella</h3>
-      <p>Sistemi costruttivi e soluzioni per l'edilizia.</p>
-    </div>
-    <span class="company-tag">Edilizia</span>
-  </a>
-            <a href="mandante-cliente.html?azienda=scrigno" class="company-card">
-              <div><h3>Scrigno</h3><p>Sistemi per porte e soluzioni per gli spazi interni.</p></div>
-              <span class="company-tag">Edilizia</span>
-            </a>
-            <a href="mandante-cliente.html?azienda=isolex" class="company-card">
-              <div><h3>Isolex</h3><p>Soluzioni e sistemi per il settore edile.</p></div>
-              <span class="company-tag">Edilizia</span>
-            </a>
-            <div class="future-card">Spazio per altre aziende del settore</div>
-          </div>
+         <div class="companies" data-settore="edilizia"></div>
         </section>
 
         <section class="sector" id="impiantistica">
@@ -436,20 +422,7 @@
             Climatizzazione, termotecnica, ventilazione meccanica controllata
             e comfort degli ambienti.
           </p>
-         <div class="companies">
-  <a href="maxa.html" class="company-card">
-    <div>
-      <h3>Maxa</h3>
-      <p>Soluzioni per climatizzazione e sistemi a pompa di calore.</p>
-    </div>
-    <span class="company-tag">Impiantistica</span>
-  </a>
-            <a href="mandante-cliente.html?azienda=zehnder" class="company-card">
-              <div><h3>Zehnder</h3><p>Soluzioni per ventilazione e comfort indoor.</p></div>
-              <span class="company-tag">Impiantistica</span>
-            </a>
-            <div class="future-card">Spazio per altre aziende del settore</div>
-          </div>
+         <div class="companies" data-settore="impiantistica"></div>
         </section>
 
         <section class="sector" id="rinnovabili">
@@ -460,17 +433,7 @@
           <p class="sector-description">
             Fotovoltaico, accumulo energetico e solare termico.
           </p>
-          <div class="companies">
-            <a href="mandante-cliente.html?azienda=sunerg" class="company-card">
-              <div><h3>Sunerg</h3><p>Soluzioni per il solare termico e il fotovoltaico.</p></div>
-              <span class="company-tag">Fonti rinnovabili</span>
-            </a>
-            <a href="mandante-cliente.html?azienda=western-co" class="company-card">
-              <div><h3>Western Co</h3><p>Tecnologie per energia solare e sistemi di accumulo.</p></div>
-              <span class="company-tag">Fonti rinnovabili</span>
-            </a>
-            <div class="future-card">Spazio per altre aziende del settore</div>
-          </div>
+          <div class="companies" data-settore="fonti_rinnovabili"></div>
         </section>
 
             </div>
@@ -494,8 +457,8 @@
   </div>
 
   <script type="module">
-    import { avviaPaginaMandante } from './assets/documentazione-mandante-cliente.js';
-    avviaPaginaMandante();
+    import { avviaElencoMandanti } from './assets/documentazione-mandante-cliente.js';
+    avviaElencoMandanti();
   </script>
 </body>
 </html>
