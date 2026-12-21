@@ -346,71 +346,6 @@
     .content h1 {
   text-transform: uppercase;
 }
-    /* Consultazione documentale: pannello chiaro nel tema già esistente. */
-    #cataloghi-listini {
-      --border: rgba(16,45,66,.15);
-      --muted: #647789;
-      margin-top: 32px;
-      padding: 24px;
-      background: #fff;
-      color: #173F60;
-      border-radius: 13px;
-      scroll-margin-top: 25px;
-    }
-    #cataloghi-listini[hidden] { display: none !important; }
-    #cataloghi-listini h2 { margin: 0; font-size: 22px; }
-    #cataloghi-listini > p { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-    .cliente-archivio { margin-top: 24px; }
-    .cliente-archivio-filtri, .cliente-archivio-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      background: #ffffff;
-    }
-    .cliente-archivio-campi {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr));
-      gap: 16px;
-    }
-    .cliente-archivio-campo { display: grid; gap: 7px; min-width: 0; }
-    .cliente-archivio-campo label { color: #173F60; font-size: 13px; font-weight: 700; }
-    .cliente-archivio-campo select {
-      width: 100%; padding: 11px 12px;
-      border: 1px solid rgba(16,45,66,.28); border-radius: 8px;
-      background: #fff; color: #111; font: inherit; font-size: 14px;
-    }
-    .cliente-archivio-azioni, .cliente-archivio-paginazione {
-      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;
-    }
-    .cliente-archivio-button {
-      border: 0; border-radius: 8px; padding: 11px 16px;
-      background: #F07824; color: #111; font-size: 14px;
-      font-weight: 700; cursor: pointer; max-width: 100%;
-    }
-    .cliente-archivio-button:hover:not(:disabled) { background: #D96819; }
-    .cliente-archivio-button:focus-visible, .cliente-archivio-campo select:focus-visible {
-      outline: 2px solid #173F60; outline-offset: 3px;
-    }
-    .cliente-archivio-button:disabled, .cliente-archivio-campo select:disabled {
-      opacity: .55; cursor: not-allowed;
-    }
-    .cliente-archivio-stato { color: var(--muted); font-size: 14px; margin: 18px 0; line-height: 1.5; }
-    .cliente-archivio-errore { color: #a51420; }
-    .cliente-archivio-risultati { display: grid; gap: 12px; }
-    .cliente-archivio-card h3 {
-      color: #173F60; font-size: 18px; margin: 0 0 12px; overflow-wrap: anywhere;
-    }
-    .cliente-archivio-card p { color: #111; font-size: 14px; margin: 8px 0; line-height: 1.45; overflow-wrap: anywhere; }
-    .cliente-archivio-card strong { color: #173F60; }
-    .cliente-archivio-card .cliente-archivio-button { margin-top: 8px; }
-    @media (max-width: 700px) {
-      .cliente-archivio-filtri, .cliente-archivio-card { padding: 15px; }
-      .cliente-archivio-campi { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 700px) {
-      #cataloghi-listini { padding: 15px; }
-    }
   </style>
 </head>
 
@@ -461,11 +396,7 @@
           per individuare i marchi e le relative soluzioni.
         </p>
         
-<section id="cataloghi-listini" hidden aria-labelledby="titoloCataloghiListini">
-          <h2 id="titoloCataloghiListini">Cataloghi e listini</h2>
-          <p>Consulta cataloghi, listini e documentazione delle aziende mandanti disponibili per il tuo account.</p>
-          <div id="archivioDocumentiCliente"></div>
-        </section>
+
 
 <div class="sectors-grid">
         <section class="sector" id="edilizia">
@@ -484,14 +415,14 @@
     </div>
     <span class="company-tag">Edilizia</span>
   </a>
-            <article class="company-card">
+            <a href="mandante-cliente.html?azienda=scrigno" class="company-card">
               <div><h3>Scrigno</h3><p>Sistemi per porte e soluzioni per gli spazi interni.</p></div>
               <span class="company-tag">Edilizia</span>
-            </article>
-            <article class="company-card">
+            </a>
+            <a href="mandante-cliente.html?azienda=isolex" class="company-card">
               <div><h3>Isolex</h3><p>Soluzioni e sistemi per il settore edile.</p></div>
               <span class="company-tag">Edilizia</span>
-            </article>
+            </a>
             <div class="future-card">Spazio per altre aziende del settore</div>
           </div>
         </section>
@@ -513,10 +444,10 @@
     </div>
     <span class="company-tag">Impiantistica</span>
   </a>
-            <article class="company-card">
+            <a href="mandante-cliente.html?azienda=zehnder" class="company-card">
               <div><h3>Zehnder</h3><p>Soluzioni per ventilazione e comfort indoor.</p></div>
               <span class="company-tag">Impiantistica</span>
-            </article>
+            </a>
             <div class="future-card">Spazio per altre aziende del settore</div>
           </div>
         </section>
@@ -530,14 +461,14 @@
             Fotovoltaico, accumulo energetico e solare termico.
           </p>
           <div class="companies">
-            <article class="company-card">
+            <a href="mandante-cliente.html?azienda=sunerg" class="company-card">
               <div><h3>Sunerg</h3><p>Soluzioni per il solare termico e il fotovoltaico.</p></div>
               <span class="company-tag">Fonti rinnovabili</span>
-            </article>
-            <article class="company-card">
+            </a>
+            <a href="mandante-cliente.html?azienda=western-co" class="company-card">
               <div><h3>Western Co</h3><p>Tecnologie per energia solare e sistemi di accumulo.</p></div>
               <span class="company-tag">Fonti rinnovabili</span>
-            </article>
+            </a>
             <div class="future-card">Spazio per altre aziende del settore</div>
           </div>
         </section>
@@ -548,9 +479,8 @@
           <h3>Un ecosistema in evoluzione</h3>
           <p>
             Questa sezione raccoglie le aziende rappresentate dall'Agenzia
-            Sambati. In una fase successiva, ogni marchio avrà una propria
-            scheda con presentazione e prodotti. La documentazione condivisa
-            è consultabile nella sezione Cataloghi e listini.
+            Sambati. Seleziona un'azienda per consultare la relativa
+            documentazione disponibile per il tuo account.
           </p>
         </section>
 
@@ -564,156 +494,8 @@
   </div>
 
   <script type="module">
-    import { supabase } from './assets/supabase.js';
-
-    const userEmail = document.getElementById('userEmail');
-    const logoutButton = document.getElementById('logoutButton');
-    const sezioneArchivio = document.getElementById('cataloghi-listini');
-    const rootArchivio = document.getElementById('archivioDocumentiCliente');
-
-    let accessoVerificato = false;
-    let utenteId = null;
-    let uscitaInCorso = false;
-    let generazioneAccesso = 0;
-    let generazioneVista = 0;
-    let archivio = null;
-
-    function statoArchivio(testo,errore = false) {
-      const p = document.createElement('p');
-      p.className = 'cliente-archivio-stato' + (errore?' cliente-archivio-errore':'');
-      p.setAttribute('role',errore?'alert':'status');
-      p.textContent = testo;
-      rootArchivio.replaceChildren(p);
-    }
-
-    function svuotaArchivio() {
-      ++generazioneVista;
-      archivio?.destroy();
-      archivio = null;
-      rootArchivio.replaceChildren();
-    }
-
-    const vistaArchivioAttiva = () => accessoVerificato && !uscitaInCorso &&
-      !sezioneArchivio.hidden;
-
-    function mostraVista() {
-      if (!accessoVerificato || uscitaInCorso) {
-        svuotaArchivio();
-        sezioneArchivio.hidden = true;
-        return;
-      }
-      sezioneArchivio.hidden = false;
-      if (archivio) return;
-
-      // Il modulo e i dati vengono caricati solo nella pagina mandanti, dopo la verifica della sessione.
-      const richiesta = ++generazioneVista;
-      statoArchivio('Caricamento documenti…');
-      import('./assets/archivio-documenti-cliente.js')
-        .then(({montaArchivioDocumentiCliente}) => {
-          if (richiesta !== generazioneVista || !vistaArchivioAttiva()) return;
-          archivio = montaArchivioDocumentiCliente({
-            root: rootArchivio,
-            supabase,
-            valida: vistaArchivioAttiva
-          });
-        })
-        .catch(() => {
-          if (richiesta !== generazioneVista || !vistaArchivioAttiva()) return;
-          statoArchivio('Impossibile aprire la documentazione. Ricarica la pagina.',true);
-        });
-    }
-
-    function terminaAccesso() {
-      ++generazioneAccesso;
-      accessoVerificato = false;
-      utenteId = null;
-      svuotaArchivio();
-      sezioneArchivio.hidden = true;
-      window.location.replace('area-riservata.html');
-    }
-
-    async function protectPage() {
-      const richiesta = ++generazioneAccesso;
-      try {
-        const { data: sessionData, error: sessionError } =
-          await supabase.auth.getSession();
-
-        if (richiesta !== generazioneAccesso || uscitaInCorso) return;
-        if (sessionError || !sessionData?.session) {
-          terminaAccesso();
-          return;
-        }
-
-        const user = sessionData.session.user;
-        const { data: profile, error: profileError } = await supabase
-          .from('profili_utenti')
-          .select('ruolo')
-          .eq('id', user.id)
-          .single();
-
-        if (richiesta !== generazioneAccesso || uscitaInCorso) return;
-        if (profileError || !profile || profile.ruolo !== 'cliente') {
-          await supabase.auth.signOut({ scope: 'local' });
-          terminaAccesso();
-          return;
-        }
-
-        utenteId = user.id;
-        accessoVerificato = true;
-        userEmail.textContent = user.email || 'Area cliente';
-        mostraVista();
-      } catch {
-        if (richiesta === generazioneAccesso && !uscitaInCorso) terminaAccesso();
-      }
-    }
-
-    // Rimuove immediatamente la vista se la sessione termina o cambia utente.
-    supabase.auth.onAuthStateChange((evento,sessione) => {
-      if (evento === 'SIGNED_OUT' ||
-          (utenteId && sessione?.user?.id && sessione.user.id !== utenteId)) {
-        terminaAccesso();
-      }
-    });
-
-    // Evita che una pagina ripristinata dalla cronologia mostri dati della sessione precedente.
-    window.addEventListener('pagehide',() => {
-      ++generazioneAccesso;
-      accessoVerificato = false;
-      utenteId = null;
-      svuotaArchivio();
-      sezioneArchivio.hidden = true;
-    });
-    window.addEventListener('pageshow',e => {
-      if (e.persisted) {
-        mostraVista();
-        void protectPage();
-      }
-    });
-
-    logoutButton.addEventListener('click', async () => {
-      if (uscitaInCorso) return;
-      uscitaInCorso = true;
-      ++generazioneAccesso;
-      mostraVista();
-      logoutButton.disabled = true;
-      logoutButton.textContent = 'Uscita in corso...';
-
-      try {
-        const { error } = await supabase.auth.signOut({ scope: 'local' });
-        if (error) throw error;
-        terminaAccesso();
-      } catch {
-        uscitaInCorso = false;
-        logoutButton.disabled = false;
-        logoutButton.textContent = "↪ Esci dall'area riservata";
-        alert('Non è stato possibile completare la disconnessione.');
-        if (accessoVerificato) mostraVista();
-        else void protectPage();
-      }
-    });
-
-    mostraVista();
-    void protectPage();
+    import { avviaPaginaMandante } from './assets/documentazione-mandante-cliente.js';
+    avviaPaginaMandante();
   </script>
 </body>
 </html>
