@@ -497,17 +497,25 @@ h2, h3 {
 /* SCHEDA DELLA SINGOLA MANDANTE */
 
 .back-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
   margin-bottom: 25px;
-  color: var(--cliente-testo);
+  padding: 12px 20px;
+  background: var(--cliente-blu);
+  color: var(--cliente-bianco);
+  border-radius: 8px;
   text-decoration: none;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
+  transition: background .2s ease;
 }
 
 .back-link:hover {
-  color: var(--cliente-oro-testo);
-  text-decoration: underline;
+  background: var(--cliente-testo);
+  color: var(--cliente-bianco);
+  text-decoration: none;
 }
 
 .company-hero {
