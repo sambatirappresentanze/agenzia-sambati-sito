@@ -1,10 +1,10 @@
 /* AGENZIA SAMBATI - TEMA AREA RISERVATA CLIENTI */
 
 :root {
-  --cliente-oro: #C5A059;
-  --cliente-oro-hover: #AD8A45;
-  --cliente-oro-testo: #8A6829;
-  --cliente-oro-chiaro: #FAF4E7;
+    --cliente-oro: #25D366;
+  --cliente-oro-hover: #20BB59;
+  --cliente-oro-testo: #146B36;
+  --cliente-oro-chiaro: #E7F9ED;
   --cliente-blu: #286A96;
   --cliente-testo: #173F60;
   --cliente-azzurro: #DCEFFA;
@@ -704,7 +704,7 @@ h2, h3 {
 
   .cliente-archivio-button:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 0 12px rgba(197,160,89,.35);
+    box-shadow: 0 0 12px rgba(37,211,102,.35);
   }
 }
 
