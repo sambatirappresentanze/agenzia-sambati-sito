@@ -51,7 +51,14 @@ async function leggiMandanti(aziendaId) {
       throw new Error('risposta_non_valida');
     }
     ids.add(m.id);
-    return {id:m.id,nome:m.nome,settori:m.settori};
+    return {
+  id: m.id,
+  nome: m.nome,
+  settori: m.settori,
+  descrizione: typeof m.descrizione === 'string'
+    ? m.descrizione
+    : ''
+};
   });
   let occupati = [];
   if (aziendaId === null) {
@@ -192,7 +199,12 @@ export function avviaElencoMandanti() {
         const elementi = [];
         for (const m of mandanti) {
           if (m.settori.includes(settore)) {
-            elementi.push({nome:m.nome,href:linkMandante(m.id),settore});
+            elementi.push({
+  nome: m.nome,
+  href: linkMandante(m.id),
+  settore,
+  descrizione: m.descrizione
+});
           }
         }
         for (const [codice,m] of Object.entries(TEMPORANEE)) {
