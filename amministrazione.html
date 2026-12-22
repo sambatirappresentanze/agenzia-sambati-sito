@@ -7635,6 +7635,9 @@ let campiInput = {};
 let salva;
   
   function etichettaCampo(campo) {
+    if (campo === 'descrizione_sintetica_clienti') {
+  return 'Descrizione sintetica per area clienti';
+}
     return campo.replaceAll('_', ' ').replace(/\b\w/g, lettera =>
       lettera.toUpperCase()
     );
@@ -7734,6 +7737,10 @@ azione.appendChild(messaggio);
       if (campo === 'ragione_sociale') {
         input.required = true;
       }
+          if (campo === 'descrizione_sintetica_clienti') {
+  input.maxLength = 180;
+  input.placeholder = 'Descrizione visibile ai clienti';
+}
 
       campiInput[campo] = input;
 
@@ -11236,6 +11243,7 @@ function mostraSettoriProdotti() {
             'partita_iva', 'codice_fiscale',
             'rea', 'codice_sdi', 'pec',
             'sito_internet', 'descrizione_azienda',
+            'descrizione_sintetica_clienti',
             'storia_azienda', 'specializzazioni',
             'mercati_di_riferimento',
             'sede', 'indirizzo', 'cap',
