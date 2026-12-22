@@ -824,3 +824,6 @@ footer {
     padding: 15px;
   }
 }
+#panoramicaCliente > .intro {
+  max-width: 100%;
+}
