@@ -2603,7 +2603,11 @@ textarea::placeholder {
 
       <label for="password">Password</label>
       <input id="password" type="password" required autocomplete="current-password">
-
+<label for="mostraPassword" style="display:flex; align-items:center; gap:9px; cursor:pointer; font-weight:normal;">
+  <input id="mostraPassword" type="checkbox"
+    style="width:19px; height:19px; min-height:0; padding:0; margin:0; accent-color:#286A96;">
+  Mostra password
+</label>
       <button class="primary" type="submit">ACCEDI</button>
     </form>
 
@@ -4808,6 +4812,27 @@ textarea::placeholder {
   const loginSection = document.getElementById('loginSection');
   const dashboardSection = document.getElementById('dashboardSection');
   const loginForm = document.getElementById('loginForm');
+  const mostraPassword = document.getElementById('mostraPassword');
+const campoPassword = document.getElementById('password');
+
+function nascondiPassword() {
+  mostraPassword.checked = false;
+  campoPassword.type = 'password';
+}
+
+mostraPassword.addEventListener('change', () => {
+  campoPassword.type = mostraPassword.checked
+    ? 'text'
+    : 'password';
+});
+
+loginForm.addEventListener('submit', nascondiPassword);
+window.addEventListener('pageshow', nascondiPassword);
+
+document.getElementById('logoutButton')
+  .addEventListener('click', nascondiPassword);
+
+nascondiPassword();
   const loginMessage = document.getElementById('loginMessage');
   const requestMessage = document.getElementById('requestMessage');
   const globalMessage = document.getElementById('globalMessage');
