@@ -184,7 +184,12 @@
         <input id="password" type="password"
           placeholder="Inserisci la password"
           autocomplete="current-password" required>
-
+<label for="mostraPassword" style="display:flex; align-items:center; gap:9px; cursor:pointer; font-weight:normal;">
+  <input id="mostraPassword" type="checkbox"
+    style="width:19px; height:19px; min-height:0; padding:0; margin:0; accent-color:#286A96;">
+  Mostra password
+</label>
+        
         <button class="login-button" type="submit" id="loginButton">
           ACCEDI
         </button>
@@ -246,6 +251,27 @@
   const recoverySection = document.getElementById('recoverySection');
 
   const loginForm = document.getElementById('loginForm');
+  const mostraPassword = document.getElementById('mostraPassword');
+const campoPassword = document.getElementById('password');
+
+function nascondiPassword() {
+  mostraPassword.checked = false;
+  campoPassword.type = 'password';
+}
+
+mostraPassword.addEventListener('change', () => {
+  campoPassword.type = mostraPassword.checked
+    ? 'text'
+    : 'password';
+});
+
+loginForm.addEventListener('submit', nascondiPassword);
+window.addEventListener('pageshow', nascondiPassword);
+
+document.getElementById('forgotPasswordLink')
+  .addEventListener('click', nascondiPassword);
+
+nascondiPassword();
   const loginMessage = document.getElementById('loginMessage');
   const loginButton = document.getElementById('loginButton');
 
