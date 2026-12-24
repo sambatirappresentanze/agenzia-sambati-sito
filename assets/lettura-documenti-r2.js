@@ -47,7 +47,7 @@ function mostra(feedback, testo, errore = false) {
   feedback.hidden = false;
 
   feedback.className =
-    errore ? 'mandante-create-error' : '';
+        errore ? 'mandante-create-error r2-lettura-error' : '';
 
   feedback.textContent = testo;
 
