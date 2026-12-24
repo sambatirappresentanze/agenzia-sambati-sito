@@ -1,5 +1,6 @@
 // Agenzia Sambati — Archivio documentale condiviso (COLLAUDO)
 // Gestione URL, versioni, verifica manuale e visibilità. Nessun caricamento o richiesta automatica a servizi esterni.
+import { apriDocumentoR2 } from './lettura-documenti-r2.js';
 const CATEGORIE = {
   cataloghi: 'Cataloghi', listini: 'Listini', schede_tecniche: 'Schede tecniche',
   manuali_installazione: 'Manuali di installazione', certificazioni: 'Certificazioni',
@@ -184,6 +185,38 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
           if (d.visibilita !== 'solo_agenzia') {
             box.append(el('p','Per modificare o verificare nuovamente questo collegamento, ripristina prima la visibilità Solo agenzia.'));
           }
+        }
+                if (
+          d.origine === 'r2' &&
+          aziende.some(
+            a => a.id === d.azienda_id &&
+                 a.stato === 'attiva'
+          )
+        ) {
+
+          const feedbackLettura = el('p');
+
+          feedbackLettura.hidden = true;
+
+          feedbackLettura.setAttribute('role','status');
+
+          const apri = bottone('Apri documento', () => {
+
+            void apriDocumentoR2({
+              supabase,
+              documento: d,
+              pulsante: apri,
+              feedback: feedbackLettura,
+              attiva: () =>
+                validaRichiesta() && apri.isConnected
+            });
+
+          });
+
+          bar.append(apri);
+
+          box.append(feedbackLettura);
+
         }
         bar.append(bottone('Storico versioni',() => storico(d,0)));
       }
