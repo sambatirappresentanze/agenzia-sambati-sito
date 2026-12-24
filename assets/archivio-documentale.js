@@ -123,7 +123,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       area.replaceChildren(); errore(area,'Impossibile caricare le aziende.'); area.append(bottone('Riprova', inizializza));
     }
   }
-  async function elenco(conferma = '', avviso = '') {
+    async function elenco(conferma = '', avviso = '', tornaInAlto = false) {
     if (!attiva()) return;
     const richiesta = ++sequenza;
     const validaRichiesta = () => attiva() && richiesta === sequenza;
@@ -228,15 +228,22 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       if (pagina > 0) nav.append(bottone('Precedente',() => {pagina--; void elenco();}));
       if (docs.length > PAGINA) nav.append(bottone('Successiva',() => {pagina++; void elenco();}));
         } catch { if (validaRichiesta()) {risultati.replaceChildren(); errore(risultati,'Impossibile caricare i documenti. Utilizza Aggiorna.');} }
-    finally {
-      // Scorrimento verso il messaggio dopo il rendering dell'elenco
-      const destinazione = riquadroConferma || (avviso ? feedback : null);
+        finally {
+      // Scorrimento verso la conferma o l'archivio documentale
+      const destinazione = riquadroConferma ||
+        (avviso ? feedback : tornaInAlto ? strumenti : null);
+
       if (destinazione && validaRichiesta()) {
         window.requestAnimationFrame(() => {
           if (!validaRichiesta() || !destinazione.isConnected) return;
+
+          if (destinazione === strumenti) {
+            destinazione.style.scrollMarginTop = '20px';
+          }
+
           destinazione.scrollIntoView({
             behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            block: 'center'
+            block: destinazione === strumenti ? 'start' : 'center'
           });
         });
       }
@@ -698,7 +705,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       autorizzaUscita,
       registraEditor,
       chiudiEditor,
-      tornaElenco: () => { void elenco(); },
+            tornaElenco: () => { void elenco('','',true); },
       ui: {
         el,
         bottone,
@@ -727,7 +734,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     form.append(el('p',azione==='nuova_versione'?'La versione precedente verrà conservata come riferimento. Il contenuto remoto potrebbe cambiare anche mantenendo lo stesso URL.':'Visibilità iniziale: solo agenzia. Indicizzazione IA disabilitata. Verifica del collegamento non automatica.'));
     const bar=el('div','','mandante-create-actions');form.append(bar);
     const salva=el('button','Salva documento','mandante-create-button');salva.type='submit';
-    const annulla=bottone('Annulla',()=>{if(autorizzaUscita()){chiudiEditor(form);void elenco();}});bar.append(salva,annulla);
+        const annulla=bottone('Annulla',()=>{if(autorizzaUscita()){chiudiEditor(form);void elenco('','',true);}});bar.append(salva,annulla);
     const msg=el('p','','mandante-create-error');msg.setAttribute('role','alert');form.append(msg);
     const campi=[a,t,c,u,dal,al,n];let inCorso=false;let incerto=false;
     registraEditor(form,campi,()=>inCorso);
