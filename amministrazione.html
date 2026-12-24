@@ -2101,6 +2101,33 @@ button.sambati-delete-button:disabled {
   display: none;
 }
 
+  .r2-lettura-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #FEE4E2;
+  color: #B42318;
+  border: 1px solid #B42318;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+
+.r2-lettura-error::before {
+  content: "!";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 @media (max-width: 650px) {
 
   #mandanteCreateForm {
