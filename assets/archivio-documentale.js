@@ -1,6 +1,7 @@
 // Agenzia Sambati — Archivio documentale condiviso (COLLAUDO)
 // Gestione URL, versioni, verifica manuale e visibilità. Nessun caricamento o richiesta automatica a servizi esterni.
 import { apriDocumentoR2 } from './lettura-documenti-r2.js';
+import { montaCaricamentoDocumentoR2 } from './caricamento-documenti-r2.js';
 const CATEGORIE = {
   cataloghi: 'Cataloghi', listini: 'Listini', schede_tecniche: 'Schede tecniche',
   manuali_installazione: 'Manuali di installazione', certificazioni: 'Certificazioni',
@@ -147,9 +148,12 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     const azioni = el('div','','mandante-create-actions'); strumenti.append(azioni);
     const aggiungi = bottone('+ Collega documento', () => editor('crea'));
     aggiungi.disabled = !aziende.some(a => a.stato === 'attiva' && (!azienda || a.id === azienda.id));
-    const carica = bottone('+ Carica documento', () => {}); carica.disabled = true;
+        const carica = bottone('+ Carica documento', editorCaricamentoR2);
+    carica.disabled = aggiungi.disabled;
+
     azioni.append(aggiungi,carica,bottone('Aggiorna', () => elenco()));
-    strumenti.append(el('p','Caricamenti fisici non ancora abilitati. Collegamenti registrati inizialmente solo per l’agenzia, senza indicizzazione IA.'));
+
+    strumenti.append(el('p','Caricamento PDF in fase di collaudo. I nuovi documenti sono inizialmente riservati all’agenzia, senza indicizzazione IA.'));
     const risultati = el('div'); area.append(risultati); risultati.append(el('p','Caricamento documenti…'));
     try {
       let q = supabase.from('mandanti_documenti').select(CAMPI).eq('versione_corrente',true).order('titolo').order('id');
@@ -670,7 +674,41 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       }
     });
   }
+  function editorCaricamentoR2() {
 
+    if (!attiva() || !autorizzaUscita()) return;
+
+    if (!aziende.some(a =>
+      a.stato === 'attiva' &&
+      (!azienda || a.id === azienda.id)
+    )) return;
+
+    const richiesta = ++sequenza;
+
+    area.replaceChildren();
+
+    montaCaricamentoDocumentoR2({
+      area,
+      aziende,
+      azienda,
+      filtroAzienda,
+      filtroCategoria,
+      categorie: CATEGORIE,
+      attiva: () => attiva() && richiesta === sequenza,
+      autorizzaUscita,
+      registraEditor,
+      chiudiEditor,
+      tornaElenco: () => { void elenco(); },
+      ui: {
+        el,
+        bottone,
+        campo,
+        opzione,
+        selectAziende
+      }
+    });
+
+  }
   function editor(azione,d=null) {
     if (!attiva() || !autorizzaUscita()) return;
     ++sequenza; area.replaceChildren();
