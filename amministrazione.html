@@ -4362,8 +4362,20 @@ textarea::placeholder {
     <label>PEC</label>
     <input id="detailPec" type="text">
 
-    <label>Codice SDI</label>
+        <label>Codice SDI</label>
     <input id="detailCodiceSdi" type="text">
+
+    <label for="detailIban">Codice IBAN</label>
+    <input id="detailIban" type="text"
+           autocomplete="off" autocapitalize="characters"
+           spellcheck="false" maxlength="80" disabled>
+
+    <label for="detailIstitutoBancario">Istituto Bancario</label>
+    <input id="detailIstitutoBancario" type="text"
+           autocomplete="off" maxlength="200" disabled>
+
+    <div id="detailDatiBancariMessage" class="hidden"
+         role="status"></div>
 
     <label>Categorie</label>
     <div id="detailCategorie"></div>
@@ -4877,7 +4889,9 @@ nascondiPassword();
   }
 
      function showLogin() {
-
+    azzeraDatiBancariCliente();
+    clientDetailInitialState = null;
+       
     loginSection.classList.remove('hidden');
 
     dashboardSection.classList.add('hidden');
@@ -5206,7 +5220,7 @@ document.getElementById('ccClientiCount').textContent =
     const { data: manual, error: manualError } =
       await supabase
         .from('clienti_agenzia')
-        .select('*');
+                .select('id, archiviato_at, cap, categorie, cellulare, citta, codice_fiscale, codice_sdi, created_at, email, indirizzo_destinazione_merci, indirizzo_sede_legale, note_riservate, partita_iva, pec, provenienza_contatto, provincia, ragione_sociale, referente, ruolo_referente, sito_internet, stato_cliente, telefono');
 
     // SE LA SECONDA TABELLA HA UN ERRORE,
     // NON BLOCCARE I CLIENTI REGISTRATI
@@ -5218,7 +5232,7 @@ document.getElementById('ccClientiCount').textContent =
 const { data: integrated, error: integratedError } =
   await supabase
     .from('clienti_dati_integrativi')
-    .select('*');
+        .select('richiesta_id, cap, cellulare, codice_sdi, indirizzo_destinazione_merci, indirizzo_sede_legale, note_riservate, pec, provenienza_contatto, ruolo_referente, sito_internet, stato_cliente');
 
 if (integratedError) throw integratedError;
 
@@ -11759,10 +11773,147 @@ function getClientFormState(containerId) {
 }
 
 // FINE CONTROLLO MODIFICHE NON SALVATE CLIENTI
-  
+  // GESTIONE RISERVATA DATI BANCARI CLIENTE
+
+let statoDatiBancariCliente = null;
+
+function azzeraDatiBancariCliente() {
+  statoDatiBancariCliente = null;
+
+  for (const id of ['detailIban', 'detailIstitutoBancario']) {
+    const campo = document.getElementById(id);
+    campo.value = '';
+    campo.disabled = true;
+  }
+
+  const messaggio =
+    document.getElementById('detailDatiBancariMessage');
+
+  messaggio.textContent = '';
+  messaggio.classList.add('hidden');
+}
+
+async function caricaDatiBancariCliente(cliente) {
+
+  const stato = {
+    cliente,
+    pronto: false,
+    inCaricamento: true,
+    iban: null,
+    istituto: null
+  };
+
+  statoDatiBancariCliente = stato;
+
+  const iban = document.getElementById('detailIban');
+  const istituto = document.getElementById('detailIstitutoBancario');
+  const messaggio =
+    document.getElementById('detailDatiBancariMessage');
+
+  const versioneSessione = versioneSessioneAdmin;
+
+  const attuale = () =>
+    statoDatiBancariCliente === stato &&
+    currentClient === cliente &&
+    versioneSessione === versioneSessioneAdmin &&
+    !!utenteSessioneAdmin &&
+    !uscitaAdminAvviata &&
+    !dashboardSection.classList.contains('hidden') &&
+    !document.getElementById('clientDetailView')
+      .classList.contains('hidden');
+
+  messaggio.textContent = 'Caricamento coordinate bancarie…';
+  messaggio.classList.remove('hidden');
+
+  try {
+
+    const manuale = cliente.origine === 'manuale';
+
+    const { data, error } = await supabase
+      .from(manuale
+        ? 'clienti_agenzia'
+        : 'clienti_dati_integrativi')
+      .select('iban, istituto_bancario')
+      .eq(manuale ? 'id' : 'richiesta_id', cliente.id)
+      .maybeSingle();
+
+    if (!attuale()) return;
+
+    if (error || (manuale && !data)) {
+      throw new Error('Dati bancari non disponibili');
+    }
+
+    stato.iban = data?.iban ?? null;
+    stato.istituto = data?.istituto_bancario ?? null;
+
+    const statoIniziale = JSON.parse(clientDetailInitialState);
+
+    for (const campo of statoIniziale) {
+      if (campo.id === 'detailIban') {
+        campo.value = stato.iban || '';
+      }
+      if (campo.id === 'detailIstitutoBancario') {
+        campo.value = stato.istituto || '';
+      }
+    }
+
+    clientDetailInitialState = JSON.stringify(statoIniziale);
+
+    iban.value = stato.iban || '';
+    istituto.value = stato.istituto || '';
+
+    iban.disabled = false;
+    istituto.disabled = false;
+
+    stato.pronto = true;
+
+    messaggio.textContent = '';
+    messaggio.classList.add('hidden');
+
+  } catch {
+
+    if (!attuale()) return;
+
+    messaggio.textContent =
+      'Coordinate bancarie non disponibili. Torna all’elenco e riapri la scheda.';
+
+    messaggio.classList.remove('hidden');
+
+  } finally {
+
+    stato.inCaricamento = false;
+
+  }
+}
+
+// FINE GESTIONE RISERVATA DATI BANCARI CLIENTE
 // APERTURA SCHEDA ANAGRAFICA CLIENTE
 
 function openClientDetail(client, scorriInAlto = true) {
+
+  if (scorriInAlto) {
+
+    if (document.getElementById('saveClientChangesButton').disabled) {
+      alert('Attendi il completamento dell’operazione in corso.');
+      return;
+    }
+
+    if (currentClient &&
+        !document.getElementById('clientDetailView')
+          .classList.contains('hidden') &&
+        clientDetailInitialState !== null &&
+        getClientFormState('clientDetailView') !==
+          clientDetailInitialState) {
+
+      if (!confirm('Sono presenti modifiche non salvate. Vuoi proseguire senza salvarle?')) {
+        return;
+      }
+
+    }
+
+  }
+
+  azzeraDatiBancariCliente();
   currentClient = client;
 
   const fields = {
@@ -11871,6 +12022,8 @@ deleteButton.classList.toggle(
 clientDetailInitialState =
   getClientFormState('clientDetailView');
 
+void caricaDatiBancariCliente(client);
+
 if (scorriInAlto) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -11882,7 +12035,12 @@ function iniziaOperazioneCliente(pulsante, testoAttesa) {
   const pulsanteSalva =
     document.getElementById('saveClientChangesButton');
 
-  if (pulsante.disabled || pulsanteSalva.disabled) {
+   if (pulsante.disabled || pulsanteSalva.disabled) {
+    return null;
+  }
+
+  if (statoDatiBancariCliente?.inCaricamento) {
+    alert('Attendi il caricamento della scheda cliente.');
     return null;
   }
 
@@ -11988,7 +12146,9 @@ document.getElementById('deleteClientButton')
       document.getElementById('clientCategoriesOverview')
         .classList.remove('hidden');
 
-      currentClient = null;
+      azzeraDatiBancariCliente();
+clientDetailInitialState = null;
+currentClient = null;
 
       const confermaEliminazione =
     document.getElementById('newClientMessage');
@@ -12071,7 +12231,9 @@ document.getElementById('archiveClientButton')
       document.getElementById('clientCategoriesOverview')
         .classList.remove('hidden');
 
-      currentClient = null;
+      azzeraDatiBancariCliente();
+clientDetailInitialState = null;
+currentClient = null;
 
       const confermaArchivio =
     document.getElementById('newClientMessage');
@@ -12162,7 +12324,9 @@ document.getElementById('restoreClientButton')
       document.getElementById('archivedClientsView')
         .classList.add('hidden');
 
-      currentClient = null;
+      azzeraDatiBancariCliente();
+clientDetailInitialState = null;
+currentClient = null;
 
       const confermaRipristino =
     document.getElementById('newClientMessage');
@@ -12267,7 +12431,9 @@ function returnToClientsOverview() {
 
   document.getElementById('clientSearch').value = '';
 
-  currentClient = null;
+  azzeraDatiBancariCliente();
+clientDetailInitialState = null;
+currentClient = null;
 
   renderClients();
 
@@ -12299,8 +12465,112 @@ document.getElementById('saveClientChangesButton')
 
     message.textContent = '';
     message.classList.add('hidden');
-    const getValue = id =>
+       const getValue = id =>
       document.getElementById(id).value.trim();
+    const sessioneSalvataggio = versioneSessioneAdmin;
+    const clienteSalvataggio = currentClient;
+    const utenteSalvataggio = utenteSessioneAdmin;
+
+    const salvataggioAttuale = () =>
+      !!utenteSalvataggio &&
+      utenteSessioneAdmin === utenteSalvataggio &&
+      versioneSessioneAdmin === sessioneSalvataggio &&
+      currentClient === clienteSalvataggio &&
+      !uscitaAdminAvviata &&
+      !dashboardSection.classList.contains('hidden');
+
+    if (!salvataggioAttuale()) return;
+    const statoBancario = statoDatiBancariCliente;
+
+    if (!statoBancario ||
+        statoBancario.cliente !== currentClient ||
+        !statoBancario.pronto) {
+
+      message.textContent =
+        'Attendi il caricamento delle coordinate bancarie. Se non disponibili, riapri la scheda cliente.';
+
+      message.classList.remove('hidden');
+      return;
+    }
+
+    const ibanInserito =
+      getValue('detailIban').replace(/\s+/g, '');
+
+    const iban =
+      ibanInserito.toUpperCase() || null;
+
+    const istituto =
+      getValue('detailIstitutoBancario') || null;
+
+    if (iban !== null) {
+
+      let valido =
+        /^[A-Za-z0-9]+$/.test(ibanInserito) &&
+        /^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban) &&
+        Number(iban.slice(2, 4)) >= 2 &&
+        Number(iban.slice(2, 4)) <= 98;
+
+      if (valido && iban.startsWith('IT')) {
+
+        valido =
+          /^IT[0-9]{2}[A-Z][0-9]{10}[A-Z0-9]{12}$/.test(iban);
+
+      }
+
+      if (valido) {
+
+        const sequenza = iban.slice(4) + iban.slice(0, 4);
+        let resto = 0;
+
+        for (const carattere of sequenza) {
+
+          const codice = carattere.charCodeAt(0);
+
+          resto = codice >= 65
+            ? (resto * 100 + codice - 55) % 97
+            : (resto * 10 + codice - 48) % 97;
+
+        }
+
+        valido = resto === 1;
+
+      }
+
+      if (!valido) {
+
+        message.textContent =
+          'Il codice IBAN inserito non è formalmente valido.';
+
+        message.classList.remove('hidden');
+        document.getElementById('detailIban').focus();
+        return;
+
+      }
+
+    }
+
+    if (istituto !== null &&
+        (istituto.length > 200 ||
+         /[\u0000-\u001F\u007F-\u009F]/.test(istituto))) {
+
+      message.textContent =
+        'Controlla il nome dell’istituto bancario.';
+
+      message.classList.remove('hidden');
+      document.getElementById('detailIstitutoBancario').focus();
+      return;
+
+    }
+
+    const datiBancari = {};
+
+    if (iban !== statoBancario.iban) {
+      datiBancari.iban = iban;
+    }
+
+    if (istituto !== statoBancario.istituto) {
+      datiBancari.istituto_bancario = istituto;
+    }
 
     const categorie = Array.from(
       document.querySelectorAll('#detailCategorie input:checked')
@@ -12365,7 +12635,8 @@ document.getElementById('saveClientChangesButton')
           cellulare: getValue('detailCellulare'),
           sito_internet: getValue('detailSitoInternet'),
           pec: getValue('detailPec'),
-          codice_sdi: getValue('detailCodiceSdi'),
+                    codice_sdi: getValue('detailCodiceSdi'),
+           ...datiBancari,
           stato_cliente: getValue('detailStatoCliente'),
           provenienza_contatto: getValue('detailProvenienza'),
           note_riservate: getValue('detailNoteRiservate')
@@ -12409,6 +12680,7 @@ document.getElementById('saveClientChangesButton')
         // PRIMA TABELLA SALVATA CORRETTAMENTE
 
         salvataggioParziale = true;
+                if (!salvataggioAttuale()) return;
         
               const datiIntegrativi = {
           richiesta_id: currentClient.id,
@@ -12419,7 +12691,8 @@ document.getElementById('saveClientChangesButton')
           cellulare: getValue('detailCellulare'),
           sito_internet: getValue('detailSitoInternet'),
           pec: getValue('detailPec'),
-          codice_sdi: getValue('detailCodiceSdi'),
+                     codice_sdi: getValue('detailCodiceSdi'),
+           ...datiBancari,
           stato_cliente: getValue('detailStatoCliente'),
           provenienza_contatto: getValue('detailProvenienza'),
           note_riservate: getValue('detailNoteRiservate')
@@ -12447,12 +12720,16 @@ document.getElementById('saveClientChangesButton')
                salvataggioParziale = false;
       }
 
-      // AGGIORNAMENTO ARCHIVIO E CONFERMA UNICA
+           // AGGIORNAMENTO ARCHIVIO E CONFERMA UNICA
+
+      if (!salvataggioAttuale()) return;
 
       const clientId = currentClient.id;
       const clientOrigin = currentClient.origine;
 
       await loadClients();
+
+      if (!salvataggioAttuale()) return;
 
       const updatedClient = registeredClients.find(client =>
         client.id === clientId &&
@@ -12485,9 +12762,12 @@ document.getElementById('saveClientChangesButton')
         message.classList.remove('hidden');
 
       }
+           
+          } catch {
 
-           } catch (error) {
-      console.error('Errore salvataggio scheda cliente:', error);
+      if (!salvataggioAttuale()) return;
+
+      console.error('Errore salvataggio scheda cliente.');
 
       SambatiConferme.rimuovi(message);
 
@@ -12496,13 +12776,12 @@ document.getElementById('saveClientChangesButton')
         message.textContent =
           'ATTENZIONE: i dati anagrafici principali sono stati salvati, ' +
           'ma il salvataggio dei dati integrativi non è stato confermato. ' +
-          'Verifica i dati e riprova il salvataggio. ' +
-          'Dettaglio: ' + error.message;
+          'Verifica i dati e riprova il salvataggio.';
 
       } else {
 
         message.textContent =
-          'Errore durante il salvataggio: ' + error.message;
+          'Errore durante il salvataggio. Verifica i dati e riprova.';
 
       }
 
@@ -12812,7 +13091,9 @@ function bloccaAreaAdmin() {
   versioneSessioneAdmin++;
 
   utenteSessioneAdmin = null;
-
+  azzeraDatiBancariCliente();
+  clientDetailInitialState = null;
+  
   dashboardSection.classList.add('hidden');
   dashboardSection.inert = true;
 
@@ -15072,10 +15353,10 @@ function openWorkspace(targetId) {
 
   }
 
-  // RIPRISTINO GESTIONE CLIENTI
+    // RIPRISTINO GESTIONE CLIENTI
 
-  if (targetId === 'gestione-clienti') {
-
+  if (targetId === 'gestione-clienti' ||
+      paginaAttiva?.id === 'gestione-clienti') {
     if (returnToClientsOverview() === false) return;
 
   }
