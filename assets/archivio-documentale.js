@@ -694,8 +694,9 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
 
     area.replaceChildren();
 
-    montaCaricamentoDocumentoR2({
+        montaCaricamentoDocumentoR2({
       area,
+      supabase,
       aziende,
       azienda,
       filtroAzienda,
@@ -705,7 +706,28 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       autorizzaUscita,
       registraEditor,
       chiudiEditor,
-            tornaElenco: () => { void elenco('','',true); },
+      tornaElenco: () => { void elenco('','',true); },
+
+      completato: metadati => {
+
+        if (!attiva() || richiesta !== sequenza) return;
+
+        if (filtroAzienda && filtroAzienda !== metadati.azienda_id) {
+          filtroAzienda = metadati.azienda_id;
+        }
+
+        if (filtroCategoria && filtroCategoria !== metadati.categoria) {
+          filtroCategoria = metadati.categoria;
+        }
+
+        pagina = 0;
+
+        void elenco('Documento caricato correttamente.');
+
+        aggiornaContatore?.();
+
+      },
+
       ui: {
         el,
         bottone,
