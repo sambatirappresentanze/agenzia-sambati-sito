@@ -829,7 +829,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
 
     bar.append(salva,annulla);
 
-    const msg = el('p','','mandante-create-error');
+        const msg = el('p','','mandante-create-error r2-lettura-error');
     msg.setAttribute('role','alert');
     form.append(msg);
 
