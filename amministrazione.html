@@ -2178,6 +2178,21 @@ button.sambati-delete-button:disabled {
 
 /* FINE DISTANZIAMENTO SCHEDA ANAGRAFICA CLIENTE */
   
+  /* VISUALIZZAZIONE SEMPLIFICATA SETTORI CLIENTI */
+
+#gestione-clienti:has(
+  > .client-category-view:not(.hidden),
+  > #clientDetailView:not(.hidden)
+) > :is(
+  .stats:has(#clientCount),
+  .stats:has(#totalCount),
+  section.panel:has(#requestsTable)
+) {
+  display: none !important;
+}
+
+/* FINE VISUALIZZAZIONE SEMPLIFICATA SETTORI CLIENTI */
+  
   /* STANDARD GENERALE COLORE CAMPI COMPILABILI */
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]),
@@ -2193,6 +2208,7 @@ textarea::placeholder {
 }
 
 /* FINE STANDARD GENERALE COLORE CAMPI COMPILABILI */
+  
   /* STILE RISULTATI RICERCA CLIENTI */
 
 #clientSearchResults {
