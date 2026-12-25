@@ -844,7 +844,21 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       attiva() &&
       richiesta === sequenza &&
       form.isConnected;
+    window.requestAnimationFrame(() => {
 
+      if (!valido()) return;
+
+      form.style.scrollMarginTop = '20px';
+
+      form.scrollIntoView({
+        behavior: window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches ? 'auto' : 'smooth',
+        block: 'start'
+      });
+
+    });
+    
     form.addEventListener('submit',async e => {
 
       e.preventDefault();
