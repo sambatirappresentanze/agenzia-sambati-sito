@@ -12884,21 +12884,7 @@ function openClientCategory(category) {
 }
 
 function closeClientCategory() {
-
-  const views = [
-    'categoryViewEdilizia',
-    'categoryViewImpiantistica',
-    'categoryViewStudi',
-    'categoryViewCostruttori'
-  ];
-
-  views.forEach(id => {
-    document.getElementById(id).classList.add('hidden');
-  });
-
-  document.getElementById('clientCategoriesOverview')
-    .classList.remove('hidden');
-
+  return returnToClientsOverview();
 }
 window.openClientCategory = openClientCategory;
 window.closeClientCategory = closeClientCategory;
