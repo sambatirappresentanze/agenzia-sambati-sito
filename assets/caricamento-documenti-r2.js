@@ -54,7 +54,49 @@ const MESSAGGI_CARICAMENTO = {
 
 };
 
-function messaggioCaricamento(motivo) {
+const MESSAGGI_NUOVA_VERSIONE = {
+
+  nuova_versione_non_abilitata:
+    'Il caricamento delle nuove versioni PDF non è ancora abilitato.',
+
+  operazione_non_abilitata:
+    'Il caricamento delle nuove versioni PDF non è ancora abilitato.',
+
+  caricamento_non_abilitato:
+    'Il caricamento delle nuove versioni PDF non è ancora abilitato.',
+
+  documento_gia_modificato:
+    'Il documento è stato aggiornato. Torna all’archivio e riaprilo.',
+
+  versione_documentale_in_sospeso:
+    'Una nuova versione è già in corso oppure deve essere verificata. Non ripetere l’operazione.',
+
+  documento_non_disponibile:
+    'Il documento non è disponibile per una nuova versione.',
+
+  versione_corrente_non_confermata:
+    'La versione precedente richiede una verifica prima di proseguire.',
+
+  documento_originale_non_conforme:
+    'Incoerenza del documento originale. È necessaria una verifica.',
+
+  limite_versioni_raggiunto:
+    'Il documento ha raggiunto il limite delle versioni consentite.',
+
+  dati_nuova_versione_non_validi:
+    'Dati documentali non validi. Torna all’archivio e riapri il documento.'
+
+};
+
+function messaggioCaricamento(motivo, nuovaVersione = false) {
+
+  if (
+    nuovaVersione &&
+    typeof motivo === 'string' &&
+    Object.hasOwn(MESSAGGI_NUOVA_VERSIONE, motivo)
+  ) {
+    return MESSAGGI_NUOVA_VERSIONE[motivo];
+  }
 
   return typeof motivo === 'string' &&
     Object.hasOwn(MESSAGGI_CARICAMENTO, motivo)
@@ -95,41 +137,87 @@ async function controllaPdf(file) {
 export function montaCaricamentoDocumentoR2({
   area, supabase, aziende, azienda, filtroAzienda, filtroCategoria,
   categorie, attiva, autorizzaUscita, registraEditor,
-  chiudiEditor, tornaElenco, completato, ui
+  chiudiEditor, tornaElenco, completato, ui,
+  documento = null
 }) {
   const { el, bottone, campo, opzione, selectAziende } = ui;
+
+  const nuovaVersione = documento !== null;
+
+  const testoSalva = nuovaVersione
+    ? 'Carica nuova versione'
+    : 'Carica documento';
+
   const form = el('form', '', 'archivio-doc-box');
   area.append(form);
-  form.append(el('h3', 'Carica documento PDF'));
+
+  form.append(
+    el('h3', nuovaVersione
+      ? 'Nuova versione PDF'
+      : 'Carica documento PDF')
+  );
 
   const a = campo(form, 'Azienda mandante *', 'azienda', 'select');
   selectAziende(a, true, 'Seleziona azienda');
-  a.value = azienda?.id || filtroAzienda || '';
+  a.value = documento?.azienda_id || azienda?.id || filtroAzienda || '';
   a.required = true;
-  a.disabled = !!azienda;
+  a.disabled = nuovaVersione || !!azienda;
+
+  if (nuovaVersione) {
+
+    form.append(
+      el('p', 'Versione attuale: ' + documento.numero_versione),
+      el('p', 'Nuova versione: ' + (documento.numero_versione + 1)),
+      el('p', 'File attuale: ' + (documento.nome_file || 'Non disponibile'))
+    );
+
+  }
 
   const c = campo(form, 'Categoria *', 'categoria', 'select');
   opzione(c, '', 'Seleziona categoria');
+
   for (const [k, v] of Object.entries(categorie)) {
     opzione(c, k, v);
   }
-  c.value = filtroCategoria || '';
+
+  c.value = documento?.categoria || filtroCategoria || '';
   c.required = true;
 
   const t = campo(form, 'Titolo del documento *', 'titolo');
   t.required = true;
   t.maxLength = 250;
+  t.value = documento?.titolo || '';
 
-  const f = campo(form, 'File PDF *', 'file', 'file');
+  const f = campo(
+    form,
+    nuovaVersione ? 'Nuovo file PDF *' : 'File PDF *',
+    'file',
+    'file'
+  );
+
   f.accept = '.pdf,application/pdf';
   f.required = true;
+
   form.append(el('p', 'Dimensione massima: 20 MB.'));
 
   const dal = campo(form, 'Validità dal', 'dal', 'date');
   const al = campo(form, 'Validità al', 'al', 'date');
+
+  dal.value = documento?.data_validita_dal || '';
+  al.value = documento?.data_validita_al || '';
+
   const n = campo(form, 'Note', 'note', 'textarea');
   n.rows = 4;
   n.maxLength = 5000;
+  n.value = documento?.note || '';
+
+  if (nuovaVersione) {
+
+    form.append(
+      el('p', 'La versione precedente sarà conservata nello storico.')
+    );
+
+  }
 
   form.append(
     el('p', 'Visibilità iniziale: Solo agenzia.'),
@@ -138,7 +226,7 @@ export function montaCaricamentoDocumentoR2({
   );
 
   const bar = el('div', '', 'mandante-create-actions');
-  const salva = el('button', 'Carica documento', 'mandante-create-button');
+  const salva = el('button', testoSalva, 'mandante-create-button');
   salva.type = 'submit';
 
   const annulla = bottone('Annulla', () => {
@@ -165,7 +253,7 @@ export function montaCaricamentoDocumentoR2({
     if (!inCorso && !bloccato) msg.textContent = '';
   });
 
-  form.addEventListener('submit', async e => {
+    form.addEventListener('submit', async e => {
     e.preventDefault();
 
     if (!valido() || inCorso || bloccato) return;
@@ -188,6 +276,34 @@ export function montaCaricamentoDocumentoR2({
       return;
     }
 
+    if (nuovaVersione && (
+
+      documento.azienda_id !== a.value ||
+
+      documento.origine !== 'r2' ||
+
+      documento.visibilita !== 'solo_agenzia' ||
+
+      documento.indicizzabile_ia !== false ||
+
+      !Number.isSafeInteger(documento.numero_versione) ||
+
+      documento.numero_versione <= 0 ||
+
+      documento.numero_versione >= 2147483647 ||
+
+      !Number.isSafeInteger(documento.revisione) ||
+
+      documento.revisione < documento.numero_versione ||
+
+      documento.revisione >= Number.MAX_SAFE_INTEGER
+
+    )) {
+      msg.textContent =
+        'Documento non disponibile per una nuova versione. Torna all’archivio.';
+      return;
+    }
+
     const file = f.files?.[0];
 
     const metadati = {
@@ -196,7 +312,16 @@ export function montaCaricamentoDocumentoR2({
       titolo: t.value.trim(),
       note: n.value.trim() || null,
       data_validita_dal: dal.value || null,
-      data_validita_al: al.value || null
+      data_validita_al: al.value || null,
+
+      ...(nuovaVersione
+        ? {
+            azione: 'nuova_versione',
+            documento_id: documento.id,
+            revisione_attesa: documento.revisione
+          }
+        : {})
+
     };
 
     let invioAvviato = false;
@@ -234,11 +359,26 @@ export function montaCaricamentoDocumentoR2({
 
       if (esito.stato === 'eseguita') {
 
+        if (nuovaVersione && (
+
+          esito.documento_id !== documento.id ||
+
+          esito.numero_versione !== documento.numero_versione + 1 ||
+
+          esito.revisione !== documento.revisione + 1
+
+        )) {
+          bloccato = true;
+          msg.textContent =
+            messaggioCaricamento('esito_operazione_non_confermato');
+          return;
+        }
+
         eseguito = true;
         bloccato = true;
 
         chiudiEditor(form);
-        completato(metadati);
+        completato(metadati, esito);
 
         return;
 
@@ -248,10 +388,15 @@ export function montaCaricamentoDocumentoR2({
         [
           'caricamento_identico_incerto',
           'caricamento_identico_in_corso',
-          'caricamento_identico_da_verificare'
+          'caricamento_identico_da_verificare',
+          'versione_documentale_in_sospeso',
+          'documento_gia_modificato',
+          'versione_corrente_non_confermata',
+          'documento_originale_non_conforme'
         ].includes(esito.motivo);
 
-      msg.textContent = messaggioCaricamento(esito.motivo);
+      msg.textContent =
+        messaggioCaricamento(esito.motivo, nuovaVersione);
 
     } catch {
 
@@ -259,10 +404,13 @@ export function montaCaricamentoDocumentoR2({
 
       if (eseguito) {
         bloccato = true;
-        msg.textContent = 'Documento caricato. Torna all’archivio per aggiornare l’elenco.';
+        msg.textContent = nuovaVersione
+          ? 'Nuova versione registrata. Torna all’archivio per aggiornare l’elenco.'
+          : 'Documento caricato. Torna all’archivio per aggiornare l’elenco.';
       } else if (invioAvviato) {
         bloccato = true;
-        msg.textContent = messaggioCaricamento('esito_operazione_non_confermato');
+        msg.textContent =
+          messaggioCaricamento('esito_operazione_non_confermato');
       } else {
         msg.textContent = 'Impossibile controllare il file selezionato.';
       }
@@ -273,10 +421,10 @@ export function montaCaricamentoDocumentoR2({
 
       if (valido()) {
         campi.forEach(x => x.disabled = bloccato);
-        a.disabled = bloccato || !!azienda;
+        a.disabled = bloccato || !!azienda || nuovaVersione;
         salva.disabled = bloccato;
         annulla.disabled = false;
-        salva.textContent = 'Carica documento';
+        salva.textContent = testoSalva;
       }
 
     }
