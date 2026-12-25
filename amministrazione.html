@@ -2193,6 +2193,20 @@ button.sambati-delete-button:disabled {
 
 /* FINE VISUALIZZAZIONE SEMPLIFICATA SETTORI CLIENTI */
   
+  /* CONTATORE TITOLO SETTORI CLIENTI */
+
+#gestione-clienti .client-category-view > h3 {
+  color: #173F60;
+}
+
+#gestione-clienti .client-category-title-count {
+  color: #F07824;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* FINE CONTATORE TITOLO SETTORI CLIENTI */
+  
   /* STANDARD GENERALE COLORE CAMPI COMPILABILI */
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]),
@@ -11704,7 +11718,23 @@ function renderCategory(clients, category, tableId, countId) {
     !client.archiviato_at
   );
 
-  count.textContent = categoryClients.length + ' clienti';
+    count.textContent = categoryClients.length + ' clienti';
+
+  const titolo = table.closest('.client-category-view')
+    ?.querySelector('h3');
+
+  if (titolo) {
+    let contatoreTitolo =
+      titolo.querySelector('.client-category-title-count');
+
+    if (!contatoreTitolo) {
+      contatoreTitolo = document.createElement('span');
+      contatoreTitolo.className = 'client-category-title-count';
+      titolo.append(' ', contatoreTitolo);
+    }
+
+    contatoreTitolo.textContent = '(' + categoryClients.length + ')';
+  }
   table.innerHTML = '';
 
   if (categoryClients.length === 0) {
