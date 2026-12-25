@@ -2193,6 +2193,16 @@ button.sambati-delete-button:disabled {
 
 /* FINE VISUALIZZAZIONE SEMPLIFICATA SETTORI CLIENTI */
   
+  /* VISUALIZZAZIONE ESCLUSIVA SCHEDA CLIENTE */
+
+#gestione-clienti:has(
+  > #clientDetailView:not(.hidden)
+) > .client-category-view {
+  display: none !important;
+}
+
+/* FINE VISUALIZZAZIONE ESCLUSIVA SCHEDA CLIENTE */
+  
   /* CONTATORE TITOLO SETTORI CLIENTI */
 
 #gestione-clienti .client-category-view > h3 {
