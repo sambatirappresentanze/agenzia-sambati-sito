@@ -6,6 +6,7 @@ import {
 } from './supabase-config.js';
 
 const INVIO_R2_ABILITATO = false;
+const INVIO_NUOVA_VERSIONE_R2_ABILITATO = false;
 const ORIGINE = 'https://agenzia-sambati-collaudo.onrender.com';
 const BACKEND = 'https://xaxcqyjfbftalhztwicy.supabase.co';
 const MAX_PDF_BYTES = 20_000_000;
@@ -64,8 +65,19 @@ export async function inviaDocumentoR2({
     return bloccato('operazione_non_disponibile');
   }
 
-  if (!INVIO_R2_ABILITATO) {
-    return bloccato('caricamento_non_abilitato');
+    const nuovaVersione =
+    metadati?.azione === 'nuova_versione';
+
+  if (
+    nuovaVersione
+      ? !INVIO_NUOVA_VERSIONE_R2_ABILITATO
+      : !INVIO_R2_ABILITATO
+  ) {
+    return bloccato(
+      nuovaVersione
+        ? 'nuova_versione_non_abilitata'
+        : 'caricamento_non_abilitato'
+    );
   }
 
   if (location.origin !== ORIGINE ||
@@ -79,6 +91,26 @@ export async function inviaDocumentoR2({
       file.size < 16 || file.size > MAX_PDF_BYTES ||
       typeof metadati?.azienda_id !== 'string' ||
       !UUID.test(metadati.azienda_id)) {
+    return bloccato('dati_non_validi');
+  }
+
+  if (nuovaVersione) {
+
+    if (
+      typeof metadati.documento_id !== 'string' ||
+      !UUID.test(metadati.documento_id) ||
+      !Number.isSafeInteger(metadati.revisione_attesa) ||
+      metadati.revisione_attesa <= 0 ||
+      metadati.revisione_attesa >= Number.MAX_SAFE_INTEGER
+    ) {
+      return bloccato('dati_nuova_versione_non_validi');
+    }
+
+  } else if (
+    metadati.azione !== undefined ||
+    metadati.documento_id !== undefined ||
+    metadati.revisione_attesa !== undefined
+  ) {
     return bloccato('dati_non_validi');
   }
 
@@ -104,8 +136,13 @@ export async function inviaDocumentoR2({
 
     timeout = setTimeout(() => controller.abort(), 10_000);
 
+        const funzionePreliminare =
+      nuovaVersione
+        ? 'cc_verifica_preliminare_nuova_versione_r2'
+        : 'cc_verifica_preliminare_caricamento_r2';
+
     const rispostaPreliminare = await fetch(
-      BACKEND + '/rest/v1/rpc/cc_verifica_preliminare_caricamento_r2',
+      BACKEND + '/rest/v1/rpc/' + funzionePreliminare,
       {
         method: 'POST',
         headers: {
@@ -115,7 +152,16 @@ export async function inviaDocumentoR2({
         },
         body: JSON.stringify({
           p_azienda_id: metadati.azienda_id,
-          p_dimensione_bytes: file.size
+
+          p_dimensione_bytes: file.size,
+
+          ...(nuovaVersione
+            ? {
+                p_documento_id: metadati.documento_id,
+                p_revisione_attesa: metadati.revisione_attesa
+              }
+            : {})
+
         }),
         cache: 'no-store',
         credentials: 'omit',
@@ -124,7 +170,6 @@ export async function inviaDocumentoR2({
         referrerPolicy: 'no-referrer'
       }
     );
-
     if (rispostaPreliminare.status === 401) {
       return bloccato('sessione_non_valida');
     }
@@ -188,7 +233,7 @@ export async function inviaDocumentoR2({
 
     const esito = await leggiRisposta(risposta);
 
-    if (risposta.status === 200 &&
+       if (risposta.status === 200 &&
         esito?.success === true &&
         esito.ambiente === 'COLLAUDO' &&
         esito.stato === 'eseguita' &&
@@ -201,14 +246,35 @@ export async function inviaDocumentoR2({
         typeof esito.sha256 === 'string' &&
         HEX64.test(esito.sha256) &&
         esito.tentativi_cloudflare?.classe_a === 1 &&
-        esito.tentativi_cloudflare?.classe_b === 1) {
+        esito.tentativi_cloudflare?.classe_b === 1 &&
+
+        (
+          nuovaVersione
+            ? (
+                esito.azione === 'nuova_versione' &&
+                esito.documento_id === metadati.documento_id &&
+                Number.isSafeInteger(esito.numero_versione) &&
+                esito.numero_versione >= 2 &&
+                esito.numero_versione <= 2147483647 &&
+                esito.revisione === metadati.revisione_attesa + 1 &&
+                esito.numero_versione <= esito.revisione
+              )
+            : esito.azione === undefined
+        )
+
+    ) {
       return {
         stato: 'eseguita',
-        documento_id: esito.documento_id
+        documento_id: esito.documento_id,
+
+        ...(nuovaVersione
+          ? {
+              numero_versione: esito.numero_versione,
+              revisione: esito.revisione
+            }
+          : {})
       };
     }
-
-    if (!risposta.ok && esito?.success === false &&
         esito.verifica_necessaria !== true &&
         esito.motivo !== 'esito_operazione_non_confermato' &&
         (
