@@ -1,9 +1,67 @@
-// Agenzia Sambati — Caricamento PDF (COLLAUDO)
-// Prima fase: solo interfaccia e controlli locali, senza invii.
+// Agenzia Sambati — Caricamento PDF protetto (COLLAUDO)
+
+import { inviaDocumentoR2 } from './invio-documenti-r2.js';
 
 const MAX_PDF_BYTES = 20_000_000;
 const ORIGINE_COLLAUDO = 'https://agenzia-sambati-collaudo.onrender.com';
 
+const MESSAGGI_CARICAMENTO = {
+
+  caricamento_non_abilitato:
+    'Il caricamento dei PDF non è ancora abilitato.',
+
+  operazione_non_abilitata:
+    'Il caricamento dei PDF non è ancora abilitato.',
+
+  documento_identico_gia_archiviato:
+    'Un documento identico è già presente nell’archivio.',
+
+  versione_identica_gia_archiviata:
+    'Questo file è già presente nello storico documentale.',
+
+  caricamento_identico_in_corso:
+    'Il caricamento di questo documento è già in corso. Non ripetere l’operazione.',
+
+  caricamento_identico_incerto:
+    'Un precedente caricamento dello stesso file deve essere verificato. Non ripetere l’operazione.',
+
+  caricamento_identico_da_verificare:
+    'È presente un precedente caricamento dello stesso file da verificare.',
+
+  esito_operazione_non_confermato:
+    'Caricamento con esito non confermato. Non ripetere l’operazione prima di aver verificato il suo stato.',
+
+  sessione_non_valida:
+    'Sessione non valida. Accedi nuovamente.',
+
+  autenticazione_richiesta:
+    'Accedi nuovamente alla dashboard.',
+
+  amministratore_non_autorizzato:
+    'Non disponi delle autorizzazioni necessarie.',
+
+  caricamento_in_corso:
+    'Attendi il completamento del caricamento in corso.',
+
+  file_eccessivo:
+    'Il file supera il limite di 20 MB.',
+
+  servizio_non_disponibile:
+    'Servizio temporaneamente non disponibile.',
+
+  impronta_con_dimensione_incoerente:
+    'Incoerenza documentale rilevata. È necessaria una verifica.'
+
+};
+
+function messaggioCaricamento(motivo) {
+
+  return typeof motivo === 'string' &&
+    Object.hasOwn(MESSAGGI_CARICAMENTO, motivo)
+    ? MESSAGGI_CARICAMENTO[motivo]
+    : 'Caricamento non consentito. Verifica la disponibilità del servizio.';
+
+}
 async function controllaPdf(file) {
   if (!file || file.size < 16) {
     return 'Seleziona un file PDF non vuoto.';
@@ -35,9 +93,9 @@ async function controllaPdf(file) {
 }
 
 export function montaCaricamentoDocumentoR2({
-  area, aziende, azienda, filtroAzienda, filtroCategoria,
+  area, supabase, aziende, azienda, filtroAzienda, filtroCategoria,
   categorie, attiva, autorizzaUscita, registraEditor,
-  chiudiEditor, tornaElenco, ui
+  chiudiEditor, tornaElenco, completato, ui
 }) {
   const { el, bottone, campo, opzione, selectAziende } = ui;
   const form = el('form', '', 'archivio-doc-box');
@@ -96,18 +154,22 @@ export function montaCaricamentoDocumentoR2({
   msg.setAttribute('role', 'alert');
   form.append(msg);
 
-  const campi = [a, c, t, f, dal, al, n];
+    const campi = [a, c, t, f, dal, al, n];
   let inCorso = false;
+  let bloccato = false;
   const valido = () => attiva() && form.isConnected;
 
   registraEditor(form, campi, () => inCorso);
+
   form.addEventListener('input', () => {
-    if (!inCorso) msg.textContent = '';
+    if (!inCorso && !bloccato) msg.textContent = '';
   });
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!valido() || inCorso) return;
+
+    if (!valido() || inCorso || bloccato) return;
+
     msg.textContent = '';
 
     if (location.origin !== ORIGINE_COLLAUDO) {
@@ -127,6 +189,19 @@ export function montaCaricamentoDocumentoR2({
     }
 
     const file = f.files?.[0];
+
+    const metadati = {
+      azienda_id: a.value,
+      categoria: c.value,
+      titolo: t.value.trim(),
+      note: n.value.trim() || null,
+      data_validita_dal: dal.value || null,
+      data_validita_al: al.value || null
+    };
+
+    let invioAvviato = false;
+    let eseguito = false;
+
     inCorso = true;
     campi.forEach(x => x.disabled = true);
     salva.disabled = true;
@@ -134,21 +209,77 @@ export function montaCaricamentoDocumentoR2({
     salva.textContent = 'Controllo file…';
 
     try {
+
       const errore = await controllaPdf(file);
+
       if (!valido()) return;
-      msg.textContent = errore ||
-        'Il caricamento dei PDF non è ancora abilitato.';
+
+      if (errore) {
+        msg.textContent = errore;
+        return;
+      }
+
+      salva.textContent = 'Caricamento in corso…';
+
+      invioAvviato = true;
+
+      const esito = await inviaDocumentoR2({
+        supabase,
+        file,
+        metadati,
+        attiva: valido
+      });
+
+      if (!valido()) return;
+
+      if (esito.stato === 'eseguita') {
+
+        eseguito = true;
+        bloccato = true;
+
+        chiudiEditor(form);
+        completato(metadati);
+
+        return;
+
+      }
+
+      bloccato = esito.stato === 'incerta' ||
+        [
+          'caricamento_identico_incerto',
+          'caricamento_identico_in_corso',
+          'caricamento_identico_da_verificare'
+        ].includes(esito.motivo);
+
+      msg.textContent = messaggioCaricamento(esito.motivo);
+
     } catch {
-      if (valido()) msg.textContent = 'Impossibile controllare il file selezionato.';
+
+      if (!valido()) return;
+
+      if (eseguito) {
+        bloccato = true;
+        msg.textContent = 'Documento caricato. Torna all’archivio per aggiornare l’elenco.';
+      } else if (invioAvviato) {
+        bloccato = true;
+        msg.textContent = messaggioCaricamento('esito_operazione_non_confermato');
+      } else {
+        msg.textContent = 'Impossibile controllare il file selezionato.';
+      }
+
     } finally {
+
       inCorso = false;
+
       if (valido()) {
-        campi.forEach(x => x.disabled = false);
-        a.disabled = !!azienda;
-        salva.disabled = false;
+        campi.forEach(x => x.disabled = bloccato);
+        a.disabled = bloccato || !!azienda;
+        salva.disabled = bloccato;
         annulla.disabled = false;
         salva.textContent = 'Carica documento';
       }
+
     }
+
   });
 }
