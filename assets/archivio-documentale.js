@@ -218,7 +218,14 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
           });
 
           bar.append(apri);
-
+           if (
+             d.visibilita === 'solo_agenzia' &&
+             d.indicizzabile_ia === false
+           ) {
+             bar.append(
+               bottone('Modifica', () => editorMetadatiR2(d))
+             );
+           }
           box.append(feedbackLettura);
 
         }
@@ -735,6 +742,269 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         opzione,
         selectAziende
       }
+    });
+
+  }
+    // MODIFICA PROTETTA DEI METADATI PDF R2
+
+  function editorMetadatiR2(d) {
+
+    if (
+      !attiva() ||
+      !autorizzaUscita() ||
+      d.origine !== 'r2' ||
+      d.visibilita !== 'solo_agenzia' ||
+      d.indicizzabile_ia !== false ||
+      !aziende.some(
+        a => a.id === d.azienda_id && a.stato === 'attiva'
+      )
+    ) return;
+
+    const richiesta = ++sequenza;
+
+    area.replaceChildren();
+
+    const form = el('form','','archivio-doc-box');
+    area.append(form);
+
+    form.append(el('h3','Modifica documento PDF'));
+
+    riga(form,'Azienda mandante',nomeAzienda(d.azienda_id));
+    riga(form,'File',d.nome_file);
+    riga(form,'Versione',d.numero_versione);
+
+    const t = campo(form,'Titolo del documento *','titolo');
+    t.required = true;
+    t.maxLength = 250;
+    t.value = d.titolo || '';
+
+    const c = campo(form,'Categoria *','categoria','select');
+    opzione(c,'','Seleziona categoria');
+
+    for (const [k,v] of Object.entries(CATEGORIE)) {
+      opzione(c,k,v);
+    }
+
+    c.required = true;
+    c.value = d.categoria;
+
+    const dal = campo(form,'Validità dal','dal','date');
+    dal.value = d.data_validita_dal || '';
+
+    const al = campo(form,'Validità al','al','date');
+    al.value = d.data_validita_al || '';
+
+    const n = campo(form,'Note','note','textarea');
+    n.rows = 4;
+    n.maxLength = 5000;
+    n.value = d.note || '';
+
+    form.append(el(
+      'p',
+      'Il file PDF e il numero di versione rimarranno invariati.'
+    ));
+
+    form.append(el(
+      'p',
+      'Dopo una modifica, il documento dovrà essere nuovamente verificato.'
+    ));
+
+    const bar = el('div','','mandante-create-actions');
+    form.append(bar);
+
+    const salva = el(
+      'button',
+      'Salva modifiche',
+      'mandante-create-button'
+    );
+
+    salva.type = 'submit';
+
+    const annulla = bottone('Annulla',() => {
+      if (autorizzaUscita()) {
+        chiudiEditor(form);
+        void elenco('','',true);
+      }
+    });
+
+    bar.append(salva,annulla);
+
+    const msg = el('p','','mandante-create-error');
+    msg.setAttribute('role','alert');
+    form.append(msg);
+
+    const campi = [t,c,dal,al,n];
+
+    let inCorso = false;
+    let incerto = false;
+
+    registraEditor(form,campi,() => inCorso);
+
+    const valido = () =>
+      attiva() &&
+      richiesta === sequenza &&
+      form.isConnected;
+
+    form.addEventListener('submit',async e => {
+
+      e.preventDefault();
+
+      if (!valido() || inCorso || incerto) return;
+
+      msg.textContent = '';
+
+      if (
+        !t.value.trim() ||
+        !Object.hasOwn(CATEGORIE,c.value) ||
+        (dal.value && al.value && dal.value > al.value)
+      ) {
+        msg.textContent =
+          'Controlla titolo, categoria e date di validità.';
+        return;
+      }
+
+      const encoder = new TextEncoder();
+
+      if (
+        encoder.encode(t.value.trim()).length > 512 ||
+        encoder.encode(n.value.trim()).length > 8192
+      ) {
+        msg.textContent =
+          'Titolo o note superano il limite consentito.';
+        return;
+      }
+
+      const revisione = Number(d.revisione);
+
+      if (!Number.isSafeInteger(revisione) || revisione <= 0) {
+        msg.textContent =
+          'Revisione non valida. Torna all’elenco.';
+        incerto = true;
+        salva.disabled = true;
+        return;
+      }
+
+      const parametri = {
+        p_azienda_id: d.azienda_id,
+        p_documento_id: d.id,
+        p_revisione_attesa: revisione,
+        p_titolo: t.value.trim(),
+        p_categoria: c.value,
+        p_note: n.value.trim() || null,
+        p_dal: dal.value || null,
+        p_al: al.value || null
+      };
+
+      inCorso = true;
+
+      campi.forEach(x => x.disabled = true);
+      annulla.disabled = true;
+      salva.disabled = true;
+      salva.textContent = 'Salvataggio…';
+
+      try {
+
+        const {data,error} = await supabase.rpc(
+          'cc_modifica_metadati_documento_r2',
+          parametri
+        );
+
+        if (!valido()) return;
+
+        if (error || !data) {
+          throw new Error('Esito non verificabile');
+        }
+
+        if (data.success === false) {
+
+          const erroriR2 = {
+            operazione_non_abilitata:
+              'La modifica dei PDF non è ancora abilitata.',
+            risorse_non_autorizzate:
+              'Modifica non consentita dai controlli sulle risorse.',
+            metadati_non_validi:
+              'I metadati superano i limiti consentiti.',
+            documento_non_conforme:
+              'Documento non conforme ai controlli di integrità.'
+          };
+
+          msg.textContent =
+            erroriR2[data.motivo] ||
+            ERRORI[data.motivo] ||
+            'Modifica non consentita.';
+
+          if (
+            data.motivo === 'documento_gia_modificato' ||
+            data.motivo === 'documento_non_disponibile'
+          ) {
+            incerto = true;
+          }
+
+          return;
+        }
+
+        if (
+          data.success !== true ||
+          typeof data.modificato !== 'boolean' ||
+          data.richieste_cloudflare !== 0 ||
+          data.documento?.id !== d.id ||
+          data.documento.azienda_id !== d.azienda_id ||
+          data.documento.categoria !== parametri.p_categoria ||
+          data.documento.numero_versione !== d.numero_versione ||
+          Number(data.documento.revisione) !==
+            revisione + (data.modificato ? 1 : 0) ||
+          (
+            data.modificato &&
+            (
+              !data.prenotazione_id ||
+              data.documento.stato_verifica !== 'da_verificare'
+            )
+          )
+        ) {
+          throw new Error('Risposta non conforme');
+        }
+
+        chiudiEditor(form);
+
+        if (
+          filtroCategoria &&
+          filtroCategoria !== data.documento.categoria
+        ) {
+          filtroCategoria = data.documento.categoria;
+        }
+
+        pagina = 0;
+
+        void elenco(
+          data.modificato
+            ? 'Documento modificato correttamente.'
+            : '',
+          data.modificato
+            ? ''
+            : 'Nessuna modifica da salvare.',
+          true
+        );
+
+      } catch {
+
+        if (valido()) {
+          incerto = true;
+          msg.textContent =
+            'Esito non verificabile. Torna all’elenco per controllare prima di riprovare.';
+        }
+
+      } finally {
+
+        if (valido()) {
+          inCorso = false;
+          campi.forEach(x => x.disabled = false);
+          annulla.disabled = false;
+          salva.disabled = incerto;
+          salva.textContent = 'Salva modifiche';
+        }
+
+      }
+
     });
 
   }
