@@ -275,6 +275,7 @@ export async function inviaDocumentoR2({
           : {})
       };
     }
+            if (!risposta.ok && esito?.success === false &&
         esito.verifica_necessaria !== true &&
         esito.motivo !== 'esito_operazione_non_confermato' &&
         (
