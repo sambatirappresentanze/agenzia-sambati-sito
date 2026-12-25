@@ -100,7 +100,68 @@ export async function inviaDocumentoR2({
     }
 
     if (!attiva()) return bloccato('operazione_non_disponibile');
+    // CONTROLLO PRELIMINARE: INVIO DEI SOLI DATI NECESSARI
 
+    timeout = setTimeout(() => controller.abort(), 10_000);
+
+    const rispostaPreliminare = await fetch(
+      BACKEND + '/rest/v1/rpc/cc_verifica_preliminare_caricamento_r2',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          p_azienda_id: metadati.azienda_id,
+          p_dimensione_bytes: file.size
+        }),
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'error',
+        signal: controller.signal,
+        referrerPolicy: 'no-referrer'
+      }
+    );
+
+    if (rispostaPreliminare.status === 401) {
+      return bloccato('sessione_non_valida');
+    }
+
+    if (rispostaPreliminare.status === 403) {
+      return bloccato('amministratore_non_autorizzato');
+    }
+
+    if (rispostaPreliminare.status !== 200) {
+      return bloccato('servizio_non_disponibile');
+    }
+
+    const preliminare = await leggiRisposta(rispostaPreliminare);
+
+    clearTimeout(timeout);
+
+    if (controller.signal.aborted || !attiva()) {
+      return bloccato('operazione_non_disponibile');
+    }
+
+    if (preliminare?.autorizzata !== false ||
+        preliminare.prenotazione_creata !== false ||
+        preliminare.richieste_cloudflare !== 0) {
+      return bloccato('servizio_non_disponibile');
+    }
+
+    if (preliminare.success === false &&
+        preliminare.disponibile === false &&
+        typeof preliminare.motivo === 'string') {
+      return bloccato(preliminare.motivo);
+    }
+
+    if (preliminare.success !== true ||
+        preliminare.disponibile !== true ||
+        preliminare.motivo !== 'controllo_preliminare_superato') {
+      return bloccato('servizio_non_disponibile');
+    }
     const corpo = new FormData();
     corpo.append('file', file, file.name);
     corpo.append('metadati', JSON.stringify(metadati));
