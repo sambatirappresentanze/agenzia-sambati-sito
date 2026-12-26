@@ -280,33 +280,171 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
 
     }
   }
-  async function storico(d,indice) {
+    async function storico(d,indice) {
+
     if (!attiva()) return;
+
     const richiesta = ++sequenza;
-    const validaRichiesta = () => attiva() && richiesta === sequenza;
-    area.replaceChildren(el('h3','Storico versioni — ' + d.titolo),bottone('Torna all’elenco',() => elenco()));
-    const risultati = el('div'); area.append(risultati); risultati.append(el('p','Caricamento versioni…'));
+    const validaRichiesta = () =>
+      attiva() && richiesta === sequenza;
+
+    area.replaceChildren(
+      el('h3','Storico versioni — ' + d.titolo),
+      bottone('Torna all’elenco',() => elenco())
+    );
+
+    const risultati = el('div');
+
+    area.append(risultati);
+    risultati.append(el('p','Caricamento versioni…'));
+
     try {
-      const {data,error} = await supabase.from('mandanti_documenti_storico').select('id,numero_versione,titolo,categoria,origine,url_ufficiale,nome_file,note,data_validita_dal,data_validita_al,stato_verifica,verificato_il,caricato_il,registrato_il').eq('documento_id',d.id).order('numero_versione',{ascending:false}).range(indice*PAGINA,indice*PAGINA+PAGINA);
+
+      const {data,error} = await supabase
+        .from('mandanti_documenti_storico')
+        .select('id,documento_id,numero_versione,titolo,categoria,origine,url_ufficiale,nome_file,note,data_validita_dal,data_validita_al,stato_verifica,verificato_il,caricato_il,registrato_il')
+        .eq('documento_id',d.id)
+        .order('numero_versione',{ascending:false})
+        .range(indice*PAGINA,indice*PAGINA+PAGINA);
+
       if (!validaRichiesta()) return;
       if (error) throw error;
+
       risultati.replaceChildren();
-      risultati.append(el('p','Per i collegamenti URL è conservato il riferimento, non una copia immutabile del contenuto.'));
+
       const versioni = data || [];
-      if (!versioni.length) risultati.append(el('p','Nessuna versione precedente.'));
-      for (const v of versioni.slice(0,PAGINA)) {
-        const box = el('div','','archivio-doc-box'); risultati.append(box);
-        box.append(el('h4','Versione ' + v.numero_versione + ' — ' + v.titolo));
-        riga(box,'Categoria',CATEGORIE[v.categoria] || v.categoria); riga(box,'Origine',v.origine); riga(box,'Validità dal',v.data_validita_dal); riga(box,'Validità al',v.data_validita_al); riga(box,'Note',v.note);
-        mostraStatoVerifica(box,v);
-        riga(box,'Registrata nello storico',new Date(v.registrato_il).toLocaleString('it-IT',{timeZone:'Europe/Rome'}));
-        if (v.origine === 'url') mostraUrl(box,v.url_ufficiale); else if(v.nome_file) riga(box,'File',v.nome_file);
+      const visibili = versioni.slice(0,PAGINA);
+
+      if (visibili.some(v => v.origine === 'url')) {
+
+        risultati.append(
+          el('p','Per i collegamenti URL è conservato il riferimento, non una copia immutabile del contenuto.')
+        );
+
       }
-      if(indice>0) risultati.append(bottone('Precedente',()=>storico(d,indice-1)));
-      if(versioni.length>PAGINA) risultati.append(bottone('Successiva',()=>storico(d,indice+1)));
-    } catch {if(validaRichiesta()){risultati.replaceChildren(); errore(risultati,'Impossibile caricare lo storico.');}}
+
+      if (!versioni.length) {
+
+        risultati.append(
+          el('p','Nessuna versione precedente.')
+        );
+
+      }
+
+      for (const v of visibili) {
+
+        const box = el('div','','archivio-doc-box');
+
+        risultati.append(box);
+
+        box.append(
+          el('h4','Versione ' + v.numero_versione + ' — ' + v.titolo)
+        );
+
+        riga(box,'Categoria',CATEGORIE[v.categoria] || v.categoria);
+        riga(box,'Origine',v.origine);
+        riga(box,'Validità dal',v.data_validita_dal);
+        riga(box,'Validità al',v.data_validita_al);
+        riga(box,'Note',v.note);
+
+        mostraStatoVerifica(box,v);
+
+        riga(
+          box,
+          'Registrata nello storico',
+          new Date(v.registrato_il).toLocaleString(
+            'it-IT',
+            {timeZone:'Europe/Rome'}
+          )
+        );
+
+        if (v.origine === 'url') {
+
+          mostraUrl(box,v.url_ufficiale);
+
+        } else if (v.nome_file) {
+
+          riga(box,'File',v.nome_file);
+
+        }
+
+        // CONSULTAZIONE PROTETTA DEL PDF STORICO
+
+        if (
+          v.origine === 'r2' &&
+          v.documento_id === d.id &&
+          Number.isSafeInteger(v.numero_versione) &&
+          Number.isSafeInteger(d.numero_versione) &&
+          v.numero_versione > 0 &&
+          v.numero_versione < d.numero_versione &&
+          aziende.some(
+            a => a.id === d.azienda_id &&
+                 a.stato === 'attiva'
+          )
+        ) {
+
+          const feedbackLettura = el('p');
+
+          feedbackLettura.hidden = true;
+
+          feedbackLettura.setAttribute('role','status');
+
+          const apri = bottone('Visualizza PDF',() => {
+
+            void apriDocumentoR2({
+              supabase,
+              documento: d,
+              versioneStorica: v,
+              pulsante: apri,
+              feedback: feedbackLettura,
+              attiva: () =>
+                validaRichiesta() && apri.isConnected
+            });
+
+          });
+
+          const bar = el('div','','mandante-create-actions');
+
+          bar.append(apri);
+
+          box.append(bar,feedbackLettura);
+
+        }
+
+      }
+
+      if (indice > 0) {
+
+        risultati.append(
+          bottone('Precedente',() => storico(d,indice-1))
+        );
+
+      }
+
+      if (versioni.length > PAGINA) {
+
+        risultati.append(
+          bottone('Successiva',() => storico(d,indice+1))
+        );
+
+      }
+
+    } catch {
+
+      if (validaRichiesta()) {
+
+        risultati.replaceChildren();
+
+        errore(risultati,'Impossibile caricare lo storico.');
+
+      }
+
+    }
+
   }
+  
   // REGISTRAZIONE DELLA VERIFICA MANUALE DI UN COLLEGAMENTO
+  
   function editorVerifica(d) {
     if (!attiva() || !autorizzaUscita()) return;
 
