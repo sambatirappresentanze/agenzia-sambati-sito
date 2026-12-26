@@ -294,7 +294,8 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     );
 
     const risultati = el('div');
-
+risultati.style.marginTop = '16px';
+      
     area.append(risultati);
     risultati.append(el('p','Caricamento versioni…'));
 
