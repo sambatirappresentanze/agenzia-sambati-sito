@@ -132,7 +132,41 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         const riquadroConferma = conferma
       ? window.SambatiConferme.mostra(feedback, conferma, {scorrimento:false})
       : null;
-    if (avviso) { const p = el('p',avviso); p.setAttribute('role','status'); feedback.append(p); }
+        const riquadroAvviso = avviso
+      ? el('div')
+      : null;
+
+    if (riquadroAvviso) {
+
+      riquadroAvviso.setAttribute('role','status');
+
+      Object.assign(riquadroAvviso.style, {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        padding: '12px 16px',
+        marginBottom: '16px',
+        backgroundColor: '#EAF3FA',
+        border: '1px solid #256589',
+        borderRadius: '8px',
+        color: '#17435F',
+        fontWeight: '600'
+      });
+
+      const simbolo = el('span','ⓘ');
+
+      simbolo.setAttribute('aria-hidden','true');
+      simbolo.style.fontSize = '20px';
+      simbolo.style.flexShrink = '0';
+
+      riquadroAvviso.append(
+        simbolo,
+        el('span',avviso)
+      );
+
+      feedback.append(riquadroAvviso);
+
+    }
     const strumenti = el('div','','archivio-doc-box'); area.append(strumenti);
     const filtri = el('div','','archivio-doc-filtri'); strumenti.append(filtri);
     if (!azienda) {
@@ -253,8 +287,10 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
           ? candidato
           : strumenti;
 
-      const destinazione = riquadroConferma ||
-        (avviso ? feedback : tornaInAlto ? inizioArchivio : null);
+            const destinazione =
+        riquadroConferma ||
+        riquadroAvviso ||
+        (tornaInAlto ? inizioArchivio : null);
 
       if (destinazione && validaRichiesta()) {
 
@@ -262,23 +298,31 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
 
           if (!validaRichiesta() || !destinazione.isConnected) return;
 
-          if (destinazione === inizioArchivio) {
+          const posizionaInAlto =
+            destinazione === inizioArchivio ||
+            destinazione === riquadroAvviso;
+
+          if (posizionaInAlto) {
+
             destinazione.style.scrollMarginTop = '20px';
+
           }
 
           destinazione.scrollIntoView({
-            behavior: window.matchMedia(
-              '(prefers-reduced-motion: reduce)'
-            ).matches ? 'auto' : 'smooth',
-            block: destinazione === inizioArchivio
-              ? 'start'
-              : 'center'
+
+            behavior: destinazione === riquadroAvviso
+              ? 'instant'
+              : window.matchMedia(
+                  '(prefers-reduced-motion: reduce)'
+                ).matches ? 'auto' : 'smooth',
+
+            block: posizionaInAlto ? 'start' : 'center'
+
           });
 
         });
 
       }
-
     }
   }
     async function storico(d,indice) {
