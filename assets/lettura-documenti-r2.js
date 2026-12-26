@@ -19,7 +19,10 @@ const MESSAGGI = {
 
   lettura_disabilitata:
     'La consultazione dei PDF non è ancora abilitata.',
-
+  
+  lettura_storica_disabilitata:
+    'La consultazione dei PDF storici non è ancora abilitata.',
+  
   lettura_non_autorizzata:
     'Apertura del documento non autorizzata.',
 
@@ -139,6 +142,7 @@ export async function apriDocumentoR2({
 
   supabase,
   documento,
+  versioneStorica = null,
   pulsante,
   feedback,
   attiva
@@ -147,19 +151,51 @@ export async function apriDocumentoR2({
 
   if (!attiva()) return;
 
+  const storico = versioneStorica !== null;
+
   // CONTROLLO AMBIENTE E DOCUMENTO
 
   if (
     location.origin !== ORIGINE_COLLAUDO ||
-    documento?.origine !== 'r2' ||
-    typeof documento.id !== 'string' ||
+    typeof documento?.id !== 'string' ||
     documento.id.length !== 36 ||
-    !UUID.test(documento.id)
+    !UUID.test(documento.id) ||
+    (!storico && documento.origine !== 'r2') ||
+    (
+      storico &&
+      (
+        versioneStorica?.origine !== 'r2' ||
+        versioneStorica.documento_id !== documento.id ||
+        typeof versioneStorica.id !== 'string' ||
+        versioneStorica.id.length !== 36 ||
+        !UUID.test(versioneStorica.id) ||
+        !Number.isSafeInteger(versioneStorica.numero_versione) ||
+        !Number.isSafeInteger(documento.numero_versione) ||
+        versioneStorica.numero_versione < 1 ||
+        versioneStorica.numero_versione >= documento.numero_versione
+      )
+    )
   ) {
 
     mostra(
       feedback,
       'Documento non disponibile per questa operazione.',
+      true
+    );
+
+    return;
+
+  }
+
+  // INTERRUTTORE PREVENTIVO LETTURA STORICA
+
+  const LETTURA_STORICA_ABILITATA = false;
+
+  if (storico && !LETTURA_STORICA_ABILITATA) {
+
+    mostra(
+      feedback,
+      'La consultazione dei PDF storici non è ancora abilitata.',
       true
     );
 
@@ -237,13 +273,21 @@ export async function apriDocumentoR2({
 
     // RICHIESTA TICKET MONOUSO
 
+        const corpo = {
+      documento_id: documento.id
+    };
+
+    if (storico) {
+
+      corpo.versione_storica_id = versioneStorica.id;
+
+    }
+
     const {data, error} =
       await supabase.functions.invoke(
         'r2-emetti-ticket',
         {
-          body:{
-            documento_id:documento.id
-          }
+          body: corpo
         }
       );
 
@@ -288,7 +332,7 @@ export async function apriDocumentoR2({
 
     }
 
-    if (!schedaDisponibile(scheda)) {
+    if (!attiva() || !schedaDisponibile(scheda)) {
 
       mostra(feedback, 'Apertura interrotta.', true);
 
@@ -339,7 +383,7 @@ export async function apriDocumentoR2({
 
     const pdf = await leggiPdf(risposta);
 
-    if (!schedaDisponibile(scheda)) {
+    if (!attiva() || !schedaDisponibile(scheda)) {
 
       mostra(feedback, 'Apertura interrotta.', true);
 
@@ -396,7 +440,9 @@ export async function apriDocumentoR2({
 
     pulsante.disabled = false;
 
-    pulsante.textContent = 'Apri documento';
+    pulsante.textContent = storico
+  ? 'Visualizza PDF'
+  : 'Apri documento';
 
   }
 
