@@ -148,7 +148,7 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     const azioni = el('div','','mandante-create-actions'); strumenti.append(azioni);
     const aggiungi = bottone('+ Collega documento', () => editor('crea'));
     aggiungi.disabled = !aziende.some(a => a.stato === 'attiva' && (!azienda || a.id === azienda.id));
-        const carica = bottone('+ Carica documento', editorCaricamentoR2);
+        const carica = bottone('+ Carica documento', () => editorCaricamentoR2());
     carica.disabled = aggiungi.disabled;
 
     azioni.append(aggiungi,carica,bottone('Aggiorna', () => elenco()));
@@ -222,9 +222,10 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
              d.visibilita === 'solo_agenzia' &&
              d.indicizzabile_ia === false
            ) {
-             bar.append(
-               bottone('Modifica', () => editorMetadatiR2(d))
-             );
+                          bar.append(
+                bottone('Modifica', () => editorMetadatiR2(d)),
+                bottone('Nuova versione', () => editorCaricamentoR2(d))
+              );
            }
           box.append(feedbackLettura);
 
@@ -711,24 +712,50 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
       }
     });
   }
-  function editorCaricamentoR2() {
+    function editorCaricamentoR2(documento = null) {
 
     if (!attiva() || !autorizzaUscita()) return;
 
+    const nuovaVersione = documento !== null;
+
     if (!aziende.some(a =>
       a.stato === 'attiva' &&
-      (!azienda || a.id === azienda.id)
+      (!azienda || a.id === azienda.id) &&
+      (!nuovaVersione || a.id === documento.azienda_id)
+    )) return;
+
+    if (nuovaVersione && (
+
+      documento.origine !== 'r2' ||
+
+      documento.visibilita !== 'solo_agenzia' ||
+
+      documento.indicizzabile_ia !== false ||
+
+      !Number.isSafeInteger(documento.numero_versione) ||
+
+      documento.numero_versione <= 0 ||
+
+      documento.numero_versione >= 2147483647 ||
+
+      !Number.isSafeInteger(documento.revisione) ||
+
+      documento.revisione < documento.numero_versione ||
+
+      documento.revisione >= Number.MAX_SAFE_INTEGER
+
     )) return;
 
     const richiesta = ++sequenza;
 
     area.replaceChildren();
 
-        montaCaricamentoDocumentoR2({
+    montaCaricamentoDocumentoR2({
       area,
       supabase,
       aziende,
       azienda,
+      documento,
       filtroAzienda,
       filtroCategoria,
       categorie: CATEGORIE,
@@ -752,9 +779,13 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
 
         pagina = 0;
 
-        void elenco('Documento caricato correttamente.');
+        void elenco(nuovaVersione
+          ? 'Nuova versione registrata correttamente.'
+          : 'Documento caricato correttamente.');
 
-        aggiornaContatore?.();
+        if (!nuovaVersione) {
+          aggiornaContatore?.();
+        }
 
       },
 
@@ -766,6 +797,29 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         selectAziende
       }
     });
+
+    if (nuovaVersione) {
+
+      const form = area.querySelector('form');
+
+      window.requestAnimationFrame(() => {
+
+        if (!attiva() ||
+            richiesta !== sequenza ||
+            !form?.isConnected) return;
+
+        form.style.scrollMarginTop = '20px';
+
+        form.scrollIntoView({
+          behavior: window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+          ).matches ? 'auto' : 'smooth',
+          block: 'start'
+        });
+
+      });
+
+    }
 
   }
     // MODIFICA PROTETTA DEI METADATI PDF R2
