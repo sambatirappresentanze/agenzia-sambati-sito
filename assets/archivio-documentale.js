@@ -222,10 +222,11 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
              d.visibilita === 'solo_agenzia' &&
              d.indicizzabile_ia === false
            ) {
-                          bar.append(
-                bottone('Modifica', () => editorMetadatiR2(d)),
-                bottone('Nuova versione', () => editorCaricamentoR2(d))
-              );
+                         bar.append(
+  bottone('Modifica', () => editorMetadatiR2(d)),
+  bottone('Nuova versione', () => editorCaricamentoR2(d)),
+  bottone('Verifica documento', () => editorVerifica(d))
+);
            }
           box.append(feedbackLettura);
 
@@ -444,42 +445,144 @@ risultati.style.marginTop = '16px';
 
   }
   
-  // REGISTRAZIONE DELLA VERIFICA MANUALE DI UN COLLEGAMENTO
-  
+    // VERIFICA MANUALE DEI COLLEGAMENTI E DEI PDF
+
   function editorVerifica(d) {
+
     if (!attiva() || !autorizzaUscita()) return;
 
+    const pdf = d?.origine === 'r2';
+
     if (
-      d?.origine !== 'url' ||
+      !d ||
+      (!pdf && d.origine !== 'url') ||
       d.visibilita !== 'solo_agenzia' ||
       d.indicizzabile_ia !== false ||
       !aziende.some(a => a.id === d.azienda_id && a.stato === 'attiva') ||
       !Number.isSafeInteger(d.revisione) ||
-      d.revisione < 1
+      d.revisione < 1 ||
+      (
+        pdf &&
+        (
+          !Number.isSafeInteger(d.numero_versione) ||
+          d.numero_versione < 1
+        )
+      )
     ) return;
 
-    ++sequenza;
+    const richiesta = ++sequenza;
+
     area.replaceChildren();
 
     const form = el('form','','archivio-doc-box');
     area.append(form);
 
-    form.append(el('h3','Verifica collegamento'));
+    form.append(el(
+      'h3',
+      pdf ? 'Verifica documento PDF' : 'Verifica collegamento'
+    ));
+
     riga(form,'Documento',d.titolo);
     riga(form,'Azienda mandante',nomeAzienda(d.azienda_id));
     riga(form,'Versione',d.numero_versione);
     mostraStatoVerifica(form,d);
-    mostraUrl(form,d.url_ufficiale);
 
-    form.append(el('p',
-      'Apri il collegamento e controlla manualmente la fonte e il documento. ' +
-      'La verifica non garantisce che il contenuto remoto rimanga invariato.'));
+    let apri = null;
+    let inCorso = false;
+    let letturaInCorso = false;
+    let incerto = false;
 
-    const stato = campo(form,'Esito del controllo *','statoVerifica','select');
+    const valido = () =>
+      attiva() &&
+      richiesta === sequenza &&
+      form.isConnected;
+
+    if (pdf) {
+
+      riga(form,'File',d.nome_file);
+
+      form.append(el('p',
+        'Per registrare lo stato Verificato, apri il PDF corrente ' +
+        'e controllane manualmente il contenuto. ' +
+        'La lettura protetta deve essere stata completata negli ultimi 15 minuti.'
+      ));
+
+      const feedbackLettura = el('p');
+
+      feedbackLettura.hidden = true;
+      feedbackLettura.setAttribute('role','status');
+
+      apri = bottone('Apri documento',async () => {
+
+        if (
+          !valido() ||
+          inCorso ||
+          letturaInCorso ||
+          incerto
+        ) return;
+
+        letturaInCorso = true;
+
+        msg.textContent = '';
+        stato.disabled = true;
+        salva.disabled = true;
+        annulla.disabled = true;
+
+        try {
+
+          await apriDocumentoR2({
+            supabase,
+            documento: d,
+            pulsante: apri,
+            feedback: feedbackLettura,
+            attiva: valido
+          });
+
+        } catch {
+
+          if (valido()) {
+            msg.textContent = 'Impossibile aprire il PDF.';
+          }
+
+        } finally {
+
+          letturaInCorso = false;
+
+          if (valido()) {
+            stato.disabled = false;
+            salva.disabled = incerto;
+            annulla.disabled = false;
+          }
+
+        }
+
+      });
+
+      form.append(apri,feedbackLettura);
+
+    } else {
+
+      mostraUrl(form,d.url_ufficiale);
+
+      form.append(el('p',
+        'Apri il collegamento e controlla manualmente la fonte e il documento. ' +
+        'La verifica non garantisce che il contenuto remoto rimanga invariato.'
+      ));
+
+    }
+
+    const stato = campo(
+      form,
+      'Esito del controllo *',
+      'statoVerifica',
+      'select'
+    );
+
     opzione(stato,'','Seleziona esito');
     opzione(stato,'verificato','Verificato');
     opzione(stato,'non_disponibile','Non disponibile');
     opzione(stato,'da_verificare','Da verificare (ripristina lo stato)');
+
     stato.required = true;
 
     const bar = el('div','','mandante-create-actions');
@@ -489,144 +592,270 @@ risultati.style.marginTop = '16px';
     salva.type = 'submit';
 
     const annulla = bottone('Annulla',() => {
+
       if (autorizzaUscita()) {
+
         chiudiEditor(form);
-        void elenco();
+        void elenco('','',pdf);
+
       }
+
     });
 
     bar.append(salva,annulla);
 
-    const msg = el('p','','mandante-create-error');
+    const msg = el(
+      'p',
+      '',
+      pdf
+        ? 'mandante-create-error r2-lettura-error'
+        : 'mandante-create-error'
+    );
+
     msg.setAttribute('role','alert');
     form.append(msg);
 
-    let inCorso = false;
-    let incerto = false;
+    registraEditor(
+      form,
+      [stato],
+      () => inCorso || letturaInCorso
+    );
 
-    registraEditor(form,[stato],() => inCorso);
+    if (pdf) {
 
-    const valido = () => attiva() && form.isConnected;
+      window.requestAnimationFrame(() => {
+
+        if (!valido()) return;
+
+        form.style.scrollMarginTop = '20px';
+
+        form.scrollIntoView({
+          behavior: window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+          ).matches ? 'auto' : 'smooth',
+          block: 'start'
+        });
+
+      });
+
+    }
 
     form.addEventListener('submit',async e => {
+
       e.preventDefault();
 
-      if (!valido() || inCorso || incerto) return;
+      if (
+        !valido() ||
+        inCorso ||
+        letturaInCorso ||
+        incerto
+      ) return;
 
       msg.textContent = '';
 
       const esito = stato.value;
 
       if (!Object.hasOwn(STATI_VERIFICA,esito)) {
+
         msg.textContent = 'Seleziona un esito valido.';
         return;
+
       }
 
       if (
         esito !== 'da_verificare' &&
-        !confirm('Confermi di aver controllato manualmente il collegamento e di registrare l’esito "' +
-          STATI_VERIFICA[esito] + '"?')
+        !confirm(
+          'Confermi di aver effettuato il controllo manuale e di registrare l’esito "' +
+          STATI_VERIFICA[esito] + '"?'
+        )
       ) return;
 
       inCorso = true;
+
       stato.disabled = true;
       annulla.disabled = true;
       salva.disabled = true;
+
+      if (apri) apri.disabled = true;
+
       salva.textContent = 'Salvataggio…';
 
       try {
 
         const {data,error} = await supabase.rpc(
-          'registra_verifica_documento_url_mandante',
+
+          pdf
+            ? 'cc_verifica_documento_r2'
+            : 'registra_verifica_documento_url_mandante',
+
           {
             p_azienda_id: d.azienda_id,
             p_documento_id: d.id,
             p_revisione_attesa: d.revisione,
             p_stato_verifica: esito
           }
+
         );
 
         if (!valido()) return;
 
         if (error || !data) {
+
           throw new Error('Esito non verificabile');
+
         }
 
-        if (data.success !== true) {
+        if (data.success === false) {
+
+          const erroriR2 = {
+
+            operazione_non_abilitata:
+              'La verifica dei PDF non è ancora abilitata.',
+
+            lettura_protetta_recente_richiesta:
+              'Prima di confermare la verifica, apri e controlla il PDF corrente. La lettura protetta deve risalire a meno di 15 minuti fa.',
+
+            risorse_non_autorizzate:
+              'Verifica non consentita dai controlli sulle risorse.',
+
+            versione_documentale_in_sospeso:
+              'È presente una nuova versione in corso o da verificare.',
+
+            documento_non_conforme:
+              'Documento non conforme ai controlli di integrità.',
+
+            metadati_non_validi:
+              'I metadati del documento non sono conformi.'
+
+          };
+
           msg.textContent = data.motivo === 'dati_non_validi'
             ? 'Controlla l’esito selezionato.'
-            : ERRORI[data.motivo] || 'Registrazione della verifica non consentita.';
+            : (
+                (pdf && Object.hasOwn(erroriR2,data.motivo)
+                  ? erroriR2[data.motivo]
+                  : null)
+                ||
+                (Object.hasOwn(ERRORI,data.motivo)
+                  ? ERRORI[data.motivo]
+                  : null)
+                ||
+                'Registrazione della verifica non consentita.'
+              );
 
-          if (data.motivo === 'documento_gia_modificato') {
+          if (
+            data.motivo === 'documento_gia_modificato' ||
+            (pdf && data.motivo === 'documento_non_disponibile')
+          ) {
+
             incerto = true;
+
           }
 
           return;
+
+        }
+
+        if (data.success !== true) {
+
+          throw new Error('Risposta non valida');
+
         }
 
         const aggiornato = data.documento;
         const modificato = data.modificato;
 
-        const revisioneCorretta =
-          modificato === true
-            ? aggiornato?.revisione === d.revisione + 1 &&
-              data.metodo_verifica === 'manuale' &&
-              data.richieste_esterne === 0
-            : modificato === false &&
-              esito === 'da_verificare' &&
-              d.stato_verifica === 'da_verificare' &&
-              aggiornato?.revisione === d.revisione;
+        const revisioneCorretta = modificato === true
 
-        const dataCorretta =
-          esito === 'da_verificare'
-            ? aggiornato?.verificato_il === null
-            : typeof aggiornato?.verificato_il === 'string' &&
-              Number.isFinite(Date.parse(aggiornato.verificato_il));
+          ? aggiornato?.revisione === d.revisione + 1 &&
+            data.metodo_verifica === 'manuale'
+
+          : modificato === false &&
+            esito === d.stato_verifica &&
+            (
+              esito === 'da_verificare' ||
+              (pdf && esito === 'non_disponibile')
+            ) &&
+            aggiornato?.revisione === d.revisione;
+
+        const dataCorretta = esito === 'da_verificare'
+
+          ? aggiornato?.verificato_il === null
+
+          : typeof aggiornato?.verificato_il === 'string' &&
+            Number.isFinite(Date.parse(aggiornato.verificato_il));
+
+        const origineCorretta = pdf
+
+          ? data.richieste_cloudflare === 0 &&
+            (
+              modificato === false ||
+              aggiornato?.azienda_id === d.azienda_id
+            )
+
+          : aggiornato?.azienda_id === d.azienda_id &&
+            aggiornato?.origine === 'url' &&
+            aggiornato?.url_ufficiale === d.url_ufficiale &&
+            aggiornato?.versione_corrente === true &&
+            aggiornato?.visibilita === 'solo_agenzia' &&
+            aggiornato?.indicizzabile_ia === false &&
+            (
+              modificato === false ||
+              data.richieste_esterne === 0
+            );
 
         if (
           aggiornato?.id !== d.id ||
-          aggiornato?.azienda_id !== d.azienda_id ||
-          aggiornato?.origine !== 'url' ||
-          aggiornato?.url_ufficiale !== d.url_ufficiale ||
-          aggiornato?.versione_corrente !== true ||
           aggiornato?.numero_versione !== d.numero_versione ||
-          aggiornato?.visibilita !== 'solo_agenzia' ||
-          aggiornato?.indicizzabile_ia !== false ||
           aggiornato?.stato_verifica !== esito ||
           !revisioneCorretta ||
-          !dataCorretta
+          !dataCorretta ||
+          !origineCorretta
         ) {
+
           throw new Error('Risposta incompleta o incoerente');
+
         }
 
         chiudiEditor(form);
-        
 
         void elenco(
           modificato ? 'Verifica documentale registrata correttamente.' : '',
-          modificato ? '' : 'Nessuna modifica da salvare.'
+          modificato ? '' : 'Nessuna modifica da salvare.',
+          pdf
         );
 
       } catch {
 
         if (valido()) {
+
           incerto = true;
+
           msg.textContent =
             'Esito non verificabile. Torna all’elenco per controllare prima di riprovare.';
+
         }
 
       } finally {
 
         if (valido()) {
+
           inCorso = false;
+
           stato.disabled = false;
           annulla.disabled = false;
           salva.disabled = incerto;
+
+          if (apri) apri.disabled = incerto;
+
           salva.textContent = 'Salva verifica';
+
         }
 
       }
+
     });
+
   }
 
   // CONTROLLI PRELIMINARI: L'AUTORIZZAZIONE EFFETTIVA RESTA DI COMPETENZA DI SUPABASE
