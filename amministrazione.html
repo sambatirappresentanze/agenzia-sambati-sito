@@ -2202,7 +2202,36 @@ button.sambati-delete-button:disabled {
 }
 
 /* FINE VISUALIZZAZIONE ESCLUSIVA SCHEDA CLIENTE */
-  
+  /* PULSANTE SUPERIORE TUTTE LE CATEGORIE */
+
+#gestione-clienti .clients-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+#backClientCategoriesTop {
+  display: none;
+  margin-bottom: 0;
+}
+
+#gestione-clienti:has(
+  > #clientDetailView:not(.hidden)
+) #backClientCategoriesTop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 650px) {
+  #gestione-clienti .clients-header-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+}
+
+/* FINE PULSANTE SUPERIORE TUTTE LE CATEGORIE */
   /* CONTATORE TITOLO SETTORI CLIENTI */
 
 #gestione-clienti .client-category-view > h3 {
@@ -4203,10 +4232,20 @@ textarea::placeholder {
 <div class="clients-header">
   <h2>Gestione clienti</h2>
 
-  <button type="button" id="createClientButton" class="create-client-button">
-    <span>+</span>
-    Crea nuovo cliente
-  </button>
+    <div class="clients-header-actions">
+
+    <button type="button" id="createClientButton" class="create-client-button">
+      <span>+</span>
+      Crea nuovo cliente
+    </button>
+
+    <button type="button" id="backClientCategoriesTop"
+            class="back-category-button"
+            onclick="closeClientCategory()">
+      ← Tutte le categorie
+    </button>
+
+  </div>
 </div>
 
   <p class="subtitle">
