@@ -6,7 +6,7 @@ import {
 } from './supabase-config.js';
 
 const INVIO_R2_ABILITATO = false;
-const INVIO_NUOVA_VERSIONE_R2_ABILITATO = false;
+const INVIO_NUOVA_VERSIONE_R2_ABILITATO = true;
 const ORIGINE = 'https://agenzia-sambati-collaudo.onrender.com';
 const BACKEND = 'https://xaxcqyjfbftalhztwicy.supabase.co';
 const MAX_PDF_BYTES = 20_000_000;
