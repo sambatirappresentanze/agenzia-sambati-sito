@@ -189,8 +189,8 @@ export async function apriDocumentoR2({
 
   // INTERRUTTORE PREVENTIVO LETTURA STORICA
 
-  const LETTURA_STORICA_ABILITATA = false;
-
+  const LETTURA_STORICA_ABILITATA = true;
+  
   if (storico && !LETTURA_STORICA_ABILITATA) {
 
     mostra(
