@@ -265,6 +265,24 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
           box.append(feedbackLettura);
 
         }
+                if (
+          d.origine === 'r2' &&
+          Object.hasOwn(VISIBILITA_DOCUMENTO,d.visibilita)
+        ) {
+
+          bar.append(
+            bottone('Gestisci visibilità', () => editorVisibilitaR2(d))
+          );
+
+          if (d.visibilita !== 'solo_agenzia') {
+
+            box.append(el('p',
+              'Per modificare o verificare nuovamente questo PDF, ripristina prima la visibilità Solo agenzia.'
+            ));
+
+          }
+
+        }
         bar.append(bottone('Storico versioni',() => storico(d,0)));
       }
       const nav = el('div','','mandante-create-actions'); risultati.append(nav);
@@ -1123,6 +1141,396 @@ risultati.style.marginTop = '16px';
         }
       }
     });
+  }
+    // GESTIONE PROTETTA DELLA VISIBILITÀ PDF R2
+
+  function editorVisibilitaR2(d) {
+
+    if (
+      !attiva() ||
+      !autorizzaUscita() ||
+      d?.origine !== 'r2' ||
+      !Object.hasOwn(VISIBILITA_DOCUMENTO,d.visibilita) ||
+      !Number.isSafeInteger(d.revisione) ||
+      d.revisione < 1 ||
+      !Number.isSafeInteger(d.numero_versione) ||
+      d.numero_versione < 1
+    ) return;
+
+    const richiesta = ++sequenza;
+
+    area.replaceChildren();
+
+    const form = el('form','','archivio-doc-box');
+    area.append(form);
+
+    form.append(el('h3','Gestisci visibilità PDF'));
+
+    riga(form,'Documento',d.titolo);
+    riga(form,'Azienda mandante',nomeAzienda(d.azienda_id));
+    riga(form,'File',d.nome_file);
+    riga(form,'Versione',d.numero_versione);
+
+    riga(
+      form,
+      'Visibilità attuale',
+      VISIBILITA_DOCUMENTO[d.visibilita]
+    );
+
+    mostraStatoVerifica(form,d);
+
+    riga(form,'Validità dal',d.data_validita_dal);
+    riga(form,'Validità al',d.data_validita_al);
+
+    riga(
+      form,
+      'Indicizzazione IA',
+      d.indicizzabile_ia === true
+        ? 'Attiva (invariata)'
+        : 'Disabilitata (invariata)'
+    );
+
+    const visibilita = campo(
+      form,
+      'Nuova visibilità *',
+      'visibilitaDocumento',
+      'select'
+    );
+
+    for (const [valore,etichetta] of
+      Object.entries(VISIBILITA_DOCUMENTO)) {
+
+      opzione(visibilita,valore,etichetta);
+
+    }
+
+    visibilita.value = d.visibilita;
+    visibilita.required = true;
+
+    const descrizioni = {
+
+      solo_agenzia:
+        'Consultazione riservata all’amministrazione dell’agenzia.',
+
+      clienti_autorizzati:
+        'Consultazione destinata ai clienti registrati e approvati, quando il relativo canale sarà abilitato.',
+
+      pubblico:
+        'Consultazione destinata a tutti i visitatori, quando il relativo canale sarà abilitato.'
+
+    };
+
+    const descrizione = el('p');
+
+    descrizione.setAttribute('role','status');
+
+    form.append(descrizione);
+
+    form.append(el('p',
+      'La condivisione richiede un PDF verificato, in corso di validità e appartenente a una mandante attiva. Le autorizzazioni sono controllate dal sistema.'
+    ));
+
+    const bar = el('div','','mandante-create-actions');
+
+    form.append(bar);
+
+    const salva = el(
+      'button',
+      'Salva visibilità',
+      'mandante-create-button'
+    );
+
+    salva.type = 'submit';
+
+    const annulla = bottone('Annulla',() => {
+
+      if (autorizzaUscita()) {
+
+        chiudiEditor(form);
+
+        void elenco('','',true);
+
+      }
+
+    });
+
+    bar.append(salva,annulla);
+
+    const msg = el(
+      'p',
+      '',
+      'mandante-create-error r2-lettura-error'
+    );
+
+    msg.setAttribute('role','alert');
+
+    form.append(msg);
+
+    let inCorso = false;
+    let incerto = false;
+
+    const valido = () =>
+      attiva() &&
+      richiesta === sequenza &&
+      form.isConnected;
+
+    function aggiornaDescrizione() {
+
+      descrizione.textContent =
+        Object.hasOwn(descrizioni,visibilita.value)
+          ? descrizioni[visibilita.value]
+          : '';
+
+    }
+
+    visibilita.addEventListener('change',() => {
+
+      if (!incerto) msg.textContent = '';
+
+      aggiornaDescrizione();
+
+    });
+
+    aggiornaDescrizione();
+
+    registraEditor(
+      form,
+      [visibilita],
+      () => inCorso
+    );
+
+    window.requestAnimationFrame(() => {
+
+      if (!valido()) return;
+
+      form.style.scrollMarginTop = '20px';
+
+      form.scrollIntoView({
+
+        behavior: window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches ? 'auto' : 'smooth',
+
+        block: 'start'
+
+      });
+
+    });
+
+    form.addEventListener('submit',async e => {
+
+      e.preventDefault();
+
+      if (!valido() || inCorso || incerto) return;
+
+      msg.textContent = '';
+
+      const scelta = visibilita.value;
+
+      if (
+        !Object.hasOwn(VISIBILITA_DOCUMENTO,scelta)
+      ) {
+
+        msg.textContent =
+          'Seleziona una visibilità valida.';
+
+        return;
+
+      }
+
+      if (scelta === d.visibilita) {
+
+        chiudiEditor(form);
+
+        void elenco(
+          '',
+          'Nessuna modifica da salvare.',
+          true
+        );
+
+        return;
+
+      }
+
+      if (
+        location.origin !==
+        'https://agenzia-sambati-collaudo.onrender.com'
+      ) {
+
+        msg.textContent =
+          'Operazione non disponibile in questo ambiente.';
+
+        return;
+
+      }
+
+      const conferma = scelta === 'solo_agenzia'
+
+        ? 'Confermi il ripristino della visibilità Solo agenzia?'
+
+        : 'Confermi la visibilità "' +
+          VISIBILITA_DOCUMENTO[scelta] +
+          '" e di essere autorizzato a condividere questo PDF?';
+
+      if (!confirm(conferma)) return;
+
+      inCorso = true;
+
+      visibilita.disabled = true;
+      annulla.disabled = true;
+      salva.disabled = true;
+
+      salva.textContent = 'Salvataggio…';
+
+      try {
+
+        const {data,error} = await supabase.rpc(
+          'cc_imposta_visibilita_documento_r2',
+          {
+            p_azienda_id: d.azienda_id,
+            p_documento_id: d.id,
+            p_revisione_attesa: d.revisione,
+            p_visibilita: scelta
+          }
+        );
+
+        if (!valido()) return;
+
+        if (error || !data) {
+
+          throw new Error('Esito non verificabile');
+
+        }
+
+        if (data.success === false) {
+
+          const erroriR2 = {
+
+            operazione_non_abilitata:
+              'La modifica della visibilità dei PDF non è ancora abilitata.',
+
+            consultazione_clienti_non_abilitata:
+              'La consultazione dei PDF per i clienti autorizzati non è ancora abilitata.',
+
+            consultazione_pubblica_non_abilitata:
+              'La consultazione pubblica dei PDF non è ancora abilitata.',
+
+            documento_non_verificato:
+              'Prima di condividere il PDF è necessario verificarne il contenuto.',
+
+            azienda_non_visibile_area_clienti:
+              'La mandante non è visibile nell’area riservata clienti.',
+
+            versione_documentale_in_sospeso:
+              'È presente una nuova versione in corso o da verificare.',
+
+            indicizzazione_ia_non_conforme:
+              'Lo stato dell’indicizzazione IA non consente questa operazione.',
+
+            risorse_non_autorizzate:
+              'Modifica non consentita dai controlli sulle risorse.',
+
+            documento_non_conforme:
+              'Documento non conforme ai controlli di integrità.',
+
+            metadati_non_validi:
+              'I metadati del documento non sono conformi.',
+
+            amministratore_non_autorizzato:
+              'Autorizzazione amministrativa non disponibile.'
+
+          };
+
+          msg.textContent =
+            (Object.hasOwn(erroriR2,data.motivo)
+              ? erroriR2[data.motivo]
+              : null)
+            ||
+            (Object.hasOwn(ERRORI,data.motivo)
+              ? ERRORI[data.motivo]
+              : null)
+            ||
+            'Modifica della visibilità non consentita.';
+
+          if (
+            data.motivo === 'documento_gia_modificato' ||
+            data.motivo === 'documento_non_disponibile'
+          ) {
+
+            incerto = true;
+
+          }
+
+          return;
+
+        }
+
+        const aggiornato = data.documento;
+
+        const stessaVerifica =
+          aggiornato?.verificato_il === d.verificato_il ||
+          (
+            typeof aggiornato?.verificato_il === 'string' &&
+            typeof d.verificato_il === 'string' &&
+            Number.isFinite(Date.parse(d.verificato_il)) &&
+            Date.parse(aggiornato.verificato_il) ===
+              Date.parse(d.verificato_il)
+          );
+
+        if (
+          data.success !== true ||
+          data.modificato !== true ||
+          data.richieste_cloudflare !== 0 ||
+          !data.prenotazione_id ||
+          aggiornato?.id !== d.id ||
+          aggiornato?.azienda_id !== d.azienda_id ||
+          aggiornato?.numero_versione !== d.numero_versione ||
+          Number(aggiornato?.revisione) !== d.revisione + 1 ||
+          aggiornato?.visibilita !== scelta ||
+          aggiornato?.stato_verifica !== d.stato_verifica ||
+          aggiornato?.indicizzabile_ia !== d.indicizzabile_ia ||
+          !stessaVerifica
+        ) {
+
+          throw new Error('Risposta non conforme');
+
+        }
+
+        chiudiEditor(form);
+
+        void elenco(
+          'Visibilità del PDF aggiornata correttamente.',
+          '',
+          true
+        );
+
+      } catch {
+
+        if (valido()) {
+
+          incerto = true;
+
+          msg.textContent =
+            'Esito non verificabile. Torna all’elenco per controllare prima di riprovare.';
+
+        }
+
+      } finally {
+
+        if (valido()) {
+
+          inCorso = false;
+          visibilita.disabled = incerto;
+          annulla.disabled = false;
+          salva.disabled = incerto;
+          salva.textContent = 'Salva visibilità';
+
+        }
+
+      }
+
+    });
+
   }
     function editorCaricamentoR2(documento = null) {
 
