@@ -169,7 +169,7 @@ export function montaArchivioDocumentiCliente({root,supabase,valida = () => true
 
         !Object.hasOwn(CATEGORIE,d.categoria) ||
 
-        !['pubblico','clienti_autorizzati'].includes(d.visibilita) ||
+        d.visibilita !== 'clienti_autorizzati' ||
 
         !['url','r2'].includes(origine) ||
 
