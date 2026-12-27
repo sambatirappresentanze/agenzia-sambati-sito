@@ -14,8 +14,7 @@ const STATI_VERIFICA = {
 };
 const VISIBILITA_DOCUMENTO = {
   solo_agenzia: 'Solo agenzia',
-  clienti_autorizzati: 'Clienti autorizzati',
-  pubblico: 'Pubblico'
+  clienti_autorizzati: 'Clienti autorizzati'
 };
 const PAGINA = 50;
 const CAMPI = 'id,azienda_id,titolo,categoria,origine,url_ufficiale,nome_file,numero_versione,revisione,note,data_validita_dal,data_validita_al,visibilita,indicizzabile_ia,stato_verifica,verificato_il,caricato_il';
@@ -984,10 +983,9 @@ risultati.style.marginTop = '16px';
     const descrizione = el('p');
     descrizione.setAttribute('role','status');
     form.append(descrizione);
-    const descrizioni = {
+        const descrizioni = {
       solo_agenzia: 'Consultabile esclusivamente dall’amministrazione dell’agenzia.',
-      clienti_autorizzati: 'Consultabile dai clienti registrati e approvati, con account abilitato.',
-      pubblico: 'Consultabile da chiunque, anche senza autenticazione.'
+      clienti_autorizzati: 'Consultabile dai clienti registrati e approvati, con account abilitato.'
     };
     if (motivo) {
       const avviso = el('p',motivo,'mandante-create-error');
@@ -1049,8 +1047,8 @@ risultati.style.marginTop = '16px';
       }
 
       const conferma = scelta === 'solo_agenzia'
-        ? 'Confermi il ripristino della visibilità Solo agenzia? Le future consultazioni dei visitatori e dei clienti nell’ecosistema saranno bloccate.'
-        : 'Confermi la visibilità "' + VISIBILITA_DOCUMENTO[scelta] + '"? Confermi inoltre di essere autorizzato dalla fonte o dal titolare a condividere il collegamento con questo pubblico?';
+                ? 'Confermi il ripristino della visibilità Solo agenzia? Le future consultazioni dei clienti autorizzati saranno bloccate.'
+        : 'Confermi la visibilità "' + VISIBILITA_DOCUMENTO[scelta] + '"? Confermi inoltre di essere autorizzato dalla fonte o dal titolare a condividere il collegamento con i clienti autorizzati?';
       if (!confirm(conferma)) return;
 
       inCorso = true;
@@ -1207,16 +1205,13 @@ risultati.style.marginTop = '16px';
     visibilita.value = d.visibilita;
     visibilita.required = true;
 
-    const descrizioni = {
+        const descrizioni = {
 
       solo_agenzia:
         'Consultazione riservata all’amministrazione dell’agenzia.',
 
       clienti_autorizzati:
-        'Consultazione destinata ai clienti registrati e approvati, quando il relativo canale sarà abilitato.',
-
-      pubblico:
-        'Consultazione destinata a tutti i visitatori, quando il relativo canale sarà abilitato.'
+        'Consultazione destinata ai clienti registrati e approvati, quando il relativo canale sarà abilitato.'
 
     };
 
@@ -1412,9 +1407,9 @@ risultati.style.marginTop = '16px';
             consultazione_clienti_non_abilitata:
               'La consultazione dei PDF per i clienti autorizzati non è ancora abilitata.',
 
-            consultazione_pubblica_non_abilitata:
+                        consultazione_pubblica_non_abilitata:
               'La consultazione pubblica dei PDF non è ancora abilitata.',
-
+            
             documento_non_verificato:
               'Prima di condividere il PDF è necessario verificarne il contenuto.',
 
