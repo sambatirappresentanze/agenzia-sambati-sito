@@ -1,3 +1,4 @@
+import { apriDocumentoR2Cliente } from './lettura-documenti-r2-clienti.js';
 // Agenzia Sambati — Consultazione documentale clienti (COLLAUDO).
 // Un'unica RPC protetta; nessuna interrogazione diretta alle tabelle o richiesta automatica a siti esterni.
 const CATEGORIE = {
@@ -138,45 +139,177 @@ export function montaArchivioDocumentiCliente({root,supabase,valida = () => true
       return {id:m.id,nome:m.nome};
     });
   }
-  function leggiDocumenti(lista, filtroAzienda, filtroCategoria) {
-    if (!Array.isArray(lista) || lista.length > PAGINA) throw new Error('Elenco documenti non valido');
-    const ids = new Set();
-    return lista.map(d => {
-      const url = urlValido(d?.url_ufficiale);
-      if (!idValido(d?.id) || ids.has(d.id) || !idValido(d.azienda_id) ||
-          !testoValido(d.azienda) || !testoValido(d.titolo) ||
-          !Object.hasOwn(CATEGORIE,d.categoria) ||
-          !['pubblico','clienti_autorizzati'].includes(d.visibilita) ||
-          !Number.isSafeInteger(d.numero_versione) || d.numero_versione < 1 ||
-          (filtroAzienda !== null && d.azienda_id !== filtroAzienda) ||
-          (filtroCategoria !== null && d.categoria !== filtroCategoria) ||
-          !url) {
-        throw new Error('Documento non conforme');
-      }
-      ids.add(d.id);
-      // Conserva in memoria soltanto i campi necessari alla vista.
-      return {
-        id:d.id,azienda:d.azienda,titolo:d.titolo,categoria:d.categoria,
-        numero_versione:d.numero_versione,url
-      };
-    });
-  }
-  function mostraDocumenti(documenti, richiesta) {
-    risultati.replaceChildren();
-    for (const d of documenti) {
-      const card = el('article','','cliente-archivio-card');
-      card.append(el('h3',d.titolo));
-      if (aziendaId === null) riga(card,'Azienda',d.azienda);
-      riga(card,'Categoria',CATEGORIE[d.categoria]);
-      riga(card,'Versione',d.numero_versione);
-      const apri = bottone('Apri documento',() => {
-        if (!attiva() || richiesta !== sequenza || inCorso || !apri.isConnected) return;
-        // Il sito esterno viene aperto solo su azione esplicita del cliente.
-        window.open(d.url,'_blank','noopener,noreferrer');
-      });
-      card.append(apri);
-      risultati.append(card);
+    function leggiDocumenti(lista, filtroAzienda, filtroCategoria) {
+
+    if (!Array.isArray(lista) || lista.length > PAGINA) {
+      throw new Error('Elenco documenti non valido');
     }
+
+    const ids = new Set();
+
+    return lista.map(d => {
+
+      const origine = d?.origine;
+
+      const url = origine === 'url'
+        ? urlValido(d.url_ufficiale)
+        : null;
+
+      if (
+
+        !idValido(d?.id) ||
+
+        ids.has(d.id) ||
+
+        !idValido(d.azienda_id) ||
+
+        !testoValido(d.azienda) ||
+
+        !testoValido(d.titolo) ||
+
+        !Object.hasOwn(CATEGORIE,d.categoria) ||
+
+        !['pubblico','clienti_autorizzati'].includes(d.visibilita) ||
+
+        !['url','r2'].includes(origine) ||
+
+        !Number.isSafeInteger(d.numero_versione) ||
+
+        d.numero_versione < 1 ||
+
+        d.numero_versione > 2147483647 ||
+
+        (filtroAzienda !== null && d.azienda_id !== filtroAzienda) ||
+
+        (filtroCategoria !== null && d.categoria !== filtroCategoria) ||
+
+        (origine === 'url' && !url) ||
+
+        (origine === 'r2' && d.url_ufficiale !== null)
+
+      ) {
+
+        throw new Error('Documento non conforme');
+
+      }
+
+      ids.add(d.id);
+
+      // Conserva in memoria soltanto i campi necessari.
+
+      return {
+
+        id: d.id,
+
+        azienda: d.azienda,
+
+        titolo: d.titolo,
+
+        categoria: d.categoria,
+
+        numero_versione: d.numero_versione,
+
+        origine,
+
+        url
+
+      };
+
+    });
+
+  }
+
+  function mostraDocumenti(documenti, richiesta) {
+
+    risultati.replaceChildren();
+
+    for (const d of documenti) {
+
+      const card = el('article','','cliente-archivio-card');
+
+      card.append(el('h3',d.titolo));
+
+      if (aziendaId === null) {
+
+        riga(card,'Azienda',d.azienda);
+
+      }
+
+      riga(card,'Categoria',CATEGORIE[d.categoria]);
+
+      riga(card,'Versione',d.numero_versione);
+
+      riga(
+        card,
+        'Formato',
+        d.origine === 'r2' ? 'PDF' : 'Collegamento URL'
+      );
+
+      const feedback = el('p','','cliente-archivio-stato');
+
+      feedback.hidden = true;
+
+      feedback.setAttribute('role','status');
+
+      feedback.setAttribute('aria-live','polite');
+
+      const apri = bottone('Apri documento',() => {
+
+        const validaApertura = () =>
+
+          attiva() &&
+
+          richiesta === sequenza &&
+
+          !inCorso &&
+
+          apri.isConnected;
+
+        if (!validaApertura()) return;
+
+        if (d.origine === 'r2') {
+
+          void apriDocumentoR2Cliente({
+
+            supabase,
+
+            documento: d,
+
+            pulsante: apri,
+
+            feedback,
+
+            attiva: validaApertura
+
+          });
+
+        } else {
+
+          // Il sito esterno viene aperto solo su azione
+          // esplicita del cliente.
+
+          window.open(
+            d.url,
+            '_blank',
+            'noopener,noreferrer'
+          );
+
+        }
+
+      });
+
+      card.append(apri);
+
+      if (d.origine === 'r2') {
+
+        card.append(feedback);
+
+      }
+
+      risultati.append(card);
+
+    }
+
   }
   function mostraNavigazione() {
     nav.replaceChildren();
