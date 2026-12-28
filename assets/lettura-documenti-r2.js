@@ -350,6 +350,332 @@ async function acquisisciPdfProtettoR2({
   };
 
 }
+// ACQUISIZIONE PDF DESTINATO ALLA CONOSCENZA IA
+
+export async function acquisisciDocumentoR2PerIndicizzazione({
+
+  supabase,
+
+  documento,
+
+  signal,
+
+  attiva = () => true
+
+}) {
+
+  // VALIDAZIONE AMBIENTE E DOCUMENTO
+
+  if (
+
+    location.origin !== ORIGINE_COLLAUDO ||
+
+    documento?.origine !== 'r2' ||
+
+    typeof documento.id !== 'string' ||
+
+    !UUID.test(documento.id) ||
+
+    typeof documento.azienda_id !== 'string' ||
+
+    !UUID.test(documento.azienda_id) ||
+
+    !Number.isSafeInteger(
+      documento.numero_versione
+    ) ||
+
+    documento.numero_versione < 1 ||
+
+    !Number.isSafeInteger(
+      documento.revisione
+    ) ||
+
+    documento.revisione < 1
+
+  ) {
+
+    return {
+
+      success: false,
+
+      motivo: 'documento_non_conforme'
+
+    };
+
+  }
+
+  if (!attiva() || signal?.aborted) {
+
+    return {
+
+      success: false,
+
+      motivo: 'lettura_interrotta'
+
+    };
+
+  }
+
+  // PROTEZIONE LETTURE CONCORRENTI
+
+  if (aperturaInCorso) {
+
+    return {
+
+      success: false,
+
+      motivo: 'lettura_gia_in_corso'
+
+    };
+
+  }
+
+  aperturaInCorso = true;
+
+  try {
+
+    // CONTROLLO PRELIMINARE DATABASE
+
+    const { data: stato, error } =
+      await supabase.rpc(
+
+        'cc_stato_indicizzazione_documento_r2',
+
+        {
+
+          p_azienda_id:
+            documento.azienda_id,
+
+          p_documento_id:
+            documento.id,
+
+          p_revisione_attesa:
+            documento.revisione
+
+        }
+
+      );
+
+    if (!attiva() || signal?.aborted) {
+
+      return {
+
+        success: false,
+
+        motivo: 'lettura_interrotta'
+
+      };
+
+    }
+
+    if (error || stato?.success !== true) {
+
+      return {
+
+        success: false,
+
+        motivo: stato?.motivo ??
+          'controllo_preliminare_non_riuscito'
+
+      };
+
+    }
+
+    // CORRISPONDENZA DOCUMENTO E VERSIONE
+
+    if (
+
+      stato.documento_id !== documento.id ||
+
+      stato.azienda_id !== documento.azienda_id ||
+
+      stato.numero_versione !==
+        documento.numero_versione ||
+
+      stato.revisione !== documento.revisione
+
+    ) {
+
+      return {
+
+        success: false,
+
+        motivo: 'documento_gia_modificato'
+
+      };
+
+    }
+
+    // PREVENZIONE ACQUISIZIONI DUPLICATE
+
+    if (stato.gia_indicizzato === true) {
+
+      return {
+
+        success: true,
+
+        riutilizzata: true,
+
+        stato
+
+      };
+
+    }
+
+    // CONTROLLO AUTORIZZAZIONE PRELIMINARE
+
+    if (stato.puo_avviare !== true) {
+
+      return {
+
+        success: false,
+
+        motivo: 'indicizzazione_non_avviabile',
+
+        stato
+
+      };
+
+    }
+
+    // VERIFICA METADATI PDF ATTESI
+
+    if (
+
+      typeof stato.sha256_pdf !== 'string' ||
+
+      !HEX64.test(stato.sha256_pdf) ||
+
+      !Number.isSafeInteger(
+        stato.dimensione_bytes
+      ) ||
+
+      stato.dimensione_bytes < 1 ||
+
+      stato.dimensione_bytes > 20000000
+
+    ) {
+
+      return {
+
+        success: false,
+
+        motivo: 'metadati_pdf_non_conformi'
+
+      };
+
+    }
+
+    // ACQUISIZIONE TRAMITE PROCEDURA CONDIVISA
+
+    const acquisizione =
+      await acquisisciPdfProtettoR2({
+
+        supabase,
+
+        corpo: {
+
+          documento_id: documento.id
+
+        },
+
+        attiva,
+
+        signal,
+
+        riferimentoTicket: true
+
+      });
+
+    if (acquisizione.success !== true) {
+
+      return {
+
+        success: false,
+
+        motivo: acquisizione.motivo
+
+      };
+
+    }
+
+    // CONTROLLO FINALE ACQUISIZIONE
+
+    if (!attiva() || signal?.aborted) {
+
+      return {
+
+        success: false,
+
+        motivo: 'lettura_interrotta'
+
+      };
+
+    }
+
+    if (
+
+      !(acquisizione.pdf instanceof Blob) ||
+
+      acquisizione.pdf.size !==
+        stato.dimensione_bytes ||
+
+      typeof acquisizione.ticket_sha256 !== 'string' ||
+
+      !HEX64.test(
+        acquisizione.ticket_sha256
+      )
+
+    ) {
+
+      return {
+
+        success: false,
+
+        motivo: 'acquisizione_non_conforme'
+
+      };
+
+    }
+
+    // RISULTATO DESTINATO ALL'ESTRATTORE
+
+    return {
+
+      success: true,
+
+      riutilizzata: false,
+
+      stato,
+
+      pdf: acquisizione.pdf,
+
+      ticket_sha256:
+        acquisizione.ticket_sha256
+
+    };
+
+  } catch {
+
+    return {
+
+      success: false,
+
+      motivo: signal?.aborted
+
+        ? 'lettura_interrotta'
+
+        : 'acquisizione_non_riuscita'
+
+    };
+
+  } finally {
+
+    aperturaInCorso = false;
+
+  }
+
+}
 export async function apriDocumentoR2({
 
   supabase,
