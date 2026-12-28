@@ -83,7 +83,7 @@ function mostraUrl(root, valore) {
     }));
   } catch { /* URL non utilizzabile */ }
 }
-export function montaArchivioDocumentale({root, supabase, azienda = null, valida, autorizzaUscita, registraEditor, chiudiEditor, aggiornaContatore}) {
+export function montaArchivioDocumentale({root, supabase, azienda = null, valida, autorizzaUscita, registraEditor, chiudiEditor, aggiornaContatore, modalitaConoscenzaIa = false}) {
   const area = el('div', '', 'archivio-docs');
   root.replaceChildren(area);
   const attiva = () => area.isConnected && area.parentElement === root && valida();
@@ -179,17 +179,19 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
     c.value = filtroCategoria;
     c.addEventListener('change', () => { filtroCategoria = c.value; pagina = 0; void elenco(); });
     const azioni = el('div','','mandante-create-actions'); strumenti.append(azioni);
-    const aggiungi = bottone('+ Collega documento', () => editor('crea'));
-    aggiungi.disabled = !aziende.some(a => a.stato === 'attiva' && (!azienda || a.id === azienda.id));
-        const carica = bottone('+ Carica documento', () => editorCaricamentoR2());
-    carica.disabled = aggiungi.disabled;
-
-    azioni.append(aggiungi,carica,bottone('Aggiorna', () => elenco()));
-
-    strumenti.append(el('p','Caricamento PDF in fase di collaudo. I nuovi documenti sono inizialmente riservati all’agenzia, senza indicizzazione IA.'));
+        if (!modalitaConoscenzaIa) {
+      const aggiungi = bottone('+ Collega documento', () => editor('crea'));
+      aggiungi.disabled = !aziende.some(a => a.stato === 'attiva' && (!azienda || a.id === azienda.id));
+      const carica = bottone('+ Carica documento', () => editorCaricamentoR2());
+      carica.disabled = aggiungi.disabled;
+      azioni.append(aggiungi,carica);
+      strumenti.append(el('p','Caricamento PDF in fase di collaudo. I nuovi documenti sono inizialmente riservati all’agenzia, senza indicizzazione IA.'));
+    }
+    azioni.append(bottone('Aggiorna', () => elenco()));
     const risultati = el('div'); area.append(risultati); risultati.append(el('p','Caricamento documenti…'));
     try {
       let q = supabase.from('mandanti_documenti').select(CAMPI).eq('versione_corrente',true).order('titolo').order('id');
+            if (modalitaConoscenzaIa) q = q.eq('origine','r2').eq('formato','pdf');
       if (filtroAzienda) q = q.eq('azienda_id',filtroAzienda);
       if (filtroCategoria) q = q.eq('categoria',filtroCategoria);
       const {data,error} = await q.range(pagina * PAGINA, pagina * PAGINA + PAGINA);
@@ -210,6 +212,38 @@ export function montaArchivioDocumentale({root, supabase, azienda = null, valida
         if (d.origine === 'url') mostraUrl(box,d.url_ufficiale);
         else if (d.nome_file) riga(box,'File',d.nome_file);
         const bar = el('div','','mandante-create-actions'); box.append(bar);
+                if (modalitaConoscenzaIa) {
+          riga(box,'Autorizzazione IA',d.indicizzabile_ia === true ? 'Autorizzata' : 'Non autorizzata');
+          bar.append(bottone('Gestisci indicizzazione IA', async () => {
+            if (!validaRichiesta() || !autorizzaUscita()) return;
+            const richiestaEditor = ++sequenza;
+            const validaEditor = () => attiva() && richiestaEditor === sequenza;
+            area.replaceChildren(el('p','Caricamento gestione indicizzazione…'));
+            try {
+              const { montaGestioneIndicizzazioneR2 } =
+                await import('./gestione-conoscenza-documentale-ia.js');
+              if (!validaEditor()) return;
+              montaGestioneIndicizzazioneR2({
+                root: area,
+                supabase,
+                documento: d,
+                nomeAzienda: nomeAzienda(d.azienda_id),
+                valida: validaEditor,
+                registraEditor,
+                chiudiEditor,
+                tornaElenco: () => {
+                  if (validaEditor()) void elenco('','',true);
+                }
+              });
+            } catch {
+              if (!validaEditor()) return;
+              area.replaceChildren();
+              errore(area,'Impossibile aprire la gestione dell’indicizzazione.');
+              area.append(bottone('Torna all’elenco',() => elenco()));
+            }
+          }));
+          continue;
+        }
         if (d.origine === 'url' && d.visibilita === 'solo_agenzia' && !d.indicizzabile_ia && aziende.some(a => a.id === d.azienda_id && a.stato === 'attiva')) {
           bar.append(
             bottone('Modifica',() => editor('modifica',d)),
