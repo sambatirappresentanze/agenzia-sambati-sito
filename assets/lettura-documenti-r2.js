@@ -137,7 +137,219 @@ async function leggiPdf(risposta) {
   });
 
 }
+// ACQUISIZIONE PDF PROTETTA CONDIVISA
 
+async function acquisisciPdfProtettoR2({
+
+  supabase,
+
+  corpo,
+
+  attiva,
+
+  signal,
+
+  riferimentoTicket = false
+
+}) {
+
+  if (!attiva() || signal?.aborted) {
+
+    return {
+
+      success: false,
+
+      motivo: 'lettura_interrotta'
+
+    };
+
+  }
+
+  // RICHIESTA TICKET MONOUSO
+
+  const { data, error } =
+    await supabase.functions.invoke(
+
+      'r2-emetti-ticket',
+
+      { body: corpo }
+
+    );
+
+  if (error || data?.success !== true) {
+
+    let esito = data;
+
+    if (error?.context instanceof Response) {
+
+      esito = await error.context.json()
+        .catch(() => null);
+
+    }
+
+    return {
+
+      success: false,
+
+      motivo: esito?.motivo ?? null
+
+    };
+
+  }
+
+  // CONTROLLO VALIDITA TICKET
+
+  if (
+
+    typeof data.ticket !== 'string' ||
+
+    data.ticket.length !== 64 ||
+
+    !HEX64.test(data.ticket) ||
+
+    typeof data.scade_il !== 'string' ||
+
+    !(Date.parse(data.scade_il) > Date.now() + 1000)
+
+  ) {
+
+    return {
+
+      success: false,
+
+      motivo: 'ticket_non_utilizzabile'
+
+    };
+
+  }
+
+  if (!attiva() || signal?.aborted) {
+
+    return {
+
+      success: false,
+
+      motivo: 'lettura_interrotta'
+
+    };
+
+  }
+
+  // ACQUISIZIONE TRAMITE WORKER R2
+
+  const timeout =
+    AbortSignal.timeout(45000);
+
+  const signalFetch = signal
+
+    ? AbortSignal.any([signal, timeout])
+
+    : timeout;
+
+  const risposta = await fetch(WORKER_R2, {
+
+    method: 'POST',
+
+    headers: {
+
+      'Content-Type': 'application/json'
+
+    },
+
+    body: JSON.stringify({
+
+      ticket: data.ticket
+
+    }),
+
+    credentials: 'omit',
+
+    cache: 'no-store',
+
+    redirect: 'error',
+
+    referrerPolicy: 'no-referrer',
+
+    signal: signalFetch
+
+  });
+
+  if (risposta.status !== 200) {
+
+    const esito = await risposta.json()
+      .catch(() => null);
+
+    return {
+
+      success: false,
+
+      motivo: esito?.motivo ?? null
+
+    };
+
+  }
+
+  const pdf = await leggiPdf(risposta);
+
+  if (!attiva() || signal?.aborted) {
+
+    return {
+
+      success: false,
+
+      motivo: 'lettura_interrotta'
+
+    };
+
+  }
+
+  // IMPRONTA TICKET SOLO PER INDICIZZAZIONE
+
+  let ticketSha256 = null;
+
+  if (riferimentoTicket) {
+
+    const digest = await crypto.subtle.digest(
+
+      'SHA-256',
+
+      new TextEncoder().encode(data.ticket)
+
+    );
+
+    ticketSha256 = Array.from(
+
+      new Uint8Array(digest),
+
+      byte => byte.toString(16).padStart(2, '0')
+
+    ).join('');
+
+  }
+
+  if (!attiva() || signal?.aborted) {
+
+    return {
+
+      success: false,
+
+      motivo: 'lettura_interrotta'
+
+    };
+
+  }
+
+  return {
+
+    success: true,
+
+    pdf,
+
+    ticket_sha256: ticketSha256
+
+  };
+
+}
 export async function apriDocumentoR2({
 
   supabase,
@@ -271,40 +483,53 @@ export async function apriDocumentoR2({
 
     }
 
-    // RICHIESTA TICKET MONOUSO
+       // ACQUISIZIONE PROTETTA CENTRALIZZATA
 
-        const corpo = {
+    const corpo = {
+
       documento_id: documento.id
+
     };
 
     if (storico) {
 
-      corpo.versione_storica_id = versioneStorica.id;
+      corpo.versione_storica_id =
+        versioneStorica.id;
 
     }
 
-    const {data, error} =
-      await supabase.functions.invoke(
-        'r2-emetti-ticket',
-        {
-          body: corpo
-        }
-      );
+    const acquisizione =
+      await acquisisciPdfProtettoR2({
 
-    if (error || data?.success !== true) {
+        supabase,
 
-      let esito = data;
+        corpo,
 
-      if (error?.context instanceof Response) {
+        attiva: () =>
+          attiva() &&
+          schedaDisponibile(scheda)
 
-        esito = await error.context.json()
-          .catch(() => null);
+      });
 
-      }
+    if (acquisizione.success !== true) {
+
+      const testo =
+
+        acquisizione.motivo ===
+          'ticket_non_utilizzabile'
+
+          ? 'Autorizzazione temporanea non utilizzabile.'
+
+        : acquisizione.motivo ===
+          'lettura_interrotta'
+
+          ? 'Apertura interrotta.'
+
+        : messaggio(acquisizione.motivo);
 
       mostra(
         feedback,
-        messaggio(esito?.motivo),
+        testo,
         true
       );
 
@@ -312,85 +537,19 @@ export async function apriDocumentoR2({
 
     }
 
-    // CONTROLLO VALIDITA TICKET
-
-    if (
-      typeof data.ticket !== 'string' ||
-      data.ticket.length !== 64 ||
-      !HEX64.test(data.ticket) ||
-      typeof data.scade_il !== 'string' ||
-      !(Date.parse(data.scade_il) > Date.now() + 1000)
-    ) {
-
-      mostra(
-        feedback,
-        'Autorizzazione temporanea non utilizzabile.',
-        true
-      );
-
-      return;
-
-    }
-
+    const pdf = acquisizione.pdf;
     if (!attiva() || !schedaDisponibile(scheda)) {
 
-      mostra(feedback, 'Apertura interrotta.', true);
-
-      return;
-
-    }
-
-    // CONSULTAZIONE PROTETTA TRAMITE WORKER
-
-    const risposta = await fetch(WORKER_R2, {
-
-      method:'POST',
-
-      headers:{
-        'Content-Type':'application/json'
-      },
-
-      body:JSON.stringify({
-        ticket:data.ticket
-      }),
-
-      credentials:'omit',
-
-      cache:'no-store',
-
-      redirect:'error',
-
-      referrerPolicy:'no-referrer',
-
-      signal:AbortSignal.timeout(45000)
-
-    });
-
-    if (risposta.status !== 200) {
-
-      const esito = await risposta.json()
-        .catch(() => null);
-
       mostra(
         feedback,
-        messaggio(esito?.motivo),
+        'Apertura interrotta.',
         true
       );
 
       return;
 
     }
-
-    const pdf = await leggiPdf(risposta);
-
-    if (!attiva() || !schedaDisponibile(scheda)) {
-
-      mostra(feedback, 'Apertura interrotta.', true);
-
-      return;
-
-    }
-
+    
     // VISUALIZZAZIONE TEMPORANEA DEL PDF
 
     url = URL.createObjectURL(pdf);
