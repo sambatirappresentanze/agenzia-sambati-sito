@@ -3815,10 +3815,10 @@ textarea::placeholder {
       <span class="centro-ia-status">In sviluppo</span>
     </button>
 
-    <button type="button" class="centro-ia-card">
+        <button type="button" class="centro-ia-card" id="openConoscenzaIaButton">
       <span class="centro-ia-icon">▣</span>
       <span class="centro-ia-title">Conoscenza documentale IA</span>
-      <span class="centro-ia-status">In sviluppo</span>
+      <span class="centro-ia-status">In collaudo</span>
     </button>
 
     <button type="button" class="centro-ia-card">
@@ -3832,6 +3832,26 @@ textarea::placeholder {
 </section>
 
 <!-- FINE CENTRO DI COMANDO IA -->
+    <!-- INIZIO CONOSCENZA DOCUMENTALE IA -->
+
+<section id="pagina-conoscenza-ia" class="panel workspace-page">
+
+  <div class="centro-ia-header">
+    <h2>CONOSCENZA DOCUMENTALE IA</h2>
+    <p>Gestione dell’indicizzazione dei documenti PDF</p>
+  </div>
+
+  <button type="button" class="centro-ia-back-button" id="backConoscenzaIaButton">
+    <span aria-hidden="true">←</span>
+    Torna al Centro di Comando IA
+  </button>
+
+  <div id="conoscenzaDocumentaleIaRoot"></div>
+
+</section>
+
+<!-- FINE CONOSCENZA DOCUMENTALE IA -->
+    
     <!-- INIZIO MONITORAGGIO CONSUMI IA -->
 
 <section id="pagina-monitoraggio-ia" class="panel workspace-page">
@@ -4897,11 +4917,22 @@ textarea::placeholder {
 
   // APERTURA ARCHIVIO DOCUMENTALE CENTRALIZZATO
 
-  function apriArchivioCentrale() {
+   function apriArchivioCentrale(modalitaConoscenzaIa = false) {
+
+    const paginaId = modalitaConoscenzaIa
+      ? 'pagina-conoscenza-ia'
+      : 'archivio-documentale';
 
     const root = document.getElementById(
-      'archivioDocumentaleRoot'
+      modalitaConoscenzaIa
+        ? 'conoscenzaDocumentaleIaRoot'
+        : 'archivioDocumentaleRoot'
     );
+
+    const versione = versioneSessioneAdmin;
+    const admin = utenteSessioneAdmin;
+
+    if (!admin || uscitaAdminAvviata || !root) return;
 
     montaArchivioDocumentale({
 
@@ -4909,11 +4940,14 @@ textarea::placeholder {
 
       supabase: supabase,
 
+      modalitaConoscenzaIa,
+
       valida: () =>
+        versione === versioneSessioneAdmin &&
+        admin === utenteSessioneAdmin &&
+        !uscitaAdminAvviata &&
         !dashboardSection.classList.contains('hidden') &&
-        document.getElementById(
-          'archivio-documentale'
-        ).classList.contains('active'),
+        document.getElementById(paginaId).classList.contains('active'),
 
       autorizzaUscita: autorizzaUscitaMandante,
 
@@ -4926,7 +4960,6 @@ textarea::placeholder {
     });
 
   }
-
   const loginSection = document.getElementById('loginSection');
   const dashboardSection = document.getElementById('dashboardSection');
   const loginForm = document.getElementById('loginForm');
@@ -4984,7 +5017,11 @@ nascondiPassword();
     document.getElementById(
       'archivioDocumentaleRoot'
     ).replaceChildren();
-
+       
+    document.getElementById(
+      'conoscenzaDocumentaleIaRoot'
+    ).replaceChildren();
+       
     hideMessage(
       document.getElementById('mandantiMessage')
     );
@@ -5012,7 +5049,15 @@ nascondiPassword();
       apriArchivioCentrale();
 
     }
+    else if (
+      document.getElementById(
+        'pagina-conoscenza-ia'
+      ).classList.contains('active')
+    ) {
 
+      apriArchivioCentrale(true);
+
+    }
   }
 
  let versioneSessioneAdmin = 0;
@@ -13190,7 +13235,11 @@ function bloccaAreaAdmin() {
   document.getElementById(
     'archivioDocumentaleRoot'
   ).replaceChildren();
-
+  
+  document.getElementById(
+    'conoscenzaDocumentaleIaRoot'
+  ).replaceChildren();
+  
   ccAttivitaRichiesta++;
   ccPromemoriaRichiesta++;
   ccAttivitaCompletareRichiesta++;
@@ -15424,10 +15473,10 @@ function openWorkspace(targetId) {
     paginaAttiva?.id === 'aziende-mandanti' &&
     targetId !== 'aziende-mandanti';
 
-  const uscitaArchivio =
-    paginaAttiva?.id === 'archivio-documentale' &&
-    targetId !== 'archivio-documentale';
-
+    const uscitaArchivio =
+    ['archivio-documentale', 'pagina-conoscenza-ia'].includes(paginaAttiva?.id) &&
+    targetId !== paginaAttiva?.id;
+  
   if (uscitaMandanti || uscitaArchivio) {
 
     if (!autorizzaUscitaMandante()) return;
@@ -15456,8 +15505,10 @@ function openWorkspace(targetId) {
 
     editorMandanteAttivo = null;
 
-    document.getElementById(
-      'archivioDocumentaleRoot'
+        document.getElementById(
+      paginaAttiva.id === 'pagina-conoscenza-ia'
+        ? 'conoscenzaDocumentaleIaRoot'
+        : 'archivioDocumentaleRoot'
     ).replaceChildren();
 
   }
@@ -15521,12 +15572,12 @@ function openWorkspace(targetId) {
 
   // APERTURA ARCHIVIO DOCUMENTALE
 
-  if (
-    targetId === 'archivio-documentale' &&
+    if (
+    ['archivio-documentale', 'pagina-conoscenza-ia'].includes(targetId) &&
     paginaAttiva?.id !== targetId
   ) {
 
-    apriArchivioCentrale();
+    apriArchivioCentrale(targetId === 'pagina-conoscenza-ia');
 
   }
 
@@ -15611,6 +15662,18 @@ document.getElementById('backToCentroIaButton')
   });
   
 // FINE NAVIGAZIONE MONITORAGGIO CONSUMI IA
+  
+  // NAVIGAZIONE CONOSCENZA DOCUMENTALE IA
+
+document.getElementById('openConoscenzaIaButton')
+  ?.addEventListener('click', () => {
+    openWorkspace('pagina-conoscenza-ia');
+  });
+
+document.getElementById('backConoscenzaIaButton')
+  ?.addEventListener('click', () => {
+    openWorkspace('pagina-centro-ia');
+  });
   
   // COLLEGAMENTO FUNZIONI ARCHIVIO AI PULSANTI HTML
 window.openArchivedClients = openArchivedClients;
