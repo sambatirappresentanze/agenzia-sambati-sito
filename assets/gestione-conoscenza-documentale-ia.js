@@ -86,8 +86,11 @@ export function montaGestioneIndicizzazioneR2({
   riga(dettagli, 'Versione', corrente.numero_versione);
 
   const statoBox = el('div');
-  const feedback = el('p');
-  feedback.setAttribute('role', 'status');
+    const feedback = el('div');
+  const feedbackTesto = el('p');
+  feedbackTesto.setAttribute('role', 'status');
+  feedbackTesto.hidden = true;
+  feedback.append(feedbackTesto);
   const azioni = el('div', '', 'mandante-create-actions');
   const anteprima = el('div');
 
@@ -95,13 +98,38 @@ export function montaGestioneIndicizzazioneR2({
   segnale.type = 'hidden';
   segnale.value = '';
 
-  const conferma = el('input');
+   const conferma = el('input');
   conferma.type = 'checkbox';
 
+  Object.assign(conferma.style, {
+    width: '21px',
+    height: '21px',
+    minWidth: '21px',
+    minHeight: '0',
+    flex: '0 0 21px',
+    boxSizing: 'border-box',
+    margin: '0',
+    padding: '0',
+    accentColor: '#286A96',
+    cursor: 'pointer'
+  });
+
   const etichetta = el('label');
-  etichetta.append(conferma, document.createTextNode(
-    ' Ho verificato gli estratti e confermo la registrazione.'
-  ));
+
+  Object.assign(etichetta.style, {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    margin: '12px 0',
+    fontWeight: '600',
+    lineHeight: '1.45',
+    cursor: 'pointer'
+  });
+
+  etichetta.append(
+    conferma,
+    el('span', 'Ho verificato gli estratti e confermo la registrazione.')
+  );
 
   const testo = el('textarea');
   testo.readOnly = true;
@@ -111,10 +139,23 @@ export function montaGestioneIndicizzazioneR2({
   const posizioneBox = el('p');
   const riepilogo = el('div');
 
-  function mostra(t, errore = false) {
+    function mostra(t, errore = false, riuscita = false) {
     if (!attiva()) return;
-    feedback.textContent = t;
-    feedback.className = errore ? 'mandante-create-error' : '';
+
+    window.SambatiConferme?.rimuovi?.(feedback);
+    feedbackTesto.textContent = '';
+    feedbackTesto.hidden = true;
+
+    if (
+      riuscita && !errore && t &&
+      window.SambatiConferme?.mostra?.(
+        feedback, t, {scorrimento:false}
+      )
+    ) return;
+
+    feedbackTesto.className = errore ? 'mandante-create-error' : '';
+    feedbackTesto.textContent = t;
+    feedbackTesto.hidden = !t;
   }
 
   function mostraEstratto() {
@@ -279,7 +320,11 @@ export function montaGestioneIndicizzazioneR2({
     corrente.revisione = d.revisione;
     corrente.indicizzabile_ia = d.indicizzabile_ia;
     if (await caricaStato()) {
-      mostra(valore ? 'Indicizzazione autorizzata.' : 'Autorizzazione revocata.');
+            mostra(
+        valore ? 'Indicizzazione autorizzata.' : 'Autorizzazione revocata.',
+        false,
+        true
+      );
     }
   }));
 
@@ -329,9 +374,13 @@ export function montaGestioneIndicizzazioneR2({
     }
     rimuoviAnteprima();
     if (await caricaStato()) {
-      mostra(esito.riutilizzata
-        ? 'Indice già presente. Nessun duplicato registrato.'
-        : 'Estratti registrati correttamente.');
+            mostra(
+        esito.riutilizzata
+          ? 'Indice già presente. Nessun duplicato registrato.'
+          : 'Estratti registrati correttamente.',
+        false,
+        !esito.riutilizzata
+      );
     }
   }));
 
